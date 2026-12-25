@@ -14,8 +14,11 @@ platforms:
 companies:
   - { name: Airwallex, platform: ashby, board: airwallex, checked: 2026-12-25 }
   - { name: Atlan, platform: ashby, board: atlan, checked: 2026-12-25 }
+  - { name: Bureau, platform: ashby, board: bureau, checked: 2026-12-25 }
+  - { name: ClickHouse, platform: ashby, board: clickhouse, checked: 2026-12-25 }
   - { name: ElevenLabs, platform: ashby, board: elevenlabs, checked: 2026-12-25 }
   - { name: Harvey, platform: ashby, board: harvey, checked: 2026-12-25 }
+  - { name: Headout, platform: ashby, board: headout, checked: 2026-12-25 }
   - { name: Kong, platform: ashby, board: kong, checked: 2026-12-25 }
   - { name: Notion, platform: ashby, board: notion, checked: 2026-12-25 }
   - { name: OpenAI, platform: ashby, board: openai, checked: 2026-12-25 }
@@ -24,8 +27,11 @@ companies:
   - { name: Sarvam AI, platform: ashby, board: sarvam, checked: 2026-12-25 }
   - { name: SigNoz, platform: ashby, board: signoz, checked: 2026-12-25 }
   - { name: Snowflake, platform: ashby, board: snowflake, checked: 2026-12-25 }
+  - { name: Tekion, platform: ashby, board: tekion, checked: 2026-12-25 }
   - { name: Zapier, platform: ashby, board: zapier, checked: 2026-12-25 }
   - { name: Airbnb, platform: greenhouse, board: airbnb, checked: 2026-12-25 }
+  - { name: Anthropic, platform: greenhouse, board: anthropic, checked: 2026-12-25 }
+  - { name: Celonis, platform: greenhouse, board: celonis, checked: 2026-12-25 }
   - { name: Coinbase, platform: greenhouse, board: coinbase, checked: 2026-12-25 }
   - { name: Commvault, platform: greenhouse, board: commvault, checked: 2026-12-25 }
   - { name: Coupang, platform: greenhouse, board: coupang, checked: 2026-12-25 }
@@ -33,8 +39,11 @@ companies:
   - { name: Datadog, platform: greenhouse, board: datadog, checked: 2026-12-25 }
   - { name: Druva, platform: greenhouse, board: druva, checked: 2026-12-25 }
   - { name: Elastic, platform: greenhouse, board: elastic, checked: 2026-12-25 }
+  - { name: Enterpret, platform: greenhouse, board: enterpret, checked: 2026-12-25 }
   - { name: Figma, platform: greenhouse, board: figma, checked: 2026-12-25 }
+  - { name: Fivetran, platform: greenhouse, board: fivetran, checked: 2026-12-25 }
   - { name: GitLab, platform: greenhouse, board: gitlab, checked: 2026-12-25 }
+  - { name: Glance, platform: greenhouse, board: glance, checked: 2026-12-25 }
   - { name: Groww, platform: greenhouse, board: groww, checked: 2026-12-25 }
   - { name: HackerRank, platform: greenhouse, board: hackerrank, checked: 2026-12-25 }
   - { name: HighRadius, platform: greenhouse, board: highradius, checked: 2026-12-25 }
@@ -42,28 +51,36 @@ companies:
   - { name: InMobi, platform: greenhouse, board: inmobi, checked: 2026-12-25 }
   - { name: Jump Trading, platform: greenhouse, board: jumptrading, checked: 2026-12-25 }
   - { name: MongoDB, platform: greenhouse, board: mongodb, checked: 2026-12-25 }
+  - { name: Motive, platform: greenhouse, board: gomotive, checked: 2026-12-25 }
   - { name: Netskope, platform: greenhouse, board: netskope, checked: 2026-12-25 }
   - { name: New Relic, platform: greenhouse, board: newrelic, checked: 2026-12-25 }
   - { name: Observe.AI, platform: greenhouse, board: observeai, checked: 2026-12-25 }
   - { name: Okta, platform: greenhouse, board: okta, checked: 2026-12-25 }
+  - { name: project44, platform: greenhouse, board: project44, checked: 2026-12-25 }
   - { name: Pure Storage, platform: greenhouse, board: purestorage, checked: 2026-12-25 }
   - { name: Razorpay, platform: greenhouse, board: razorpaysoftwareprivatelimited, checked: 2026-12-25 }
   - { name: Roku, platform: greenhouse, board: roku, checked: 2026-12-25 }
   - { name: Rubrik, platform: greenhouse, board: rubrik, checked: 2026-12-25 }
   - { name: Samsara, platform: greenhouse, board: samsara, checked: 2026-12-25 }
   - { name: Sigmoid, platform: greenhouse, board: sigmoid, checked: 2026-12-25 }
+  - { name: Squarepoint Capital, platform: greenhouse, board: squarepointcapital, checked: 2026-12-25 }
   - { name: Stripe, platform: greenhouse, board: stripe, checked: 2026-12-25 }
   - { name: Sumo Logic, platform: greenhouse, board: sumologic, checked: 2026-12-25 }
   - { name: Toast, platform: greenhouse, board: toast, checked: 2026-12-25 }
   - { name: Tower Research Capital, platform: greenhouse, board: towerresearchcapital, checked: 2026-12-25 }
+  - { name: Truecaller, platform: greenhouse, board: truecaller, checked: 2026-12-25 }
+  - { name: TrueFoundry, platform: greenhouse, board: truefoundry, checked: 2026-12-25 }
   - { name: Turing, platform: greenhouse, board: turing, checked: 2026-12-25 }
   - { name: Twilio, platform: greenhouse, board: twilio, checked: 2026-12-25 }
+  - { name: WorldQuant, platform: greenhouse, board: worldquant, checked: 2026-12-25 }
   - { name: YugabyteDB, platform: greenhouse, board: yugabyte, checked: 2026-12-25 }
+  - { name: Zenoti, platform: greenhouse, board: zenoti, checked: 2026-12-25 }
   - { name: Zscaler, platform: greenhouse, board: zscaler, checked: 2026-12-25 }
   - { name: Coupa, platform: lever, board: coupa, checked: 2026-12-25 }
   - { name: CRED, platform: lever, board: cred, checked: 2026-12-25 }
   - { name: Egen, platform: lever, board: egen, checked: 2026-12-25 }
   - { name: FamPay, platform: lever, board: fampay, checked: 2026-12-25 }
+  - { name: Hevo Data, platform: lever, board: hevodata, checked: 2026-12-25 }
   - { name: JumpCloud, platform: lever, board: jumpcloud, checked: 2026-12-25 }
   - { name: Level AI, platform: lever, board: levelai, checked: 2026-12-25 }
   - { name: Meesho, platform: lever, board: meesho, checked: 2026-12-25 }

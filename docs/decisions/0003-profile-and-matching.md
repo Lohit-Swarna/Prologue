@@ -15,4 +15,4 @@
 - CV headings and dates must be in English. Two-column PDFs can come out in the wrong order.
 - The rules were tested on made-up CVs, not on a sample of real ones, so there is no accuracy figure for them.
 - "Good fit" is a rule of thumb. It has not been compared with who gets interviews.
-- Few of the companies read so far hire juniors, so students often see no good fit.
+- Few companies on the three job platforms we read hire juniors in India. On 25 December 2026, about 330 more employers were checked, and only one had tech internships there. Reading more platforms is the likely fix.
