@@ -35,7 +35,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - run: node packages/jobs/src/fixture-state.ts state
       - run: pnpm run site
+        env: { JOBS_STATE: "${{ github.workspace }}/state" }
       - run: pnpm run size
       - run: pnpm --filter @prologue/web exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm e2e ${{ matrix.projects }}

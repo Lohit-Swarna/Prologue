@@ -1,8 +1,10 @@
 import { restoredPath } from '@prologue/core'
+import type { FirstPage } from '@prologue/jobs/types'
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { App } from './App.tsx'
+import { FirstPageContext } from './jobs-data.ts'
 import { LanguageFromPath } from './Root.tsx'
 import './styles.css'
 
@@ -12,10 +14,13 @@ if (restored !== null && location.pathname === `${base}app.html`) history.replac
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root')
+const data = document.getElementById('first-jobs')?.textContent
+const first = data ? (JSON.parse(data) as FirstPage) : null
 const app = (
   <StrictMode>
-    <BrowserRouter basename={base}>
-      <LanguageFromPath><App /></LanguageFromPath>
+    {/* Transitions would delay the search box, which reads its text from the address, and lose typed letters. */}
+    <BrowserRouter basename={base} useTransitions={false}>
+      <FirstPageContext value={first}><LanguageFromPath><App /></LanguageFromPath></FirstPageContext>
     </BrowserRouter>
   </StrictMode>
 )

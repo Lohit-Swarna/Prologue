@@ -12,7 +12,7 @@ for (const site of ['', 'staging/']) {
   test.describe(site || 'production', () => {
     test('home is prerendered', async ({ request }) => {
       const html = await (await request.get(site || './')).text()
-      expect(html).toContain('New tech jobs, latest first.</h1>')
+      expect(html).toContain('Find what’s next.</h1>')
       expect(html.includes('content="noindex"')).toBe(site === 'staging/')
     })
 
@@ -53,7 +53,7 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`no accessibility violations or overflow, ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize({ width: 320, height: 700 })
-    for (const path of ['./', 'privacy/', 'settings/', 'hi/', 'nope/', 'staging/']) {
+    for (const path of ['./', 'saved/', 'privacy/', 'settings/', 'hi/', 'nope/', 'staging/', './?q=zzz']) {
       await page.goto(path)
       await page.getByRole('heading', { level: 1 }).waitFor()
       expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([])

@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -15,9 +16,15 @@ const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 const noindex = '<meta name="robots" content="noindex" />'
 const withCsp = template.replace('<!--csp-->', `<meta http-equiv="Content-Security-Policy" content="${csp}" />`)
 
+const firstFile = path.join(dist, 'jobs/first.json')
+const firstJson = existsSync(firstFile) ? readFileSync(firstFile, 'utf8') : null
+const first = firstJson ? JSON.parse(firstJson) : null
+// "<" is escaped, so no job title can close the script element.
+const data = firstJson ? `<script type="application/json" id="first-jobs">${firstJson.replaceAll('<', '\\u003c')}</script>` : ''
+
 const urls = []
 for (const page of publicPages) {
-  const { html, title, description, lang } = render(base + page)
+  const { html, title, description, lang } = render(base + page, first)
   const head = [
     `<meta name="description" content="${escape(description)}" />`,
     `<link rel="canonical" href="${siteUrl}${page}" />`,
@@ -31,13 +38,14 @@ for (const page of publicPages) {
     .replace(/<title>.*?<\/title>/, () => `<title>${escape(title)}</title>`)
     .replace('<!--head-->', () => head)
     .replace('<!--app-->', () => html)
+    .replace('<!--data-->', () => (/^(hi\/)?$/.test(page) ? data : ''))
   const file = path.join(dist, page, 'index.html')
   await mkdir(path.dirname(file), { recursive: true })
   await writeFile(file, out)
   urls.push(`<url><loc>${siteUrl}${page}</loc></url>`)
 }
 
-const shell = withCsp.replace('<!--app-->', '').replace('<!--head-->', noindex)
+const shell = withCsp.replace('<!--app-->', '').replace('<!--head-->', noindex).replace('<!--data-->', '')
 await writeFile(path.join(dist, 'app.html'), shell)
 await writeFile(
   path.join(dist, '404.html'),

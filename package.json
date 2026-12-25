@@ -14,13 +14,14 @@
     "serve": "node scripts/pages-server.mjs",
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "e2e": "pnpm --filter @prologue/web e2e",
     "size": "node scripts/check-size.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
