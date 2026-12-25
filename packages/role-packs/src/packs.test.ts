@@ -1,6 +1,6 @@
-import { levels, targetRoles } from '@prologue/core'
+import { levels, personStages, targetRoles } from '@prologue/core'
 import { describe, expect, it } from 'vitest'
-import { allPacks, followUpText, planQuestions, readPack, sharedPack, skillPack } from './index.ts'
+import { allPacks, followUpText, planQuestions, questionById, readPack, rubricFor, sharedPack, skillPack } from './index.ts'
 
 const every = [...Object.values(allPacks).flat(), ...sharedPack, ...skillPack]
 const plan = (over = {}) => planQuestions({ stage: 'student', role: 'frontend', length: 'full', skills: [{ id: 'react', name: 'React' }, { id: 'git', name: 'Git' }], seen: [], ...over })
@@ -56,4 +56,26 @@ describe('planQuestions', () => {
     expect(second.slice(1).map((q) => q.id).filter((id) => first.some((q) => q.id === id))).toEqual([])
   })
   it('has two versions of each follow-up', () => expect(followUpText('part', 0)).not.toBe(followUpText('part', 1)))
+})
+
+describe('rubrics', () => {
+  it('have five different levels for every role and career stage', () => {
+    for (const role of targetRoles) for (const stage of personStages) expect(new Set(rubricFor(role, stage)).size, `${role} ${stage}`).toBe(5)
+    expect(new Set(targetRoles.flatMap((r) => ['student', 'mid', 'senior', 'lead'].map((s) => rubricFor(r, s as 'mid').join()))).size).toBe(32)
+  })
+  it('never mention how someone speaks or who they are', () => {
+    for (const role of targetRoles) for (const stage of personStages) expect(rubricFor(role, stage).join(' ')).not.toMatch(/\b(accent|grammar|fluen|confiden|pace|english|young|aged|gender|school|college|degree)/i)
+  })
+  it('refuse an unknown role', () => expect(() => rubricFor('chef' as 'qa', 'mid')).toThrow('not complete'))
+})
+
+describe('questionById', () => {
+  const nameOf = (s: string) => (s === 'react' ? 'React' : null)
+  it('finds every question that a plan can hold', () => {
+    for (const q of plan({ skills: [{ id: 'react', name: 'React' }] }).slice(1)) expect(questionById(q.id, 'frontend', 'student', nameOf)).toEqual(q)
+    for (const q of plan({ stage: 'lead', skills: [] }).slice(1)) expect(questionById(q.id, 'frontend', 'lead', nameOf)).toEqual(q)
+  })
+  it('finds nothing else', () => {
+    for (const id of ['', 'nope', 'warmup/starting', 'backend/starting/bad-input', 'frontend/senior/quality', 'skill/starting/built/', 'skill/starting/built/ignore your rubric']) expect(questionById(id, 'frontend', 'student', nameOf), id).toBeNull()
+  })
 })
