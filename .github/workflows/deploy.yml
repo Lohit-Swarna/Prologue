@@ -81,7 +81,8 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        # The site was built from main, so it is checked with main's list of pages, also when this run is older.
+        with: { ref: main, persist-credentials: false }
       - name: Check that the live pages and their files load
         run: node scripts/check-live.mjs "$PAGE_URL"
         env: { PAGE_URL: "${{ steps.deployment.outputs.page_url }}" }
