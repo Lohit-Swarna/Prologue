@@ -4,6 +4,8 @@ The site is published from `main`, so everything here is live once it is merged.
 
 ## Unreleased
 
+- Optional AI interviewer with feedback, checked quotes and spending limits. Off until its owner adds a key.
+- Save an interview as PDF.
 - Practice interviews for eight roles, by typing or by voice, with a self-review.
 - Jobs from 94 companies on Greenhouse, Lever, Ashby and SmartRecruiters, collected every 30 minutes.
 - Profile, with CV reading in the browser, and job matching with reasons.

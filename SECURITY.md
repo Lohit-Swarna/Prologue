@@ -6,6 +6,7 @@ Please do not put details, or anyone's personal data, in a public issue.
 
 **What matters most here**
 - anything that sends a CV, profile, answer or sound out of the browser
+- in the AI interview: a way past its limits, to its key, or to send it a prompt of your own
 - a job post, CV or loaded file that can run code or change the page
 - a way to change the published site or its job data
 

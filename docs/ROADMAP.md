@@ -1,13 +1,12 @@
 # Roadmap
 
-Nothing here is built. The site does not show or promise any of it.
+Nothing here is done. The site does not show or promise any of it.
 
 ## Next
 
-1. Home page, wording and accessibility review, and measured scores on the live site.
-2. AI interview with a written report, for people who run it with their own key, and limits against abuse.
-3. Email when new jobs fit.
-4. Security review and a test of running your own copy, then version 1.0.
+1. Measure the AI interviewer with a real model, publish the result, and only then turn it on.
+2. Email when new jobs fit.
+3. Security review and a test of running your own copy, then version 1.0.
 
 ## Ideas
 
