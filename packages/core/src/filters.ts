@@ -37,9 +37,16 @@ export function writeFilters(f: Filters): URLSearchParams {
   return params
 }
 
+// Cities that job posts spell in more than one way. Either spelling finds both.
+const sameCity: Record<string, string> = {
+  bangalore: 'bengaluru', gurgaon: 'gurugram', bombay: 'mumbai', madras: 'chennai', calcutta: 'kolkata', trivandrum: 'thiruvananthapuram', cochin: 'kochi',
+}
+const cityPattern = new RegExp(`\\b(?:${Object.keys(sameCity).join('|')})\\b`, 'g')
+const plain = (text: string) => text.toLowerCase().replace(cityPattern, (city) => sameCity[city] ?? city)
+
 /** Keeps the order given. Several skills or stages mean any of them. */
 export function filterJobs<J extends FilterableJob>(jobs: J[], f: Filters, now: number, skillName: (id: string) => string): J[] {
-  const words = f.query.toLowerCase().split(/[\s,]+/).filter(Boolean)
+  const words = plain(f.query).split(/[\s,]+/).filter(Boolean)
   const since = f.days ? new Date(now - f.days * 86_400_000).toISOString() : ''
   return jobs.filter((j) => {
     if (f.place === 'india' && !j.india) return false
@@ -49,19 +56,29 @@ export function filterJobs<J extends FilterableJob>(jobs: J[], f: Filters, now: 
     if (f.pay && !j.pay) return false
     if (since && (j.postedAt ?? j.firstSeen) < since) return false
     if (!words.length) return true
-    const text = [j.title, j.company, ...j.places, ...j.skills.map(skillName)].join(' ').toLowerCase()
+    const text = plain([j.title, j.company, ...j.places, ...j.skills.map(skillName)].join(' '))
     return words.every((w) => text.includes(w))
   })
 }
 
 export type FilterName = keyof Filters
 
-/** When nothing matches: the one filter whose removal brings back the most jobs, or null. */
-export function filterToRelax<J extends FilterableJob>(jobs: J[], f: Filters, now: number, skillName: (id: string) => string): { name: FilterName; count: number } | null {
-  let best: { name: FilterName; count: number } | null = null
-  for (const name of Object.keys(noFilters) as FilterName[]) {
-    const count = filterJobs(jobs, { ...f, [name]: noFilters[name] }, now, skillName).length
-    if (count > (best?.count ?? 0)) best = { name, count }
+/**
+ * When nothing matches: the fewest filters to drop that bring jobs back, and how many. Among equally
+ * few, the ones that bring back the most. Null when there are no jobs at all.
+ */
+export function filtersToRelax<J extends FilterableJob>(jobs: J[], f: Filters, now: number, skillName: (id: string) => string): { names: FilterName[]; count: number } | null {
+  const active = (Object.keys(noFilters) as FilterName[]).filter((name) => JSON.stringify(f[name]) !== JSON.stringify(noFilters[name]))
+  let sets: FilterName[][] = [[]]
+  while (sets.length) {
+    sets = sets.flatMap((names) => active.filter((name) => names.every((n) => active.indexOf(n) < active.indexOf(name))).map((name) => [...names, name]))
+    let best: { names: FilterName[]; count: number } | null = null
+    for (const names of sets) {
+      const count = filterJobs(jobs, relaxed(f, names), now, skillName).length
+      if (count > (best?.count ?? 0)) best = { names, count }
+    }
+    if (best) return best
   }
-  return best
+  return null
 }
+export const relaxed = (f: Filters, names: FilterName[]): Filters => ({ ...f, ...Object.fromEntries(names.map((name) => [name, noFilters[name]])) })

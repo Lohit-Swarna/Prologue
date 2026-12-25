@@ -25,7 +25,8 @@ export function Search({ filters, change, compact }: { filters: Filters; change:
   const { t } = useTranslation()
   const id = useId()
   const set = (part: Partial<Filters>) => change({ ...filters, ...part })
-  const chips = [...new Set([...popular, ...filters.skills])]
+  // Beside an open job there is only room for the chosen skills. They must show, because they still filter.
+  const chips = compact ? filters.skills : [...new Set([...popular, ...filters.skills])]
   const active = JSON.stringify(filters) !== JSON.stringify(noFilters)
   return (
     <search className={`mx-auto block w-full max-w-3xl ${compact ? '' : 'mt-6 sm:mt-8'}`}>
@@ -49,7 +50,7 @@ export function Search({ filters, change, compact }: { filters: Filters; change:
           {active && <button type="button" className="link px-2" onClick={() => change(noFilters)}>{t('home.reset')}</button>}
         </div>
       </div>
-      {!compact && <fieldset className="mt-3 min-w-0 sm:mt-4">
+      {chips.length > 0 && <fieldset className="mt-3 min-w-0 sm:mt-4">
         <legend className="sr-only">{t('home.popular')}</legend>
         <div className="scroller sm:flex-wrap sm:justify-center">
           {chips.map((s) => (

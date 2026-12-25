@@ -1,4 +1,4 @@
-import { filterJobs, filterToRelax, noFilters, readFilters, writeFilters, type Filters } from '@prologue/core'
+import { filterJobs, filtersToRelax, noFilters, readFilters, relaxed, writeFilters, type Filters } from '@prologue/core'
 import { skillName } from '@prologue/skills/names'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -42,7 +42,10 @@ export function Home() {
   const filtered = filters !== noFilters && writeFilters(filters).size > 0
   // Until every job has loaded, the total comes from the data itself.
   const total = view.complete || filtered ? found.length : (view.meta?.local.count ?? found.length)
-  const relax = view.complete && !found.length ? filterToRelax(visible, filters, now ?? 0, skillName) : null
+  const relax = view.complete && !found.length ? filtersToRelax(visible, filters, now ?? 0, skillName) : null
+  // "Include jobs without pay and include older jobs"
+  const actions = (names: (keyof Filters)[]) => new Intl.ListFormat(language).format(
+    names.map((name) => t(`jobs.relax.${name}`)).map((text, i) => (i ? text.charAt(0).toLowerCase() + text.slice(1) : text)))
   const opened = jobId ? (wide.jobs.find((j) => j.id === jobId) ?? entries[jobId]?.job) : undefined
   const stale = now !== null && view.meta !== null && now - Date.parse(view.meta.updatedAt) > DAY
 
@@ -75,8 +78,8 @@ export function Home() {
             <div className="flex flex-col items-center px-4 py-12 text-center">
               <p className="font-display text-2xl">{t('jobs.emptyTitle')}</p>
               <p className="mt-1 text-quiet">{t('jobs.emptyBody')}</p>
-              <button type="button" className="button-main mt-5" onClick={() => change(relax ? { ...filters, [relax.name]: noFilters[relax.name] } : noFilters)}>
-                {relax ? t('jobs.relaxCount', { action: t(`jobs.relax.${relax.name}`), count: relax.count }) : t('home.reset')}
+              <button type="button" className="button-main mt-5" onClick={() => change(relax ? relaxed(filters, relax.names) : noFilters)}>
+                {relax ? t('jobs.relaxCount', { action: actions(relax.names), count: relax.count }) : t('home.reset')}
               </button>
             </div>
           )}

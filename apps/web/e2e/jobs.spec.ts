@@ -53,6 +53,20 @@ test('no matches offers the one filter to relax', async ({ page }) => {
   expect(await cards(page).count()).toBeGreaterThan(0)
 })
 
+test('no matches can offer two filters to relax', async ({ page }) => {
+  await page.goto('./?q=zzz&pay=1')
+  await page.getByRole('button', { name: /Clear the search and include jobs without pay to see \d+ jobs/ }).click()
+  expect(await cards(page).count()).toBeGreaterThan(0)
+})
+
+test('a chosen skill stays visible beside an open job', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On a phone the details cover the list')
+  await page.goto('./?skills=sql')
+  await page.getByRole('link', { name: 'AI Product Engineer' }).click()
+  await expect(page.getByRole('checkbox', { name: 'SQL' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'React' })).toHaveCount(0)
+})
+
 test('open a job, save it, track it, and find it after a refresh', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('link', { name: 'AI Product Engineer' }).click()

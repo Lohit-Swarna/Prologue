@@ -41,7 +41,7 @@
   @apply tap justify-center gap-2 rounded-full border border-line bg-sheet px-5 font-medium transition-colors duration-150 hover:border-field;
 }
 @utility button-main {
-  @apply tap justify-center gap-2 rounded-full bg-ink px-6 font-medium text-invert transition-opacity duration-150 hover:opacity-85;
+  @apply tap justify-center gap-2 rounded-full bg-ink px-6 py-2 font-medium text-invert transition-opacity duration-150 hover:opacity-85;
 }
 @utility chip {
   @apply relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-sheet px-4 text-[15px] transition-colors duration-150

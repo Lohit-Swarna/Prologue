@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { filterJobs, filterToRelax, noFilters, readFilters, writeFilters, type FilterableJob, type Filters } from './index.ts'
+import { filterJobs, filtersToRelax, noFilters, readFilters, writeFilters, type FilterableJob, type Filters } from './index.ts'
 
 const now = Date.parse('2026-12-25T12:00:00Z')
 const job = (over: Partial<FilterableJob>): FilterableJob => ({ title: 'Engineer', company: 'Acme', places: ['Pune'], skills: ['react'], stage: 'mid', india: true, remote: false, pay: null, postedAt: '2026-12-25T10:00:00.000Z', firstSeen: '2026-12-25T10:00:00.000Z', ...over })
@@ -27,6 +27,16 @@ it('round-trips through an address, and ignores nonsense', () => {
 
 it('suggests the filter that brings back the most jobs', () => {
   const jobs = [job({}), job({}), job({ pay: '₹1', stage: 'lead' })]
-  expect(filterToRelax(jobs, { ...noFilters, pay: true, stages: ['mid'] }, now, name)).toEqual({ name: 'pay', count: 2 })
-  expect(filterToRelax([], { ...noFilters, pay: true }, now, name)).toBeNull()
+  expect(filtersToRelax(jobs, { ...noFilters, pay: true, stages: ['mid'] }, now, name)).toEqual({ names: ['pay'], count: 2 })
+  expect(filtersToRelax([], { ...noFilters, pay: true }, now, name)).toBeNull()
+})
+
+it('suggests two filters when dropping one is not enough', () => {
+  const f: Filters = { ...noFilters, query: 'pune', pay: true, stages: ['early'] }
+  expect(filtersToRelax([job({}), job({})], f, now, name)).toEqual({ names: ['stages', 'pay'], count: 2 })
+})
+
+it('finds a city by its old or new name', () => {
+  const jobs = [job({ places: ['Bangalore'] }), job({ places: ['Bengaluru, India'] }), job({})]
+  for (const query of ['Bengaluru', 'bangalore', 'react bangalore']) expect(count(jobs, { query }), query).toBe(2)
 })
