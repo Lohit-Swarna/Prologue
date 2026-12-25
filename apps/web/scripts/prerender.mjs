@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url'
 const dist = path.resolve('dist')
 const base = process.env.BASE_PATH ?? '/'
 const environment = process.env.DEPLOY_ENV ?? 'local'
-const { about, appPages, render, publicPages, defaultSiteUrl } = await import(pathToFileURL(path.resolve('.ssr/entry-server.js')).href)
+const { about, appPages, languages, loadTexts, render, publicPages, defaultSiteUrl } = await import(pathToFileURL(path.resolve('.ssr/entry-server.js')).href)
+await loadTexts()
 const siteUrl = process.env.SITE_URL ?? defaultSiteUrl
 const template = await readFile(path.join(dist, 'index.html'), 'utf8')
 
@@ -24,15 +25,19 @@ const first = firstJson ? JSON.parse(firstJson) : null
 // "<" is escaped, so no job title can close the script element.
 const data = firstJson ? `<script type="application/json" id="first-jobs">${firstJson.replaceAll('<', '\\u003c')}</script>` : ''
 
+const prefix = new RegExp(`^(${languages.join('|')})/`)
+// A page's texts are fetched along with its program, and not after it.
+const assets = readdirSync(path.join(dist, 'assets'))
+const texts = (lang) => assets.filter((f) => new RegExp(`^${lang}-[\\w-]+\\.js$`).test(f)).map((f) => `<link rel="modulepreload" href="${base}assets/${f}" />`).join('')
 const urls = []
 const listed = (page, description) => {
-  const english = page.replace(/^hi\//, '')
+  const english = page.replace(prefix, '')
   urls.push(`<url><loc>${siteUrl}${page}</loc></url>`)
   return [
     `<meta name="description" content="${escape(description)}" />`,
     `<link rel="canonical" href="${siteUrl}${page}" />`,
-    `<link rel="alternate" hreflang="en" href="${siteUrl}${english}" />`,
-    `<link rel="alternate" hreflang="hi" href="${siteUrl}hi/${english}" />`,
+    ...languages.map((l) => `<link rel="alternate" hreflang="${l}" href="${siteUrl}${l === 'en' ? '' : `${l}/`}${english}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${siteUrl}${english}" />`,
     environment === 'production' ? '' : noindex,
   ].join('\n    ')
 }
@@ -41,9 +46,9 @@ async function write(page, { html, title, lang, head }) {
   const out = withCsp
     .replace('<html lang="en">', () => `<html lang="${lang}">`)
     .replace(/<title>.*?<\/title>/, () => `<title>${escape(title)}</title>`)
-    .replace('<!--head-->', () => head)
+    .replace('<!--head-->', () => head + texts(lang))
     .replace('<!--app-->', () => html)
-    .replace('<!--data-->', () => (/^(hi\/)?$/.test(page) ? data : ''))
+    .replace('<!--data-->', () => (page.replace(prefix, '') === '' ? data : ''))
   const file = path.join(dist, page, 'index.html')
   await mkdir(path.dirname(file), { recursive: true })
   await writeFile(file, out)

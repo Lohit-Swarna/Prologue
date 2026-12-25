@@ -122,6 +122,7 @@ export function InterviewRoom({ interview, aloud }: { interview: Interview; alou
     // However the answering ends, the microphone does not stay on.
     return () => { clearInterval(timer); void voice.stop() }
   }, [id, answering])
+  useEffect(() => voice.expect(interview.answersIn), [interview.answersIn])
   // Going to another page of the site pauses. The clock would otherwise run with nobody there.
   useEffect(() => () => {
     if (parseRoute(location.pathname.slice(import.meta.env.BASE_URL.length - 1)).page !== 'practice') act(id, { type: 'pause', now: Date.now() })

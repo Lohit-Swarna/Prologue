@@ -1,8 +1,9 @@
-import { lazy, Suspense, useSyncExternalStore } from 'react'
+import { Suspense, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
+import { withTexts } from '../with-texts.ts'
 
 // Only in a site that has an AI interviewer, and loaded apart, to keep the first page small.
-const AiPrivacy = __INTERVIEW_URL__ ? lazy(() => import('../AiPrivacy.tsx')) : null
+const AiPrivacy = __INTERVIEW_URL__ ? withTexts(() => import('../AiPrivacy.tsx')) : null
 const never = () => () => undefined
 
 export function Privacy() {

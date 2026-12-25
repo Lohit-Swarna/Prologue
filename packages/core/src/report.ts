@@ -1,4 +1,5 @@
 import type { FollowUp } from './interview.ts'
+import type { Language } from './languages.ts'
 
 export const scores = [1, 2, 3, 4, 5] as const
 export type Score = (typeof scores)[number]
@@ -20,11 +21,15 @@ export const notEnough: Judgement = { score: null, quote: '', worked: '', missin
 export interface InterviewEngine {
   /** Words for a follow-up the state machine has already chosen. Null means use the prepared one. */
   phrase(request: { question: string; follow: FollowUp; answers: string[] }): Promise<string | null>
-  judge(request: { question: string; answers: Answer[] }): Promise<Judgement>
+  judge(request: { question: string; language: Language; answers: Answer[] }): Promise<Judgement>
 }
 export interface Answer { follow: FollowUp | null; text: string }
 
-const count = (text: string) => text.split(/\s+/).filter(Boolean).length
+/** Counts words. Japanese and Chinese have no spaces, and about two of their letters make a word. */
+export function countWords(text: string): number {
+  const letters = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/gu
+  return text.replace(letters, ' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length + Math.floor((text.match(letters)?.length ?? 0) / 2)
+}
 const small = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 function numbersIn(text: string): Set<string> {
   const plain = text.toLowerCase().replace(/(\d),(?=\d{2,3}\b)/g, '$1')
@@ -37,7 +42,7 @@ const mark = /\[(?:name|school|employer|contact)\]/
 /** Whether a quote really is the person's own words, and enough of them to mean something. */
 export function isTheirWords(quote: string, answers: readonly string[]): boolean {
   if (!quote.trim() || mark.test(quote)) return false
-  return answers.some((a) => a.includes(quote) && (count(quote) >= 4 || quote.trim() === a.trim()))
+  return answers.some((a) => a.includes(quote) && (countWords(quote) >= 4 || quote.trim() === a.trim()))
 }
 /** The numbers and technologies in a rewritten answer that the person never mentioned. */
 export function addedFacts(stronger: string, said: string, findSkills: (text: string) => string[]): string[] {

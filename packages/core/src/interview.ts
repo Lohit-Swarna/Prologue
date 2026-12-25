@@ -1,5 +1,6 @@
 import { personStages, targetRoles, type PersonStage, type TargetRole } from './matching.ts'
-import { isTheirWords, notEnough, scores, type Answer, type Judgement } from './report.ts'
+import { languageIn, type Language } from './languages.ts'
+import { countWords, isTheirWords, notEnough, scores, type Answer, type Judgement } from './report.ts'
 
 /** How a question is pitched. A student is never asked about leading a team, nor a lead about syntax. */
 export const levels = ['starting', 'working', 'senior', 'lead'] as const
@@ -42,6 +43,8 @@ export interface Interview {
   stage: PersonStage
   role: TargetRole
   questions: Question[]
+  /** The language they answer in. The questions are in English. */
+  answersIn: Language
   phase: 'answering' | 'paused' | 'review'
   ended: EndReason | null
   /** The question being asked, and the follow-up to it, if any. */
@@ -78,11 +81,11 @@ export function timeLimits({ length, extraTime }: Pick<Interview, 'length' | 'ex
   return length === 'full' ? { target: 20 * MINUTE * more, stop: 30 * MINUTE * more } : { target: 7 * MINUTE * more, stop: 10 * MINUTE * more }
 }
 
-export interface InterviewStart { id: string; now: number; length: InterviewLength; extraTime: boolean; stage: PersonStage; role: TargetRole; questions: Question[]; session?: string | null }
-export function startInterview({ now, session = null, ...rest }: InterviewStart): Interview {
+export interface InterviewStart { id: string; now: number; length: InterviewLength; extraTime: boolean; stage: PersonStage; role: TargetRole; questions: Question[]; answersIn?: Language; session?: string | null }
+export function startInterview({ now, session = null, answersIn = 'en', ...rest }: InterviewStart): Interview {
   return {
     ...rest, startedAt: new Date(now).toISOString(), phase: 'answering', ended: null, at: 0, follow: null, turns: [], draft: '',
-    activeMs: 0, countedAt: now, covered: {}, note: '', session, wording: null, judged: {}, disputed: [],
+    activeMs: 0, countedAt: now, covered: {}, note: '', answersIn, session, wording: null, judged: {}, disputed: [],
   }
 }
 
@@ -109,11 +112,11 @@ const example = /\b(for example|for instance|such as|once|when (?:i|we)|last (?:
  * What an answer has not shown yet, or null. It looks for ordinary signal words and judges nothing:
  * its only use is to choose a follow-up question.
  */
-export function missingFrom(text: string, allowed: readonly FollowUp[], asked: readonly FollowUp[]): FollowUp | null {
+export function missingFrom(text: string, allowed: readonly FollowUp[], asked: readonly FollowUp[], answersIn: Language = 'en'): FollowUp | null {
   const plain = text.toLowerCase().replaceAll('’', "'")
-  const words = plain.split(/\s+/).filter(Boolean).length
-  // The signal words are English, so an answer in another script is only checked for length.
-  const english = !/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(plain)
+  const words = countWords(plain)
+  // The signal words are English, so an answer in another language is only checked for length.
+  const english = answersIn === 'en' && !/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(plain)
   const shown: Record<FollowUp, boolean> = {
     example: words >= 25 && (!english || example.test(plain)), part: !english || first.test(plain),
     reason: !english || reason.test(plain), result: !english || result.test(plain),
@@ -149,7 +152,7 @@ function decide(state: Interview): Interview {
   const here = state.turns.filter((t) => t.question === question.id)
   const asked = here.flatMap((t) => (t.follow ? [t.follow] : []))
   if (asked.length < followUpLimit[state.length] && state.activeMs < target) {
-    const follow = missingFrom(here.map((t) => t.text).join('\n'), question.follow, asked)
+    const follow = missingFrom(here.map((t) => t.text).join('\n'), question.follow, asked, state.answersIn)
     if (follow) return { ...state, follow, wording: state.session ? { is: 'waiting' } : null }
   }
   return nextQuestion(state)
@@ -199,10 +202,10 @@ export function interview(state: Interview, event: InterviewEvent): Interview {
 export const answersTo = ({ turns }: Pick<Interview, 'turns'>, question: string): Answer[] =>
   turns.filter((t) => t.question === question).map(({ follow, text }) => ({ follow, text }))
 
-export interface PracticePrefs { ai: boolean; length: InterviewLength; extraTime: boolean; aloud: boolean }
+export interface PracticePrefs { ai: boolean; own: boolean; length: InterviewLength; extraTime: boolean; aloud: boolean }
 /** Kept apart from finished interviews, because this is saved on every letter typed. */
 export interface Practice { current: Interview | null; prefs: PracticePrefs }
-export const newPractice: Practice = { current: null, prefs: { ai: false, length: 'short', extraTime: false, aloud: false } }
+export const newPractice: Practice = { current: null, prefs: { ai: false, own: false, length: 'short', extraTime: false, aloud: false } }
 const MAX_PAST = 20
 /** Adds a finished interview to the earlier ones, newest first. One without answers is not kept. */
 export const addPast = (past: Interview[], done: Interview): Interview[] =>
@@ -261,7 +264,7 @@ function restoreInterview(saved: unknown): Interview | null {
     // Nobody is answering right after a refresh, so the clock waits for them.
     phase: done ? 'review' : 'paused', ended: done ? (pick(['covered', 'time', 'stopped'], s.ended) ?? 'covered') : null,
     at, follow: pick(followUps, s.follow), draft: line(s.draft, MAX_ANSWER), note: line(s.note, MAX_NOTE),
-    turns, session: line(s.session, 2000) || null, wording: words ? { is: 'ready', text: words } : null,
+    turns, answersIn: languageIn(s.answersIn) ?? 'en', session: line(s.session, 2000) || null, wording: words ? { is: 'ready', text: words } : null,
     judged: Object.fromEntries(found), disputed: found.map(([id]) => id).filter((id) => list(s.disputed, 20).includes(id)),
     activeMs: time >= 0 && time < 24 * 60 * MINUTE ? time : 0, countedAt: null,
     covered: Object.fromEntries(questions.flatMap((q) => {
@@ -273,8 +276,8 @@ function restoreInterview(saved: unknown): Interview | null {
 /** Reads saved interviews. They may come from a file someone was sent, so every part is checked. */
 export function restorePractice(saved: unknown): Practice {
   const { current, prefs } = record(saved)
-  const { ai, length, extraTime, aloud } = record(prefs)
-  return { current: restoreInterview(current), prefs: { ai: ai === true, length: length === 'full' ? 'full' : 'short', extraTime: extraTime === true, aloud: aloud === true } }
+  const { ai, own, length, extraTime, aloud } = record(prefs)
+  return { current: restoreInterview(current), prefs: { ai: ai === true, own: own === true, length: length === 'full' ? 'full' : 'short', extraTime: extraTime === true, aloud: aloud === true } }
 }
 export const restorePast = (saved: unknown): Interview[] =>
   list(saved, MAX_PAST).flatMap((p) => restoreInterview(p) ?? []).filter((p) => p.phase === 'review')

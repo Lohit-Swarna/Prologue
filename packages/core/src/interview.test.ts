@@ -29,6 +29,13 @@ describe('missingFrom', () => {
     expect(missingFrom(`${long}, and I’m the one who made the basket`, all, [])).toBe('reason')
     expect(missingFrom(`${long}, and I made the basket because it was needed`, all, [])).toBe('result')
   })
+  it('only looks at the length of an answer in another language', () => {
+    const spanish = 'Hice la página de la tienda con dos amigos '.repeat(4)
+    expect(missingFrom(spanish, all, [], 'es')).toBeNull()
+    expect(missingFrom(spanish, all, [])).not.toBeNull()
+    expect(missingFrom('ページを作りました。', all, [], 'ja')).toBe('example')
+    expect(missingFrom('友だち二人と小さな店のページを作りました。'.repeat(4), all, [], 'ja')).toBeNull()
+  })
   it('only looks at the length of an answer in Hindi', () => {
     expect(missingFrom('मैंने एक वेबसाइट बनाई', all, [])).toBe('example')
     expect(missingFrom('मैंने कॉलेज के लिए एक वेबसाइट बनाई '.repeat(5), all, [])).toBeNull()
@@ -122,7 +129,7 @@ describe('saving', () => {
     expect(restorePast([start()])).toEqual([])
   })
   it('keeps the choices made last time', () => {
-    const prefs = { ai: true, length: 'full', extraTime: true, aloud: true }
+    const prefs = { ai: true, own: true, length: 'full', extraTime: true, aloud: true }
     expect(restorePractice({ prefs })).toEqual({ current: null, prefs })
   })
   it('accepts nothing that is not an interview', () => {

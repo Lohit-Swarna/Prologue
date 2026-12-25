@@ -5,7 +5,9 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { App } from './App.tsx'
 import { FirstPageContext } from './jobs-data.ts'
+import { prepareTexts } from './i18n.ts'
 import { LanguageFromPath } from './Root.tsx'
+import { parseRoute } from './routes.ts'
 import './styles.css'
 
 const base = import.meta.env.BASE_URL
@@ -24,5 +26,6 @@ const app = (
     </BrowserRouter>
   </StrictMode>
 )
+await prepareTexts(parseRoute(`/${location.pathname.slice(base.length)}`).language)
 if (root.firstElementChild) hydrateRoot(root, app)
 else createRoot(root).render(app)

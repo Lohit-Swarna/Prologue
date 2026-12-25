@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Language } from './locales.ts'
+import type { Language } from '@prologue/core'
 
 /** The current time, or null while the page is still the prerendered one. */
 export function useNow(): number | null {

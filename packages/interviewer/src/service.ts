@@ -1,4 +1,4 @@
-import { followUps, MAX_ANSWER, personStages, proves, targetRoles, type InterviewLength, type Question } from '@prologue/core'
+import { followUps, languages, MAX_ANSWER, personStages, proves, targetRoles, type InterviewLength, type Question } from '@prologue/core'
 import { questionById } from '@prologue/role-packs'
 import { skillName, skills } from '@prologue/skills/names'
 import { z } from 'zod'
@@ -47,7 +47,7 @@ const steps = z.discriminatedUnion('step', [
   z.strictObject({ step: z.literal('phrase'), session: z.string().max(2000), question: z.string().max(80), follow: z.enum(followUps), answers: z.array(text).min(1).max(3) }),
   z.strictObject({
     step: z.literal('judge'), session: z.string().max(2000), question: z.string().max(80),
-    answers: z.array(z.strictObject({ follow: z.enum(followUps).nullable(), text })).min(1).max(3),
+    language: z.enum(languages).default('en'), answers: z.array(z.strictObject({ follow: z.enum(followUps).nullable(), text })).min(1).max(3),
   }),
 ])
 const puzzleShape = z.object({ kind: z.literal('puzzle'), id: z.string(), until: z.number() })

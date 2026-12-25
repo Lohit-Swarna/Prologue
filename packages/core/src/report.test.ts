@@ -1,6 +1,6 @@
 import { findSkills } from '@prologue/skills'
 import { describe, expect, it } from 'vitest'
-import { addedFacts, isTheirWords, notEnough, settle, whatIsWrong, withoutNames, type Judgement } from './report.ts'
+import { countWords, addedFacts, isTheirWords, notEnough, settle, whatIsWrong, withoutNames, type Judgement } from './report.ts'
 
 const said = 'I built a React page for my hostel. It loaded in 8 seconds, so I resized three images and it took 2 seconds.'
 const good: Judgement = { score: 4, quote: 'I resized three images', worked: 'a', missing: 'b', stronger: 'My React page took 8 seconds. I resized 3 images and it took 2.', practise: 'c' }
@@ -54,5 +54,15 @@ describe('withoutNames', () => {
   ])('%s', (before, after) => expect(clean(before)).toBe(after))
   it('keeps what shows skill', () => {
     for (const text of ['I worked with React and Google Cloud.', 'I am good at Python.', 'I looked at Grafana first.', 'It took 1200 ms, then 300 ms.', 'I worked in Kubernetes.', "I'm using TypeScript"]) expect(clean(text)).toBe(text)
+  })
+})
+
+describe('countWords', () => {
+  it('counts words with and without spaces between them', () => {
+    expect([countWords('I made it - twice.'), countWords('मैंने एक वेबसाइट बनाई'), countWords('買い物かごをReactで作りました'), countWords('')]).toEqual([4, 4, 7, 0])
+  })
+  it('lets a Japanese quote be proof', () => {
+    expect(isTheirWords('買い物かごを作りました', ['私が買い物かごを作りました。'])).toBe(true)
+    expect(isTheirWords('作り', ['私が買い物かごを作りました。'])).toBe(false)
   })
 })

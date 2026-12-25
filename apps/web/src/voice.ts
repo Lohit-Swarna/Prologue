@@ -1,4 +1,4 @@
-import { cleanSpeech, cutAt, isSilent, loudness, SPEECH_RATE } from '@prologue/core'
+import { cleanSpeech, cutAt, isSilent, loudness, SPEECH_RATE, type Language } from '@prologue/core'
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react'
 import recorder from './recorder.worklet.js?url'
 import { speechCache } from './speech-cache.ts'
@@ -7,7 +7,7 @@ import type { FromWorker, ToWorker } from './speech.worker.ts'
 /** Turns sound into text. This one runs in the browser, so no sound leaves the device. */
 export interface Transcriber {
   /** Gives the text of up to 30 seconds of sound, and how long that took. */
-  write(audio: Float32Array): Promise<{ text: string; ms: number }>
+  write(audio: Float32Array, language: Language): Promise<{ text: string; ms: number }>
   close(): void
 }
 
@@ -39,10 +39,10 @@ function openWhisper(progress: (share: number | null) => void): Transcriber {
   const post = (message: ToWorker) => worker.postMessage(message)
   post({ type: 'load' })
   return {
-    write: (audio) => new Promise((resolve, reject) => {
+    write: (audio, language) => new Promise((resolve, reject) => {
       if (broken) { reject(broken); return }
       waiting = { resolve, reject }
-      post({ type: 'write', audio })
+      post({ type: 'write', audio, language })
     }),
     close: () => { worker.terminate(); fail('Closed') },
   }
@@ -65,13 +65,14 @@ let listener: Hear | null = null
 /** Goes up with every stop, so that a microphone that opens too late is closed at once. */
 let stops = 0
 let writing: Promise<void> | null = null
+let spoken: Language = 'en'
 
 async function writeAll(): Promise<void> {
   while (queue[0]) {
     const audio = queue[0]
     try {
       transcriber ??= openWhisper((progress) => set({ progress }))
-      const { text, ms } = await transcriber.write(audio)
+      const { text, ms } = await transcriber.write(audio, spoken)
       // The sound may have been dropped meanwhile.
       if (queue[0] !== audio) continue
       queue.shift()
@@ -107,6 +108,8 @@ function listen(block: Float32Array) {
 }
 
 export const voice = {
+  /** The language that will be spoken. */
+  expect(language: Language): void { spoken = language },
   /** Starts listening. The model loads meanwhile, so nobody has to wait before they speak. */
   async start(): Promise<void> {
     if (state.status !== 'idle') return

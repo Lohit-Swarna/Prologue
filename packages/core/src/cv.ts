@@ -1,16 +1,7 @@
 import { jobRole, yearsAsked } from './job-facts.ts'
 import { inCity } from './filters.ts'
-import { cities, targetRoles, type City, type PersonStage, type TargetRole } from './matching.ts'
-
-export const cvSections = ['work', 'internship', 'project', 'open-source', 'education', 'skills', 'other'] as const
-export type CvSection = (typeof cvSections)[number]
-export interface CvFacts {
-  stage: PersonStage | null
-  role: TargetRole | null
-  /** Each skill, with the parts of the CV that show it, strongest first. */
-  skills: { id: string; from: CvSection[] }[]
-  cities: City[]
-}
+import { cities, targetRoles, type PersonStage, type TargetRole } from './matching.ts'
+import type { CvFacts, CvSection } from './cv-facts.ts'
 
 const headings: [CvSection, RegExp][] = [
   ['internship', /^(?:(?:work|professional|industry) )?internships?(?: experience)?$/],

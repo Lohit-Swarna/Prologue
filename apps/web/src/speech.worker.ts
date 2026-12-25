@@ -1,9 +1,10 @@
+import type { Language } from '@prologue/core'
 import { env, pipeline, type AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers'
 import wasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url'
 import mjs from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url'
 import { speechCache } from './speech-cache.ts'
 
-export type ToWorker = { type: 'load' } | { type: 'write'; audio: Float32Array }
+export type ToWorker = { type: 'load' } | { type: 'write'; audio: Float32Array; language: Language }
 export type FromWorker = { type: 'progress'; share: number } | { type: 'ready' } | { type: 'text'; text: string; ms: number } | { type: 'failed'; message: string }
 const tell = (message: FromWorker) => postMessage(message)
 
@@ -60,7 +61,7 @@ addEventListener('message', ({ data }: MessageEvent<ToWorker>) => {
       const write = await load()
       if (data.type === 'load') { tell({ type: 'ready' }); return }
       const start = performance.now()
-      const result = await write(data.audio, { language: 'en', task: 'transcribe' })
+      const result = await write(data.audio, { language: data.language, task: 'transcribe' })
       tell({ type: 'text', text: [result].flat().map((r) => r.text).join(' '), ms: performance.now() - start })
     } catch (error) {
       tell({ type: 'failed', message: error instanceof Error ? error.message : 'Unknown error' })

@@ -74,7 +74,7 @@ export function Home() {
         <section aria-labelledby="list" className={jobId ? 'max-lg:hidden' : ''}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 px-4">
             <h2 id="list">{t(best ? 'match.heading' : 'jobs.heading')}</h2>
-            {view.meta && <p className="text-sm text-quiet"><span role="status">{t('jobs.count', { count: total })}</span>. <span suppressHydrationWarning>{t('jobs.updated', { when: when(view.meta.updatedAt, now, language) })}</span></p>}
+            {view.meta && <p className="text-sm text-quiet"><span role="status">{t('jobs.count', { count: total })}</span>{language === 'ja' ? '。' : '. '}<span suppressHydrationWarning>{t('jobs.updated', { when: when(view.meta.updatedAt, now, language) })}</span></p>}
           </div>
           {started && (match ? (
             <fieldset className="mx-4 mt-3 flex gap-2">

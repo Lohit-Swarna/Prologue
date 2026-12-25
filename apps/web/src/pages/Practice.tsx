@@ -1,4 +1,4 @@
-import { joinSpeech, personStages, targetRoles, type Interview } from '@prologue/core'
+import { joinSpeech, languageNames, personStages, targetRoles, type Interview } from '@prologue/core'
 import { AiRefused, hasAi, openSession, type Refused } from '../ai.ts'
 import { MAX_SKILLS, planQuestions } from '@prologue/role-packs'
 import { skillName } from '@prologue/skills'
@@ -6,10 +6,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { InterviewRoom } from '../InterviewRoom.tsx'
-import en from '../locales/practice.en.json'
-import hi from '../locales/practice.hi.json'
-import profileEn from '../locales/profile.en.json'
-import profileHi from '../locales/profile.hi.json'
 import { begin, choose, finishReview, pastStore, practiceStore } from '../practice.ts'
 import { edit, Pick } from '../ProfilePanel.tsx'
 import { useSetup } from '../profile.ts'
@@ -28,6 +24,8 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
   const { profile } = useSetup().value
   const { prefs } = practiceStore.use().value
   const canSpeak = useCanSpeak()
+  const answersIn = prefs.own ? language : 'en'
+  useEffect(() => voice.expect(answersIn), [answersIn])
   const [chosen, setChosen] = useState<string[] | null>(null)
   const [asked, setAsked] = useState(false)
   const [heard, setHeard] = useState('')
@@ -62,7 +60,7 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
       if (signal.aborted) return
     }
     voice.drop()
-    begin({ length: prefs.length, extraTime: prefs.extraTime, stage, role, questions, session })
+    begin({ answersIn, length: prefs.length, extraTime: prefs.extraTime, stage, role, questions, session })
   }
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' })
   return (
@@ -117,7 +115,8 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
 
       <fieldset className="mt-9">
         <legend className="font-display text-2xl">{t('options')}</legend>
-        <label className="mt-2 flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-ink" checked={prefs.extraTime} onChange={() => choose({ extraTime: !prefs.extraTime })} />{t('extraTime')}</label>
+        {language !== 'en' && <label className="mt-2 flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-ink" checked={prefs.own} onChange={() => choose({ own: !prefs.own })} />{t('own', { language: languageNames[language].own })}</label>}
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-ink" checked={prefs.extraTime} onChange={() => choose({ extraTime: !prefs.extraTime })} />{t('extraTime')}</label>
         {canSpeak && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-ink" checked={prefs.aloud} onChange={() => choose({ aloud: !prefs.aloud })} />{t('aloud')}</label>}
       </fieldset>
 
@@ -154,12 +153,7 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
 }
 
 export default function Practice() {
-  const { t, i18n } = useTranslation('practice')
-  const { language } = parseRoute(useLocation().pathname)
-  if (!i18n.hasResourceBundle(language, 'practice')) {
-    i18n.addResourceBundle(language, 'practice', language === 'hi' ? hi : en)
-    i18n.addResourceBundle(language, 'profile', language === 'hi' ? profileHi : profileEn)
-  }
+  const { t } = useTranslation('practice')
   const practice = practiceStore.use()
   const past = pastStore.use()
   const profile = useSetup()

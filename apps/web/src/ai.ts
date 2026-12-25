@@ -42,7 +42,7 @@ export const engineFor = (session: string, signal?: AbortSignal): InterviewEngin
     const { text } = await send({ step: 'phrase', session, question, follow, answers }, 8000, signal)
     return typeof text === 'string' && text.length <= 300 ? text : null
   },
-  judge: async ({ question, answers }) => restoreJudgement((await send({ step: 'judge', session, question, answers }, 140_000, signal)).judgement),
+  judge: async ({ question, language, answers }) => restoreJudgement((await send({ step: 'judge', session, question, language, answers }, 140_000, signal)).judgement),
 })
 
 /** The words for the follow-up being asked. Null, for any reason, means the prepared one is asked. */

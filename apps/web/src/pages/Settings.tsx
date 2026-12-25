@@ -1,21 +1,15 @@
+import { languageNames, languages } from '@prologue/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate } from 'react-router'
-import en from '../locales/settings.en.json'
-import hi from '../locales/settings.hi.json'
-import { languages } from '../locales.ts'
+import { Link, useLocation } from 'react-router'
 import { parseRoute, pathTo } from '../routes.ts'
 import { downloadData, loadData } from '../backup.ts'
 import { forgetAll } from '../stored.ts'
 import { currentTheme, setTheme, themes, type Theme } from '../theme.ts'
 
-const languageNames = { en: 'English', hi: 'हिन्दी' }
-
 export default function Settings() {
-  const { t, i18n } = useTranslation('settings')
-  const navigate = useNavigate()
+  const { t } = useTranslation('settings')
   const { language } = parseRoute(useLocation().pathname)
-  if (!i18n.hasResourceBundle(language, 'settings')) i18n.addResourceBundle(language, 'settings', language === 'hi' ? hi : en)
   const [theme, choose] = useState<Theme>(currentTheme)
   const [saved, setSaved] = useState(true)
   const [step, setStep] = useState<'idle' | 'asking' | 'done' | 'failed' | 'loaded' | 'notLoaded'>('idle')
@@ -35,11 +29,12 @@ export default function Settings() {
       </fieldset>
       <fieldset className="mt-8 rounded-[28px] border border-line p-6">
         <legend className="float-left mb-2 w-full font-display text-2xl">{t('language')}</legend>
+        {/* A new page, because each language has a file of texts that must be there first. */}
         {languages.map((code) => (
           <label key={code} lang={code} className="clear-both flex min-h-11 items-center gap-3">
             <input type="radio" name="language" className="size-5 accent-ink" checked={language === code}
-              onChange={() => void navigate(pathTo(code, 'settings'))} />
-            {languageNames[code]}
+              onChange={() => location.assign(import.meta.env.BASE_URL + pathTo(code, 'settings').slice(1))} />
+            {languageNames[code].own}
           </label>
         ))}
       </fieldset>

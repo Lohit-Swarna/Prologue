@@ -10,4 +10,5 @@ The site is published from `main`, so everything here is live once it is merged.
 - Jobs from 94 companies on Greenhouse, Lever, Ashby and SmartRecruiters, collected every 30 minutes.
 - Profile, with CV reading in the browser, and job matching with reasons.
 - Saved jobs and a private tracker. Everything can be downloaded or deleted.
-- English and Hindi, light and dark.
+- Light and dark.
+- English, Hindi, Spanish, Portuguese (Brazil), French, German and Japanese. Interview questions are in English, and can be answered in any of these.

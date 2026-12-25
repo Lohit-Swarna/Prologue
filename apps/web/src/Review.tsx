@@ -94,7 +94,7 @@ export function Review({ interview, leave, done }: { interview: Interview; leave
       {count.of > 0 && (
         <section className="mt-8 rounded-[28px] bg-mint p-5 text-on-mint sm:p-7">
           <h2>{t('nextHeading')}</h2>
-          {advice.length > 0 && <ul lang="en" className="mt-2 list-disc pl-5">{advice.map((p) => <li key={p} className="py-0.5">{p}</li>)}</ul>}
+          {advice.length > 0 && <ul lang={interview.answersIn} className="mt-2 list-disc pl-5">{advice.map((p) => <li key={p} className="py-0.5">{p}</li>)}</ul>}
           <p role="status" className="mt-2">{t('ticked', count)}</p>
           {open.length ? <>
             <p className="mt-2">{t('nextBody')}</p>

@@ -108,7 +108,7 @@ unsubscribe, hard bounce or complaint deletes the row and keeps a hashed suppres
 - **A6.** Dates the source calls "updated" are not treated as "posted".
 - **A7.** "New since your last visit" compares first-seen time with the previous visit.
   On a first visit nothing is marked.
-- **A8.** Hindi covers the interface. Job posts stay in their original language, and the
-  interview questions are in English. The page says so in Hindi.
+- **A8.** Hindi, Spanish, Portuguese, French, German and Japanese cover the interface. Job posts stay in their original language, and the
+  interview questions are in English. The page says so, and people can answer in their language.
 - **A9.** With no backend configured, the newsletter is absent and only the guided
   interview is offered.

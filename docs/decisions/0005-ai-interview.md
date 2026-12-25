@@ -27,5 +27,5 @@
 
 - No real model has been used yet. Tests use a stand-in.
 - The visitor count trusts `cf-connecting-ip`, which Supabase sets. Whether a visitor can forge it for functions must be tried on a real deployment. If they can, the daily limit in dollars still holds.
-- Feedback is in English, also for answers in Hindi.
+- Feedback is in the language the person chose to answer in. The quote stays in their own words.
 - Supabase pauses free projects after about a week without use. The site then offers the guided version.
