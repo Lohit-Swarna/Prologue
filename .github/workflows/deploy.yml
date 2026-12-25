@@ -36,6 +36,12 @@ jobs:
         working-directory: production
       - run: pnpm install --frozen-lockfile
         working-directory: staging
+      - name: Work out the public address
+        env:
+          CUSTOM: ${{ vars.SITE_URL }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: echo "SITE_URL=${CUSTOM:-https://${OWNER,,}.github.io/$REPO/}" >> "$GITHUB_ENV"
       - run: node production/scripts/build-site.mjs
         env:
           PROD_DIR: ${{ github.workspace }}/production
@@ -48,6 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -56,3 +63,8 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Check that the live pages and their files load
+        run: node scripts/check-live.mjs "$PAGE_URL"
+        env: { PAGE_URL: "${{ steps.deployment.outputs.page_url }}" }

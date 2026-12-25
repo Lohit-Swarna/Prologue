@@ -16,13 +16,13 @@ for (const site of ['', 'staging/']) {
       expect(html.includes('content="noindex"')).toBe(site === 'staging/')
     })
 
-    test('deep links and refresh keep the page', async ({ page }) => {
+    test('deep links and refresh keep the page', async ({ page, baseURL }) => {
       for (const [path, heading] of [['settings/', 'Settings'], ['hi/settings/', 'सेटिंग'], ['privacy/', 'Privacy'], ['nope/', 'This page does not exist']] as const) {
         await page.goto(`${site}${path}`)
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
         await page.reload()
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
-        expect(new URL(page.url()).pathname).toBe(`/prologue/${site}${path}`)
+        expect(page.url()).toBe(`${baseURL}${site}${path}`)
       }
     })
 
@@ -45,7 +45,7 @@ test('theme is kept, and not shared between environments', async ({ page }) => {
 test('language changes the address and the page', async ({ page }) => {
   await page.goto('settings/')
   await page.getByLabel('हिन्दी').click()
-  await expect(page).toHaveURL(/\/prologue\/hi\/settings\/$/)
+  await expect(page).toHaveURL(/\/hi\/settings\/$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi')
 })
 

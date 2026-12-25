@@ -8,7 +8,7 @@ import { LanguageFromPath } from './Root.tsx'
 import { parseRoute } from './routes.ts'
 
 export { publicPages } from './routes.ts'
-export const siteUrl = brand.pagesUrl
+export const defaultSiteUrl = brand.pagesUrl
 
 export function render(url: string) {
   const { language, page } = parseRoute('/' + url.slice(import.meta.env.BASE_URL.length))
