@@ -16,12 +16,13 @@ You need a GitHub account, and no programming.
    - `https://boards-api.greenhouse.io/v1/boards/NAME/jobs`
    - `https://api.lever.co/v0/postings/NAME?mode=json`
    - `https://api.ashbyhq.com/posting-api/job-board/NAME`
-   - `https://api.smartrecruiters.com/v1/companies/NAME/postings?country=in`. A wrong name shows `"totalFound":0`, not an error.
+   - `https://api.smartrecruiters.com/v1/companies/NAME/postings`. A wrong name shows `"totalFound":0`, not an error.
 3. **Add one line** to [`packages/jobs/sources.yaml`](../packages/jobs/sources.yaml), using the pencil button on GitHub, with today's date:
 
    ```yaml
    - { name: Acme, platform: lever, board: acme, checked: 2026-12-25 }
    ```
+   If the jobs name no place, and the company hires in one country only, add it too: `home: jp`.
 4. **Propose the change.** GitHub opens a pull request and checks the file for you.
 
 Please add employers only, not staffing agencies or job aggregators.
