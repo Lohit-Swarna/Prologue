@@ -7,10 +7,18 @@ import { App } from './App.tsx'
 import { createI18n } from './i18n.ts'
 import { LanguageFromPath } from './Root.tsx'
 import { FirstPageContext } from './jobs-data.ts'
+import practiceEn from './locales/practice.en.json'
+import practiceHi from './locales/practice.hi.json'
 import { parseRoute } from './routes.ts'
 
-export { publicPages } from './routes.ts'
+export { appPages, publicPages } from './routes.ts'
 export const defaultSiteUrl = brand.pagesUrl
+
+/** The title, and a description for the pages that search engines may list. */
+export function about(page: string) {
+  const { language, page: name } = parseRoute('/' + page)
+  return { lang: language, title: createI18n(language).t(`${name}.title`), description: name === 'practice' ? (language === 'hi' ? practiceHi : practiceEn).description : null }
+}
 
 export function render(url: string, first: FirstPage | null) {
   const { language, page } = parseRoute('/' + url.slice(import.meta.env.BASE_URL.length))

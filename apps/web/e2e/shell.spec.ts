@@ -18,7 +18,7 @@ for (const site of ['', 'staging/']) {
 
     test('deep links and refresh keep the page', async ({ page, baseURL }) => {
       for (const [path, heading] of [['settings/', 'Settings'], ['hi/settings/', 'सेटिंग'], ['privacy/', 'Privacy'], ['profile/', 'Let’s find what fits.'], ['practice/', 'Say it here first.'], ['nope/', 'This page does not exist']] as const) {
-        await page.goto(`${site}${path}`)
+        expect((await page.goto(`${site}${path}`))?.status()).toBe(path === 'nope/' ? 404 : 200)
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
         await page.reload()
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)

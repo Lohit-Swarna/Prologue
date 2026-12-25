@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 const dist = path.resolve('dist')
 const base = process.env.BASE_PATH ?? '/'
 const environment = process.env.DEPLOY_ENV ?? 'local'
-const { render, publicPages, defaultSiteUrl } = await import(pathToFileURL(path.resolve('.ssr/entry-server.js')).href)
+const { about, appPages, render, publicPages, defaultSiteUrl } = await import(pathToFileURL(path.resolve('.ssr/entry-server.js')).href)
 const siteUrl = process.env.SITE_URL ?? defaultSiteUrl
 const template = await readFile(path.join(dist, 'index.html'), 'utf8')
 
@@ -23,15 +23,18 @@ const first = firstJson ? JSON.parse(firstJson) : null
 const data = firstJson ? `<script type="application/json" id="first-jobs">${firstJson.replaceAll('<', '\\u003c')}</script>` : ''
 
 const urls = []
-for (const page of publicPages) {
-  const { html, title, description, lang } = render(base + page, first)
-  const head = [
+const listed = (page, description) => {
+  const english = page.replace(/^hi\//, '')
+  urls.push(`<url><loc>${siteUrl}${page}</loc></url>`)
+  return [
     `<meta name="description" content="${escape(description)}" />`,
     `<link rel="canonical" href="${siteUrl}${page}" />`,
-    `<link rel="alternate" hreflang="en" href="${siteUrl}${page.replace(/^hi\//, '')}" />`,
-    `<link rel="alternate" hreflang="hi" href="${siteUrl}hi/${page.replace(/^hi\//, '')}" />`,
+    `<link rel="alternate" hreflang="en" href="${siteUrl}${english}" />`,
+    `<link rel="alternate" hreflang="hi" href="${siteUrl}hi/${english}" />`,
     environment === 'production' ? '' : noindex,
   ].join('\n    ')
+}
+async function write(page, { html, title, lang, head }) {
   // Function replacements, because page text may contain "$&".
   const out = withCsp
     .replace('<html lang="en">', () => `<html lang="${lang}">`)
@@ -42,7 +45,14 @@ for (const page of publicPages) {
   const file = path.join(dist, page, 'index.html')
   await mkdir(path.dirname(file), { recursive: true })
   await writeFile(file, out)
-  urls.push(`<url><loc>${siteUrl}${page}</loc></url>`)
+}
+for (const page of publicPages) {
+  const made = render(base + page, first)
+  await write(page, { ...made, head: listed(page, made.description) })
+}
+for (const page of appPages) {
+  const { title, lang, description } = about(page)
+  await write(page, { html: '', title, lang, head: description ? listed(page, description) : noindex })
 }
 
 const shell = withCsp.replace('<!--app-->', '').replace('<!--head-->', noindex).replace('<!--data-->', '')
@@ -58,4 +68,4 @@ if (environment === 'production') {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>\n`)
 }
 await rm('.ssr', { recursive: true })
-console.log(`Prerendered ${publicPages.length} pages for ${environment} at ${base}`)
+console.log(`Prerendered ${publicPages.length + appPages.length} pages for ${environment} at ${base}`)
