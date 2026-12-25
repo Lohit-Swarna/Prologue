@@ -1,11 +1,12 @@
-import { personStages, readCv, targetRoles, type CvProblem, type Setup } from '@prologue/core'
+import { citiesIn, personStages, readCv, targetRoles, type CvProblem, type Setup } from '@prologue/core'
 import { findSkills, skillName } from '@prologue/skills'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
+import { countryNames, useHome } from '../country.ts'
 import { Icon, Mascot } from '../icons.tsx'
 import { useJobs } from '../jobs-data.ts'
-import { edit, PlaceChips, ProfilePanel } from '../ProfilePanel.tsx'
+import { edit, ProfilePanel, ProfilePlaces, useCityName } from '../ProfilePanel.tsx'
 import { send, useMatch, useSetup } from '../profile.ts'
 import { parseRoute, pathTo } from '../routes.ts'
 import { SkillAdder } from '../SkillAdder.tsx'
@@ -58,7 +59,7 @@ function Answer({ children, change }: { children: ReactNode; change?: () => void
 function Ready({ state }: { state: Setup }) {
   const { t } = useTranslation('profile')
   const { language } = parseRoute(useLocation().pathname)
-  const { jobs, complete, status } = useJobs(false, 0)
+  const { jobs, complete, status } = useJobs(useHome(), 0)
   const { entries } = useTracker()
   const match = useMatch()
   const counts = useMemo(() => {
@@ -97,12 +98,16 @@ function Conversation({ state }: { state: Setup }) {
   }, [step])
 
   const next = () => send({ type: 'next' })
-  const places = [...profile.cities.map((c) => t(`cities.${c}`)), ...(profile.remote ? [t('cities.remote')] : [])]
+  const name = useCityName()
+  const { language } = parseRoute(useLocation().pathname)
+  const home = useHome()
+  const country = home && countryNames(language, [home])[0]?.[1]
+  const places = [country ?? t('translation:jobs.otherCountry'), ...citiesIn(home ?? 'other').filter((c) => c !== 'anywhere' && profile.cities.includes(c)).map(name), ...(profile.remote ? [t('cities.remote')] : [])]
   const answers = {
     stage: profile.stage ? t(`stages.${profile.stage}`) : t('notSure'),
     role: profile.role ? t(`roles.${profile.role}`) : t('notSure'),
     skills: profile.skills.length > 4 ? t('skillsAnswer', { count: profile.skills.length }) : profile.skills.map(skillName).join(', ') || t('empty'),
-    places: places.join(', ') || t('anyPlace'),
+    places: places.join(', '),
   }
   const heading = (now: boolean, text: string) => <h2 ref={now ? current : undefined} tabIndex={-1} className="scroll-mt-16 text-xl outline-none sm:text-2xl">{text}</h2>
   const options = (chosen: string | null, list: [string, string][], choose: (v: string) => void) => (
@@ -129,7 +134,7 @@ function Conversation({ state }: { state: Setup }) {
       <div className="mt-4 max-w-sm"><SkillAdder chosen={profile.skills} add={(id) => edit({ skills: [...profile.skills, id] })} /></div>
       {profile.skills.length ? <button type="button" className="button-main mt-5" onClick={next}>{t('continue')}</button> : <p className="mt-4 text-quiet">{t('needSkill')}</p>}
     </>,
-    places: () => <><div className="mt-4"><PlaceChips profile={profile} /></div><button type="button" className="button-main mt-5" onClick={next}>{t('continue')}</button></>,
+    places: () => <><div className="mt-4"><ProfilePlaces profile={profile} /></div><button type="button" className="button-main mt-5" onClick={next}>{t('continue')}</button></>,
   }
 
   return (

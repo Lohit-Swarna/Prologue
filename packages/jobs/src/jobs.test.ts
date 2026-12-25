@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { adapters, buildPages, decodeEntities, dedupe, extractFrom, failingTooLong, htmlToText, latestFirst, normalise, readSources, shardOf, updateSource, type Company, type FirstPage, type Job, type Platform, type RawJob, type SourceState } from './index.ts'
+import { adapters, buildPages, decodeEntities, dedupe, extractFrom, failingTooLong, htmlToText, latestFirst, normalise, readSources, shardOf, updateSource, type Company, type FirstPage, type Job, type JobSummary, type Platform, type RawJob, type SourceState } from './index.ts'
 
 const fixture = (p: Platform): unknown => JSON.parse(readFileSync(new URL(`../fixtures/${p}.json`, import.meta.url), 'utf8'))
 const now = '2026-12-25T15:00:00.000Z'
@@ -33,7 +33,7 @@ describe.each(['greenhouse', 'lever', 'ashby'] as const)('%s, recorded response'
 describe('SmartRecruiters', () => {
   const recorded = fixture('smartrecruiters') as { list: { totalFound: number; content: { id: string; name: string; releasedDate: string }[] }; detail: { id: string } }
   const board: Company = { name: 'Acme', platform: 'smartrecruiters', board: 'acme' }
-  const item = (id: string, over = {}) => ({ id, name: 'Software Engineer', releasedDate: '2026-12-20T00:00:00.000Z', location: { city: `Town ${id}` }, ...over })
+  const item = (id: string, over = {}) => ({ id, name: 'Software Engineer', releasedDate: '2026-12-20T00:00:00.000Z', location: { city: `Town ${id}`, country: 'in' }, ...over })
   const detail = (text = '<p>React</p>') => ({ postingUrl: 'https://x.test/1', jobAd: { sections: { jobDescription: { title: 'Job', text } } } })
   /** Answers like the real service, and records which jobs' details were asked for. */
   const service = (items: object[], asked: string[] = [], answer: (id: string) => unknown = () => detail()) => async (url: string) => {
@@ -58,7 +58,7 @@ describe('SmartRecruiters', () => {
     const items = [...Array.from({ length: 149 }, (_, i) => item(`j${i}`)), item('sales', { name: 'Account Executive' })]
     const state = await updateSource(board, null, service(items, asked), now)
     expect([state.error, state.jobs.length, asked.length, asked.includes('sales')]).toEqual([null, 149, 149, false])
-    expect(state.jobs[0]).toMatchObject({ url: 'https://x.test/1', skills: ['react'], india: true })
+    expect(state.jobs[0]).toMatchObject({ url: 'https://x.test/1', skills: ['react'], countries: ['in'] })
   })
   it('asks again only for jobs that are new or were posted again', async () => {
     const first = await updateSource(board, null, service([item('a'), item('b')]), '2026-12-21T00:00:00.000Z')
@@ -66,6 +66,12 @@ describe('SmartRecruiters', () => {
     const second = await updateSource(board, first, service([item('a'), item('b', { releasedDate: '2026-12-24T00:00:00.000Z' }), item('c')], asked), now)
     expect(asked.sort()).toEqual(['b', 'c'])
     expect(Object.fromEntries(second.jobs.map((j) => [j.id.slice(-1), j.firstSeen.slice(0, 10)]))).toEqual({ a: '2026-12-21', b: '2026-12-21', c: '2026-12-25' })
+  })
+  it('places jobs that were saved before there were other countries', async () => {
+    const saved = await updateSource(board, null, service([item('a', { location: { city: 'Tokyo', country: 'jp' } })]), now)
+    const old = { ...saved, jobs: saved.jobs.map(({ countries: _c, open: _o, ...job }) => ({ ...job, india: false }) as unknown as Job) }
+    const again = [await updateSource(board, old, service([item('a')]), now), await updateSource(board, old, async () => { throw new Error('down') }, now)]
+    for (const { jobs } of again) expect(jobs[0]).toMatchObject({ countries: ['jp'], open: false })
   })
   it('skips a job closed since the list was read, and keeps the last good jobs through other failures', async () => {
     const fail = (message: string) => (id: string) => { if (id === 'b') throw new Error(message); return detail() }
@@ -83,6 +89,10 @@ describe('source details', () => {
     expect(adapters.lever.parse([{ ...lever, categories: { location: 'Pune, India' }, salaryRange: { min: 5, max: 5, currency: 'USD', interval: 'other' } }])[0]).toMatchObject({ locations: ['Pune, India'], pay: 'USD 5' })
   })
   const ashby = { id: '1', title: 'Dev', jobUrl: 'https://x.test' }
+  it('Lever: any country, and a wrong code', () => {
+    const place = (country: string) => adapters.lever.parse([{ ...lever, country }])[0]?.locations
+    expect([place('JP'), place('ZZZ')]).toEqual([['Japan'], []])
+  })
   it('Ashby: pay only when public, unlisted jobs dropped, hybrid is not remote', () => {
     const compensation = { compensationTierSummary: '$1' }
     const parse = (j: object) => adapters.ashby.parse({ jobs: [{ ...ashby, ...j }] })
@@ -147,11 +157,18 @@ describe('updateSource', () => {
 describe('buildPages', () => {
   const state = (jobs: Job[]): SourceState => ({ lastSuccess: now, failingSince: null, error: null, jobs })
   it('writes nothing before the first success', () => expect(buildPages([{ ...state([]), lastSuccess: null }])).toEqual({}))
+  it('can read jobs saved before there were other countries', () => {
+    const { countries: _c, open: _o, ...old } = make()
+    expect((buildPages([state([old as Job])])['first.json'] as FirstPage).meta.lists.in?.here).toBe(1)
+  })
   it('splits the list, and keeps links and extracts apart', () => {
     const local = Array.from({ length: 501 }, (_, i) => make({ sourceId: `l${i}`, locations: [`Pune ${i}`] }))
-    const pages = buildPages([state(local), state([make({ sourceId: 'far', locations: ['Berlin'] })]), { ...state([]), lastSuccess: null }])
+    const far = [make({ sourceId: 'far', locations: ['Berlin'] }), make({ sourceId: 'open', locations: ['Remote'], postedAt: '2026-12-24T00:00:00.000Z' })]
+    const pages = buildPages([state(local), state(far), { ...state([]), lastSuccess: null }])
     const first = pages['first.json'] as FirstPage
-    expect(first.meta).toEqual({ updatedAt: now, local: { count: 501, files: 2 }, elsewhere: { count: 1, files: 1 }, companies: 2 })
+    expect(first.meta).toEqual({ updatedAt: now, lists: { in: { count: 502, files: 2, here: 501 }, de: { count: 2, files: 1, here: 1 }, other: { count: 1, files: 1, here: 0 }, all: { count: 503, files: 2, here: 503 } }, companies: 2 })
+    // A country's own jobs come first, even when an open one is newer.
+    expect((pages['de-0.json'] as JobSummary[]).map((j) => j.id)).toEqual(['lever-acme-far', 'lever-acme-open'])
     expect(first.jobs).toHaveLength(25)
     expect(first.jobs[0]).not.toHaveProperty('url')
     expect(pages[`detail-${shardOf('lever-acme-far')}.json`]).toHaveProperty('lever-acme-far.url')

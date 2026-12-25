@@ -1,26 +1,48 @@
-import { cities, personStages, targetRoles, type City, type Profile, type Setup } from '@prologue/core'
+import { citiesIn, personStages, targetRoles, type City, type Home, type Profile, type Setup } from '@prologue/core'
 import { skillName } from '@prologue/skills/names'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
+import { cityName } from './city-names.ts'
+import { setHome, useHome } from './country.ts'
+import { CountryField } from './CountrySelect.tsx'
 import { Icon } from './icons.tsx'
 import { send } from './profile.ts'
+import { parseRoute } from './routes.ts'
 import { SkillAdder } from './SkillAdder.tsx'
 
 export const edit = (change: Partial<Profile>) => send({ type: 'edit', change })
-/** "Anywhere in India" replaces single cities, and a single city replaces it. */
+/** "Anywhere" replaces single cities, and a single city replaces it. */
 export function toggleCity(chosen: City[], city: City): City[] {
   if (chosen.includes(city)) return chosen.filter((c) => c !== city)
-  return city === 'india' ? ['india'] : [...chosen.filter((c) => c !== 'india'), city]
+  return city === 'anywhere' ? ['anywhere'] : [...chosen.filter((c) => c !== 'anywhere'), city]
 }
 
-export function PlaceChips({ profile }: { profile: Profile }) {
+/** The name of a city or of "Anywhere", in the page's language. */
+export function useCityName(): (city: City) => string {
   const { t } = useTranslation('profile')
+  const { language } = parseRoute(useLocation().pathname)
+  return (city) => (city === 'anywhere' ? t('cities.anywhere') : cityName(city, language))
+}
+
+/** A country, its cities, and remote work. */
+export function PlaceFields({ home, setHome, cities, remote, change }: { home: Home; setHome: (home: Home) => void; cities: City[]; remote: boolean; change: (part: { cities?: City[]; remote?: boolean }) => void }) {
+  const { t } = useTranslation('profile')
+  const id = useId()
+  const name = useCityName()
   return (
-    <div className="flex flex-wrap gap-2">
-      {cities.map((c) => <label key={c} className="chip"><input type="checkbox" className="sr-only" checked={profile.cities.includes(c)} onChange={() => edit({ cities: toggleCity(profile.cities, c) })} />{t(`cities.${c}`)}</label>)}
-      <label className="chip"><input type="checkbox" className="sr-only" checked={profile.remote} onChange={() => edit({ remote: !profile.remote })} />{t('cities.remote')}</label>
-    </div>
+    <>
+      <CountryField id={id} value={home} choose={setHome} />
+      <div className="flex flex-wrap gap-2">
+        {citiesIn(home).map((c) => <label key={c} className="chip"><input type="checkbox" className="sr-only" checked={cities.includes(c)} onChange={() => change({ cities: toggleCity(cities, c) })} />{name(c)}</label>)}
+        <label className="chip"><input type="checkbox" className="sr-only" checked={remote} onChange={() => change({ remote: !remote })} />{t('cities.remote')}</label>
+      </div>
+    </>
   )
+}
+export function ProfilePlaces({ profile }: { profile: Profile }) {
+  const home = useHome()
+  return home && <PlaceFields home={home} setHome={setHome} cities={profile.cities} remote={profile.remote} change={(part) => edit(part)} />
 }
 
 export function Pick({ label, value, none, options, choose }: { label: string; value: string; none: string; options: [string, string][]; choose: (v: string) => void }) {
@@ -58,7 +80,7 @@ export function ProfilePanel({ state, closer }: { state: Setup; closer?: ReactNo
         </ul>
         <div className="mt-3"><SkillAdder chosen={profile.skills} add={(id) => edit({ skills: [...profile.skills, id] })} /></div>
       </section>
-      <section><h3 className="mb-2 text-sm text-quiet">{t('labels.places')}</h3><PlaceChips profile={profile} /></section>
+      <section><h3 className="mb-2 text-sm text-quiet">{t('labels.places')}</h3><ProfilePlaces profile={profile} /></section>
     </div>
   )
 }

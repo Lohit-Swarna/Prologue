@@ -55,7 +55,7 @@ const elevenlabs = await listen(async (req, res) => {
 
 // The site's job list and Resend, for the newsletter.
 const mails = []
-const job = { id: 'job-1', title: 'React Developer', company: 'Acme', places: ['Pune, India'], india: true, remote: false, stage: 'fresher', role: 'frontend', skills: ['react', 'css'], pay: null, postedAt: new Date().toISOString(), firstSeen: new Date().toISOString(), source: 'lever' }
+const job = { id: 'job-1', title: 'React Developer', company: 'Acme', places: ['Pune, India'], countries: ['in'], open: false, remote: false, stage: 'fresher', role: 'frontend', skills: ['react', 'css'], pay: null, postedAt: new Date().toISOString(), firstSeen: new Date().toISOString(), source: 'lever' }
 let resendWorks = true
 const outside = await listen(async (req, res) => {
   res.setHeader('content-type', 'application/json')
@@ -68,7 +68,7 @@ const outside = await listen(async (req, res) => {
     mails.push({ ...mail, key: req.headers['idempotency-key'] })
     return res.end('{"id":"1"}')
   }
-  res.end(JSON.stringify(req.url.endsWith('/first.json') ? { meta: { local: { count: 1, files: 1 } }, jobs: [] } : [job]))
+  res.end(JSON.stringify(req.url.endsWith('/first.json') ? { meta: { lists: { in: { count: 1, files: 1, here: 1 } } }, jobs: [] } : [job]))
 })
 
 const port = 8000 + (process.pid % 1000)
@@ -90,7 +90,7 @@ async function newsletter() {
   for (let i = 0; ; i++) { try { await fetch(`http://127.0.0.1:${second}`); break } catch (e) { if (i > 80) throw e; await new Promise((r) => setTimeout(r, 100)) } }
   const run = () => write({}, '?send', { 'x-timer-key': 't'.repeat(32) })
   const { puzzle, bits } = await write({ step: 'hello' })
-  const choices = { skills: ['react'], stage: 'fresher', cities: ['pune'], remote: false, every: 'week' }
+  const choices = { skills: ['react'], stage: 'fresher', home: 'in', cities: ['pune'], remote: false, every: 'week' }
   assert.equal((await write({ step: 'ask', puzzle, answer: await solve(puzzle, bits), email: 'asha@example.com', language: 'en', choices, agreed: true })).status, 200)
   assert.deepEqual(await run(), { status: 200, sent: 0, nothing: 0, failed: 0 }, 'nothing is sent before the person confirms')
   const token = /#confirm=(\S+)/.exec(mails[0].text)[1]

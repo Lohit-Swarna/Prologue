@@ -1,15 +1,15 @@
 import { inCity } from './filters.ts'
-import { jobPlace, type JobRole, type JobStage } from './job-facts.ts'
+import { citiesIn, type City, type Country, type Home } from './countries.ts'
+import type { JobRole, JobStage } from './job-kinds.ts'
 
 export const personStages = ['student', 'intern', 'fresher', 'early', 'mid', 'senior', 'lead', 'switching', 'returning'] as const
 export type PersonStage = (typeof personStages)[number]
 export type TargetRole = Exclude<JobRole, 'other'>
 export const targetRoles = ['frontend', 'backend', 'full-stack', 'mobile', 'data', 'ai-ml', 'devops', 'qa'] as const satisfies readonly TargetRole[]
-/** "india" means anywhere in India. */
-export const cities = ['india', 'bengaluru', 'hyderabad', 'pune', 'mumbai', 'delhi-ncr', 'chennai', 'kolkata'] as const
-export type City = (typeof cities)[number]
 
 export interface Profile { stage: PersonStage | null; role: TargetRole | null; skills: string[]; cities: City[]; remote: boolean }
+/** A profile, and the country its owner looks for work in. */
+export interface Seeker extends Profile { home: Home }
 export const emptyProfile: Profile = { stage: null, role: null, skills: [], cities: [], remote: false }
 
 /** Job stages that suit a person, and those one step away. Anything else does not fit. */
@@ -32,7 +32,7 @@ const related: Record<TargetRole, JobRole[]> = {
   data: ['ai-ml', 'backend'], 'ai-ml': ['data'], devops: ['backend'], qa: [],
 }
 
-export interface MatchableJob { places: string[]; india: boolean; remote: boolean; stage: JobStage | null; role: JobRole; skills: string[]; postedAt: string | null; firstSeen: string }
+export interface MatchableJob { places: string[]; countries: Country[]; /** Remote, with no country limit. */ open: boolean; remote: boolean; stage: JobStage | null; role: JobRole; skills: string[]; postedAt: string | null; firstSeen: string }
 export type Fit = 'good' | 'possible' | 'low'
 export interface Match {
   fit: Fit
@@ -44,17 +44,20 @@ export interface Match {
   score: number
 }
 
-function placeSuits(profile: Profile, job: MatchableJob): boolean {
-  if (profile.remote && job.remote && (job.india || jobPlace(job.places).openRemote)) return true
-  if (!profile.cities.length) return !profile.remote && (job.india || job.remote)
-  return profile.cities.some((city) => (city === 'india' ? job.india : inCity(job.places, city)))
+function placeSuits({ home, cities, remote }: Seeker, job: MatchableJob): boolean {
+  const here = home !== 'other' && job.countries.includes(home)
+  if (remote && job.remote && (here || job.open)) return true
+  // Cities picked for another country wait until it is chosen again.
+  const picked = citiesIn(home).filter((c) => cities.includes(c))
+  if (!picked.length) return !remote && (here || job.open)
+  return here && picked.some((city) => city === 'anywhere' || inCity(job.places, city))
 }
 
 /**
  * How well a job suits a person, and why. The same profile and job always give the same answer.
  * `implied` adds skills that others include, so someone who knows React is not told they lack JavaScript.
  */
-export function matchJob(profile: Profile, job: MatchableJob, implied: (ids: string[]) => string[]): Match {
+export function matchJob(profile: Seeker, job: MatchableJob, implied: (ids: string[]) => string[]): Match {
   const known = new Set(implied(profile.skills))
   const matching = job.skills.filter((s) => known.has(s))
   const missing = job.skills.filter((s) => !known.has(s))

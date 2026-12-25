@@ -1,10 +1,10 @@
 import { withIncluded } from '@prologue/skills/names'
 import { describe, expect, it } from 'vitest'
-import { byBestMatch, emptyProfile, matchJob, type MatchableJob, type Profile } from './index.ts'
+import { byBestMatch, emptyProfile, matchJob, type MatchableJob, type Seeker } from './index.ts'
 
-const job = (over: Partial<MatchableJob> = {}): MatchableJob => ({ places: ['Bangalore'], india: true, remote: false, stage: 'mid', role: 'backend', skills: ['java', 'sql', 'kafka'], postedAt: '2026-12-20T00:00:00.000Z', firstSeen: '2026-12-20T00:00:00.000Z', ...over })
-const person = (over: Partial<Profile> = {}): Profile => ({ ...emptyProfile, stage: 'mid', role: 'backend', skills: ['java', 'postgresql'], ...over })
-const fit = (p: Partial<Profile>, j: Partial<MatchableJob>) => matchJob(person(p), job(j), withIncluded).fit
+const job = (over: Partial<MatchableJob> = {}): MatchableJob => ({ places: ['Bangalore'], countries: ['in'], open: false, remote: false, stage: 'mid', role: 'backend', skills: ['java', 'sql', 'kafka'], postedAt: '2026-12-20T00:00:00.000Z', firstSeen: '2026-12-20T00:00:00.000Z', ...over })
+const person = (over: Partial<Seeker> = {}): Seeker => ({ ...emptyProfile, home: 'in', stage: 'mid', role: 'backend', skills: ['java', 'postgresql'], ...over })
+const fit = (p: Partial<Seeker>, j: Partial<MatchableJob>) => matchJob(person(p), job(j), withIncluded).fit
 
 it('explains itself', () => {
   expect(matchJob(person(), job(), withIncluded)).toMatchObject({ fit: 'good', matching: ['java', 'sql'], missing: ['kafka'], stage: 'fits', place: true })
@@ -36,12 +36,16 @@ describe('role and skills', () => {
 
 describe('place', () => {
   it.each([
-    [{ cities: ['bengaluru'] }, {}, true], [{ cities: ['pune'] }, {}, false], [{ cities: ['india'] }, {}, true],
+    [{ cities: ['bengaluru'] }, {}, true], [{ cities: ['pune'] }, {}, false], [{ cities: ['anywhere'] }, {}, true],
     [{ cities: ['delhi-ncr'] }, { places: ['Gurgaon, Haryana'] }, true],
-    [{ remote: true }, {}, false], [{ remote: true }, { places: ['Remote'], india: false, remote: true }, true],
-    [{ remote: true }, { places: ['Remote - US'], india: false, remote: true }, false],
-    [{ remote: true, cities: ['bengaluru'] }, {}, true], [{}, { india: false, places: ['Berlin'] }, false],
-  ] satisfies [Partial<Profile>, Partial<MatchableJob>, boolean][])('%j %j: %s', (p, j, place) => {
+    [{ remote: true }, {}, false], [{ remote: true }, { places: ['Remote'], countries: [], open: true, remote: true }, true],
+    [{ remote: true }, { places: ['Remote - US'], countries: ['us'], remote: true }, false],
+    [{ remote: true, cities: ['bengaluru'] }, {}, true], [{}, { countries: ['de'], places: ['Berlin'] }, false],
+    [{ home: 'de' }, { countries: ['de'], places: ['Berlin'] }, true], [{ home: 'jp' }, {}, false], [{ home: 'jp', cities: ['tokyo'] }, { countries: ['jp'], places: ['東京都'] }, true],
+    // Cities chosen for India do not hide jobs in Japan.
+    [{ home: 'jp', cities: ['pune'] }, { countries: ['jp'], places: ['Osaka'] }, true],
+    [{ home: 'other' }, {}, false], [{ home: 'other' }, { places: ['Remote'], countries: [], open: true, remote: true }, true],
+  ] satisfies [Partial<Seeker>, Partial<MatchableJob>, boolean][])('%j %j: %s', (p, j, place) => {
     expect(matchJob(person(p), job(j), withIncluded).place).toBe(place)
     if (!place) expect(fit(p, j)).toBe('low')
   })

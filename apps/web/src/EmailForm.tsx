@@ -1,12 +1,13 @@
-import { cities, personStages } from '@prologue/core'
+import { personStages } from '@prologue/core'
 import { skillName } from '@prologue/skills/names'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
+import { useHome } from './country.ts'
 import { Icon } from './icons.tsx'
 import { cardStore, newsletter, whyRefused, type Choices, type EmailRefusal } from './newsletter.ts'
 import { useSetup } from './profile.ts'
-import { Pick, toggleCity } from './ProfilePanel.tsx'
+import { Pick, PlaceFields } from './ProfilePanel.tsx'
 import { parseRoute, pathTo } from './routes.ts'
 import { SkillAdder } from './SkillAdder.tsx'
 
@@ -32,10 +33,7 @@ export function ChoiceFields({ value, change }: { value: Choices; change: (part:
       <div className="max-w-sm"><Pick label={t('profile:labels.stage')} value={value.stage ?? ''} none={t('profile:empty')} options={personStages.map((s) => [s, t(`profile:stages.${s}`)])} choose={(v) => change({ stage: personStages.find((s) => s === v) ?? null })} /></div>
       <fieldset>
         <legend className="mb-2 text-sm text-quiet">{t('profile:labels.places')}</legend>
-        <div className="flex flex-wrap gap-2">
-          {cities.map((c) => <label key={c} className="chip"><input type="checkbox" className="sr-only" checked={value.cities.includes(c)} onChange={() => change({ cities: toggleCity(value.cities, c) })} />{t(`profile:cities.${c}`)}</label>)}
-          <label className="chip"><input type="checkbox" className="sr-only" checked={value.remote} onChange={() => change({ remote: !value.remote })} />{t('profile:cities.remote')}</label>
-        </div>
+        <PlaceFields home={value.home} setHome={(home) => change({ home })} cities={value.cities} remote={value.remote} change={change} />
       </fieldset>
       <fieldset>
         <legend className="mb-2 text-sm text-quiet">{t('often')}</legend>
@@ -52,9 +50,10 @@ export function AskForm({ main, refuse, done }: { main?: boolean; refuse?: () =>
   const { t } = useTranslation('emails')
   const { language } = parseRoute(useLocation().pathname)
   const { profile } = useSetup().value
+  const home = useHome() ?? 'other'
   // Choices follow the profile until someone changes them here. The profile itself is not changed.
   const [own, setOwn] = useState<Partial<Choices>>({})
-  const choices: Choices = { skills: profile.skills.slice(0, MOST_SKILLS), stage: profile.stage, cities: profile.cities, remote: profile.remote, every: 'week', ...own }
+  const choices: Choices = { skills: profile.skills.slice(0, MOST_SKILLS), stage: profile.stage, home, cities: profile.cities, remote: profile.remote, every: 'week', ...own }
   const [open, setOpen] = useState(main ?? false)
   const [email, setEmail] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'needSkill' | 'needEmail' | EmailRefusal>('idle')

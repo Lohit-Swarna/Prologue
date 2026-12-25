@@ -1,12 +1,12 @@
 import { jobRole } from '@prologue/core'
 import { adapters } from './adapters.ts'
-import { normalise } from './normalise.ts'
+import { normalise, placed } from './normalise.ts'
 import type { Company, Job, RawJob, SourceState } from './types.ts'
 
 export type FetchJson = (url: string) => Promise<unknown>
 const empty: SourceState = { lastSuccess: null, failingSince: null, error: null, jobs: [] }
 
-const MAX_PAGES = 20
+const MAX_PAGES = 60
 const AT_ONCE = 3
 
 /** Reads the descriptions a list leaves out. Only for tech jobs that are new or were posted again. */
@@ -18,7 +18,7 @@ async function withDetails(raw: RawJob[], company: Company, before: Map<string, 
   const worker = async () => {
     for (let r = wanted.shift(); r; r = wanted.shift()) {
       const known = before.get(jobId(company, r))
-      if (known && known.postedAt === r.postedAt) { found.push(known); continue }
+      if (known && known.postedAt === r.postedAt) { found.push(placed(known, company.home)); continue }
       try {
         found.push({ ...r, ...detail.parse(await fetchJson(detail.url(company.board, r.sourceId))) })
       } catch (error) {
@@ -53,7 +53,7 @@ export async function updateSource(company: Company, previous: SourceState | nul
     return { lastSuccess: now, failingSince: null, error: null, jobs }
   } catch (error) {
     const message = error instanceof Error ? (error.message.split('\n')[0] ?? '') : 'Unknown error'
-    return { ...before, failingSince: before.failingSince ?? now, error: message.slice(0, 200) }
+    return { ...before, jobs: before.jobs.map((j) => placed(j, company.home)), failingSince: before.failingSince ?? now, error: message.slice(0, 200) }
   }
 }
 

@@ -182,7 +182,6 @@
     "notSure": "अभी तय नहीं",
     "continue": "आगे बढ़ें",
     "needSkill": "कम से कम एक स्किल चुनें, ताकि तुलना हो सके।",
-    "anyPlace": "भारत में कहीं भी",
     "skillsAnswer_one": "{{count}} स्किल",
     "skillsAnswer_other": "{{count}} स्किल",
     "addSkill": "स्किल जोड़ें",
@@ -232,14 +231,7 @@
       "qa": "QA"
     },
     "cities": {
-      "india": "भारत में कहीं भी",
-      "bengaluru": "बेंगलुरु",
-      "hyderabad": "हैदराबाद",
-      "pune": "पुणे",
-      "mumbai": "मुंबई",
-      "delhi-ncr": "दिल्ली NCR",
-      "chennai": "चेन्नई",
-      "kolkata": "कोलकाता",
+      "anywhere": "देश में कहीं भी",
       "remote": "रिमोट"
     },
     "from": {

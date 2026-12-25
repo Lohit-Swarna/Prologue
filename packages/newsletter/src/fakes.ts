@@ -18,7 +18,7 @@ export function fakeSubscribers(now: () => number = Date.now) {
       return { id, confirmed: false }
     },
     async confirm(id) { const p = people.get(id); if (p) p.confirmed = true; return !!p },
-    async get(id) { const p = people.get(id); if (!p?.confirmed) return null; const { id: _i, email, skills, stage, cities, remote, every, language } = p; return { id, email, skills, stage, cities, remote, every, language } },
+    async get(id) { const p = people.get(id); if (!p?.confirmed) return null; const { id: _i, email, skills, stage, home, cities, remote, every, language } = p; return { id, email, skills, stage, home, cities, remote, every, language } },
     async change(id, next) { const p = people.get(id); if (p) Object.assign(p, next); return !!p },
     async leave(id) { const p = people.get(id); if (p) blocked.set(p.address, 'left'); people.delete(id) },
     async block(email, address, why) { blocked.set(address, why); for (const [id, p] of people) if (p.email === email) people.delete(id) },

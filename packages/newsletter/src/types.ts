@@ -1,9 +1,9 @@
-import type { City, Language, PersonStage } from '@prologue/core'
+import type { City, Home, Language, PersonStage } from '@prologue/core'
 
 export const rhythms = ['week', 'day'] as const
 export type Rhythm = (typeof rhythms)[number]
 /** What someone chose. This, their address and their consent are all that is kept about them. */
-export interface Choices { skills: string[]; stage: PersonStage | null; cities: City[]; remote: boolean; every: Rhythm }
+export interface Choices { skills: string[]; stage: PersonStage | null; home: Home; cities: City[]; remote: boolean; every: Rhythm }
 export interface Subscriber extends Choices { id: string; email: string; language: Language }
 /** An email that is due. `planned` is set when an earlier try stopped half-way: those jobs, and no others, are tried again. */
 export interface Due extends Subscriber { due: string; planned: string[] | null; sent: string[] }

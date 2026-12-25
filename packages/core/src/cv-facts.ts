@@ -1,4 +1,5 @@
-import type { City, PersonStage, TargetRole } from './matching.ts'
+import type { City } from './countries.ts'
+import type { PersonStage, TargetRole } from './matching.ts'
 
 // Apart from the reader itself, which only the profile page needs.
 export const cvSections = ['work', 'internship', 'project', 'open-source', 'education', 'skills', 'other'] as const

@@ -1,3 +1,4 @@
+import { drawnFor, type Home } from '@prologue/core'
 import { shardOf, type FirstPage, type JobDetail, type JobsMeta, type JobSummary } from '@prologue/jobs/types'
 import { createContext, useContext, useEffect, useState } from 'react'
 
@@ -16,40 +17,49 @@ function load<T>(name: string): Promise<T> {
   }
   return request as Promise<T>
 }
-const loadList = async (name: 'local' | 'elsewhere', files: number) =>
-  (await Promise.all(Array.from({ length: files }, (_, i) => load<JobSummary[]>(`${name}-${i}`)))).flat()
+/** The list for a country, or every job. A country without jobs of its own gets those open to people anywhere. */
+export type Where = Home | 'all'
+const listOf = (meta: JobsMeta, where: Where) => (meta.lists[where] ? where : 'other')
+async function loadList(meta: JobsMeta, where: Where): Promise<JobSummary[]> {
+  const name = listOf(meta, where)
+  return (await Promise.all(Array.from({ length: meta.lists[name]?.files ?? 0 }, (_, i) => load<JobSummary[]>(`${name}-${i}`)))).flat()
+}
 
 /** How often an open page asks whether a newer list has been published. */
 const CHECK_EVERY = 5 * 60 * 1000
 
-export interface JobsView { status: 'loading' | 'ready' | 'none' | 'error'; meta: JobsMeta | null; jobs: JobSummary[]; complete: boolean }
+/** `count` is the whole list, and `here` how much of it is in the country itself. */
+export interface JobsView { count: number; here: number; status: 'loading' | 'ready' | 'none' | 'error'; meta: JobsMeta | null; jobs: JobSummary[]; complete: boolean }
+interface Loaded { where: Where | null; status: JobsView['status']; meta: JobsMeta | null; jobs: JobSummary[]; complete: boolean }
 export interface LiveJobs extends JobsView { newer: boolean; refresh: () => void }
 
-/** Starts with the jobs already in the page, then loads the rest. */
-export function useJobs(everywhere: boolean, attempt: number): LiveJobs {
+/** Whether jobs loaded for one place may be shown for another. Those already in the page are for one country. */
+const suits = (loaded: Where | null, where: Where | null) => loaded === where || (loaded === null && where === drawnFor) || where === null
+
+/** Starts with the jobs already in the page, then loads the rest. Until `where` is known, only those are given. */
+export function useJobs(where: Where | null, attempt: number): LiveJobs {
   const prerendered = useContext(FirstPageContext)
   const [latest, setLatest] = useState<FirstPage | null>(null)
   const [waiting, setWaiting] = useState<FirstPage | null>(null)
   const first = latest ?? prerendered
-  const [view, setView] = useState<JobsView>({ status: first ? 'ready' : 'loading', meta: first?.meta ?? null, jobs: first?.jobs ?? [], complete: false })
+  const [view, setView] = useState<Loaded>({ where: null, status: first ? 'ready' : 'loading', meta: first?.meta ?? null, jobs: first?.jobs ?? [], complete: false })
   useEffect(() => {
+    if (!where) return
     let live = true
-    async function run() {
+    async function run(where: Where) {
+      let meta = first?.meta ?? null
       try {
-        const page = first ?? (await load<FirstPage>('first'))
-        const local = await loadList('local', page.meta.local.files)
-        const more = everywhere ? await loadList('elsewhere', page.meta.elsewhere.files) : []
-        const time = (j: JobSummary) => j.postedAt ?? j.firstSeen
-        const jobs = more.length ? [...local, ...more].sort((a, b) => (time(a) < time(b) ? 1 : -1)) : local
-        if (live) setView({ status: 'ready', meta: page.meta, jobs, complete: true })
+        meta ??= (await load<FirstPage>('first')).meta
+        const jobs = await loadList(meta, where)
+        if (live) setView({ where, status: 'ready', meta, jobs, complete: true })
       } catch (error) {
-        const none = error instanceof Error && error.message === 'HTTP 404' && !first
-        if (live) setView((v) => ({ ...v, status: none ? 'none' : 'error' }))
+        const none = error instanceof Error && error.message === 'HTTP 404' && !meta
+        if (live) setView((v) => ({ where, status: none ? 'none' : 'error', meta, jobs: suits(v.where, where) ? v.jobs : [], complete: false }))
       }
     }
-    void run()
+    void run(where)
     return () => { live = false }
-  }, [first, everywhere, attempt])
+  }, [first, where, attempt])
   const shownAt = view.meta?.updatedAt
   useEffect(() => {
     if (!shownAt) return
@@ -67,7 +77,9 @@ export function useJobs(everywhere: boolean, attempt: number): LiveJobs {
   }, [shownAt])
   // The list never moves under someone who is reading it. They choose when to see the new one.
   const refresh = () => { cache.clear(); setLatest(waiting); setWaiting(null) }
-  return { ...view, newer: waiting !== null, refresh }
+  const list = view.meta?.lists[listOf(view.meta, where ?? drawnFor)]
+  const now = suits(view.where, where) ? view : { ...view, status: 'loading' as const, jobs: [], complete: false }
+  return { status: now.status, meta: now.meta, jobs: now.jobs, complete: now.complete, count: list?.count ?? 0, here: list?.here ?? 0, newer: waiting !== null, refresh }
 }
 
 export function useDetail(id: string): { status: 'loading' | 'ready' | 'error'; detail: JobDetail | null } {

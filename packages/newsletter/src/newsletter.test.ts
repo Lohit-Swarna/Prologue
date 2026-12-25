@@ -1,17 +1,17 @@
 import { solve } from '@prologue/core'
 import type { FirstPage, JobSummary } from '@prologue/jobs/types'
 import { describe, expect, it } from 'vitest'
-import { digestMail, MOST_JOBS, personToken, pickJobs, serveNewsletter, type Choices, type Mail, type NewsletterService } from './index.ts'
+import { digestMail, MOST_JOBS, personToken, jobReader, pickJobs, serveNewsletter, type Choices, type Mail, type NewsletterService } from './index.ts'
 import { fakeSubscribers } from './fakes.ts'
 import { readWebhook, resend } from './resend.ts'
 
 const NOW = Date.parse('2026-12-25T10:00:00Z')
 const SITE = 'https://site.example/Prologue/'
 const job = (id: string, change: Partial<JobSummary> = {}): JobSummary => ({
-  id, title: `Junior React Developer ${id}`, company: 'Acme', role: 'frontend', stage: 'fresher', countries: ['IN'],
+  id, title: `Junior React Developer ${id}`, company: 'Acme', role: 'frontend', stage: 'fresher', countries: ['in'], open: false,
   places: ['Bengaluru, India'], remote: false, skills: ['react', 'typescript', 'css'], salary: null, internship: false, postedAt: '2026-12-24T10:00:00Z', firstSeen: '2026-12-24T11:00:00Z', ...change,
 } as JobSummary)
-const choices: Choices = { skills: ['react', 'typescript'], stage: 'fresher', cities: ['bengaluru'], remote: false, every: 'week' }
+const choices: Choices = { skills: ['react', 'typescript'], stage: 'fresher', home: 'in', cities: ['bengaluru'], remote: false, every: 'week' }
 
 function setUp(jobs: JobSummary[] = [job('a'), job('b')]) {
   const store = fakeSubscribers(() => NOW)
@@ -23,7 +23,7 @@ function setUp(jobs: JobSummary[] = [job('a'), job('b')]) {
     subscribers: store.book, secret: 's'.repeat(32), timerKey: 't'.repeat(32), webhookSecret: `whsec_${btoa('webhook-key')}`, bits: 2, now: () => now, log: (e) => logs.push(e),
     mailer: { send: async (mail) => { if (broken) throw new Error('to someone@example.com'); mails.push(mail) } },
     letterhead: { brand: 'Prologue', site: SITE, service: 'https://api.example/newsletter', postal: null },
-    fetch: (async (url: string) => Response.json(url.endsWith('first.json') ? { meta: { local: { count: jobs.length, files: 1 } }, jobs: [] } as unknown as FirstPage : jobs)) as unknown as typeof fetch,
+    fetch: (async (url: string) => Response.json(url.endsWith('first.json') ? { meta: { lists: { in: { count: jobs.length, files: 1, here: jobs.length }, other: { count: 0, files: 0, here: 0 } } }, jobs: [] } as unknown as FirstPage : jobs)) as unknown as typeof fetch,
   }
   const post = async (step: object, origin = 'https://site.example') => {
     const r = await serveNewsletter(new Request('https://api.example/newsletter', { method: 'POST', headers: { origin }, body: JSON.stringify(step) }), '203.0.113.7', service)
@@ -161,6 +161,18 @@ describe('sending', () => {
     expect(found).toHaveLength(MOST_JOBS)
     expect(found.slice(0, 2).map((f) => f.job.id)).toEqual(['j12', 'j11'])
     expect(found.some((f) => ['old', 'senior', 'far'].includes(f.job.id))).toBe(false)
+  })
+  it('looks only in the country someone chose, and reads each list once', async () => {
+    const read: string[] = []
+    const fetch = (async (url: string) => {
+      const name = /jobs\/(.+)\.json$/.exec(url)?.[1] ?? ''
+      read.push(name)
+      return Response.json(name === 'first' ? { meta: { lists: { jp: { count: 1, files: 1, here: 1 }, other: { count: 1, files: 1, here: 0 } } }, jobs: [] } : [job(name)])
+    }) as unknown as typeof globalThis.fetch
+    const jobsFor = await jobReader(SITE, fetch)
+    expect([await jobsFor('jp'), await jobsFor('jp'), await jobsFor('pe'), await jobsFor('other')].map((l) => l[0]?.id)).toEqual(['jp-0', 'jp-0', 'other-0', 'other-0'])
+    expect(read).toEqual(['first', 'jp-0', 'other-0'])
+    expect(pickJobs({ ...choices, home: 'jp' }, [job('a')], [], NOW)).toEqual([])
   })
   it('stops for good after a bounce or a complaint', async () => {
     const s = setUp()

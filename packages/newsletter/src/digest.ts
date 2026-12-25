@@ -1,4 +1,4 @@
-import { matchJob, type Profile } from '@prologue/core'
+import { matchJob, type Home, type Seeker } from '@prologue/core'
 import { sortTime, type FirstPage, type JobSummary } from '@prologue/jobs/types'
 import { withIncluded } from '@prologue/skills/names'
 import type { Choices } from './types.ts'
@@ -9,7 +9,7 @@ export interface Found { job: JobSummary; matching: string[] }
 
 /** Jobs that fit by the same rules as on the site, latest first, without those sent before. */
 export function pickJobs(choices: Choices, jobs: readonly JobSummary[], sent: readonly string[], now: number): Found[] {
-  const profile: Profile = { ...choices, role: null }
+  const profile: Seeker = { ...choices, role: null }
   const before = new Set(sent)
   return jobs.filter((j) => !before.has(j.id) && now - Date.parse(sortTime(j)) < FRESH)
     .toSorted((a, b) => sortTime(b).localeCompare(sortTime(a)))
@@ -27,13 +27,22 @@ export function samePick(choices: Choices, jobs: readonly JobSummary[], ids: rea
   })
 }
 
-/** The list the site shows by default: jobs in India, and remote ones without a country limit. */
-export async function readJobs(site: string, fetch: typeof globalThis.fetch): Promise<JobSummary[]> {
+/** Reads the same lists as the site: jobs in someone's country, and remote ones without a country limit. Each is read once. */
+export async function jobReader(site: string, fetch: typeof globalThis.fetch): Promise<(home: Home) => Promise<JobSummary[]>> {
   const load = async (name: string): Promise<unknown> => {
     const response = await fetch(`${site}jobs/${name}.json`, { signal: AbortSignal.timeout(20_000) })
     if (!response.ok) throw new Error(`Jobs ${response.status}`)
     return response.json()
   }
   const { meta } = (await load('first')) as FirstPage
-  return (await Promise.all(Array.from({ length: meta.local.files }, (_, i) => load(`local-${i}`) as Promise<JobSummary[]>))).flat()
+  const read = new Map<string, Promise<JobSummary[]>>()
+  return (home) => {
+    const name = meta.lists[home] ? home : 'other'
+    let jobs = read.get(name)
+    if (!jobs) {
+      jobs = Promise.all(Array.from({ length: meta.lists[name]?.files ?? 0 }, (_, i) => load(`${name}-${i}`) as Promise<JobSummary[]>)).then((parts) => parts.flat())
+      read.set(name, jobs)
+    }
+    return jobs
+  }
 }

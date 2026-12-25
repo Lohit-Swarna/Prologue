@@ -1,4 +1,4 @@
-import { cities, personStages, solve } from '@prologue/core'
+import { homeIn, personStages, readCities, solve } from '@prologue/core'
 import type { Choices, Kept, Newsletter } from '@prologue/newsletter'
 import { stored } from './stored.ts'
 
@@ -27,7 +27,7 @@ async function send(step: object, signal?: AbortSignal): Promise<Record<string, 
 const list = (value: unknown) => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [])
 const kept = (r: Record<string, unknown>): Kept => ({
   email: String(r.email), skills: list(r.skills), stage: personStages.find((s) => s === r.stage) ?? null,
-  cities: cities.filter((c) => list(r.cities).includes(c)), remote: r.remote === true, every: r.every === 'day' ? 'day' : 'week',
+  home: homeIn(r.home) ?? 'other', cities: readCities(list(r.cities)), remote: r.remote === true, every: r.every === 'day' ? 'day' : 'week',
 })
 
 export const newsletter: Newsletter = {
@@ -40,7 +40,7 @@ export const newsletter: Newsletter = {
   },
   async confirm(token) { const reply = await send({ step: 'confirm', token }); return { ...kept(reply), token: String(reply.token) } },
   read: async (token) => kept(await send({ step: 'read', token })),
-  change: async (token, { skills, stage, cities, remote, every }) => kept(await send({ step: 'change', token, choices: { skills, stage, cities, remote, every } })),
+  change: async (token, { skills, stage, home, cities, remote, every }) => kept(await send({ step: 'change', token, choices: { skills, stage, home, cities, remote, every } })),
   leave: async (token) => { await send({ step: 'leave', token }) },
 }
 

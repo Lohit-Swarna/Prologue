@@ -1,7 +1,7 @@
-import { cities, keyedHash, languages, personStages, proves, seal, unseal, visitorId } from '@prologue/core'
+import { allCities, homes, keyedHash, languages, personStages, proves, seal, unseal, visitorId } from '@prologue/core'
 import { skills } from '@prologue/skills/names'
 import { z } from 'zod'
-import { pickJobs, readJobs, samePick } from './digest.ts'
+import { pickJobs, jobReader, samePick } from './digest.ts'
 import { confirmMail, digestMail, type Letterhead } from './mail.ts'
 import { readWebhook } from './resend.ts'
 import { rhythms, type Mailer, type Refusal, type Subscribers } from './types.ts'
@@ -33,7 +33,7 @@ const EACH_RUN = 40
 const token = z.string().max(1000)
 const choices = z.strictObject({
   skills: z.array(z.string().max(60)).min(1).max(20).refine((list) => list.every((id) => skills.some((s) => s.id === id))),
-  stage: z.enum(personStages).nullable(), cities: z.array(z.enum(cities)).max(cities.length), remote: z.boolean(), every: z.enum(rhythms),
+  stage: z.enum(personStages).nullable(), home: z.enum(homes), cities: z.array(z.enum(allCities)).max(allCities.length), remote: z.boolean(), every: z.enum(rhythms),
 })
 const steps = z.discriminatedUnion('step', [
   z.strictObject({ step: z.literal('hello') }),
@@ -70,9 +70,10 @@ export async function sendDue({ subscribers, mailer, secret, letterhead, now, lo
   const count = { sent: 0, nothing: 0, failed: 0 }
   const due = await subscribers.due(EACH_RUN)
   if (!due.length) return count
-  const jobs = await readJobs(letterhead.site, fetch)
+  const jobsFor = await jobReader(letterhead.site, fetch)
   for (const person of due) {
     try {
+      const jobs = await jobsFor(person.home)
       const found = person.planned ? samePick(person, jobs, person.planned) : pickJobs(person, jobs, person.sent, now())
       if (!found.length) { await subscribers.done(person.id); count.nothing++; continue }
       if (!person.planned && !(await subscribers.plan(person.id, found.map((f) => f.job.id)))) { log('digest: no emails left today'); break }

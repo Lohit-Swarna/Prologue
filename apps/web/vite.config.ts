@@ -25,7 +25,7 @@ export default defineConfig({
   resolve: { alias: { 'onnxruntime-web/webgpu': 'onnxruntime-web/wasm' } },
   // Inlined fonts would need `data:` in the content security policy.
   // What the first page needs stays in one shared file. Split into a dozen, it compresses worse.
-  build: { assetsInlineLimit: 0, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'shared', test: /node_modules\/(react|react-dom|react-router|scheduler|i18next|react-i18next)\/|apps\/web\/src\/(icons|tracker|tracked|stored|storage|speech-cache|jobs-data|profile|JobCard|when|routes|i18n|locales|with-texts)\.tsx?$|packages\/core\/src\/(matching|languages|filters|job-facts|setup|storage-key)\.ts$|packages\/skills\/src\/(names|taxonomy)\.ts$/ }] } } } },
+  build: { assetsInlineLimit: 0, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'shared', test: /node_modules\/(react|react-dom|react-router|scheduler|i18next|react-i18next)\/|apps\/web\/src\/(icons|tracker|tracked|stored|storage|speech-cache|jobs-data|profile|JobCard|when|routes|i18n|locales|with-texts|country|CountrySelect)\.tsx?$|packages\/core\/src\/(matching|languages|filters|countries|job-kinds|setup|storage-key)\.ts$|packages\/skills\/src\/(names|taxonomy)\.ts$/ }] } } } },
   plugins: [
     react(),
     tailwindcss(),
@@ -35,6 +35,7 @@ export default defineConfig({
         html
           .replaceAll('%BRAND%', escape(brand.name))
           .replaceAll('%THEME_KEY%', `${brand.slug}:${environment}:theme`)
+          .replaceAll('%COUNTRY_KEY%', `${brand.slug}:${environment}:country`)
           .replaceAll('%BASE%', base),
     },
   ],

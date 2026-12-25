@@ -8,6 +8,7 @@ create table private.subscribers (
   address text not null,
   skills text[] not null check (cardinality(skills) between 1 and 20),
   stage text,
+  home text not null,
   cities text[] not null,
   remote boolean not null,
   every text not null check (every in ('week', 'day')),
@@ -56,7 +57,7 @@ begin
   return found;
 end $$;
 
-create function public.newsletter_ask(p_visitor text, p_address text, p_email text, p_skills text[], p_stage text, p_cities text[], p_remote boolean, p_every text, p_language text, p_wording text, p_per_visitor int, p_most int) returns jsonb
+create function public.newsletter_ask(p_visitor text, p_address text, p_email text, p_skills text[], p_stage text, p_home text, p_cities text[], p_remote boolean, p_every text, p_language text, p_wording text, p_per_visitor int, p_most int) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare someone private.subscribers;
 begin
@@ -71,9 +72,9 @@ begin
   if exists (select from private.no_email where address = p_address and why <> 'left') then return null; end if;
   if not private.count_email(p_most) then return '{"refused": "busy"}'; end if;
   -- Someone who already gets emails is not changed here, because anybody could have typed their address.
-  insert into private.subscribers (email, address, skills, stage, cities, remote, every, language, wording)
-    values (p_email, p_address, p_skills, p_stage, p_cities, p_remote, p_every, p_language, p_wording)
-    on conflict (email) do update set skills = p_skills, stage = p_stage, cities = p_cities, remote = p_remote, every = p_every, language = p_language, wording = p_wording, agreed_at = now()
+  insert into private.subscribers (email, address, skills, stage, home, cities, remote, every, language, wording)
+    values (p_email, p_address, p_skills, p_stage, p_home, p_cities, p_remote, p_every, p_language, p_wording)
+    on conflict (email) do update set skills = p_skills, stage = p_stage, home = p_home, cities = p_cities, remote = p_remote, every = p_every, language = p_language, wording = p_wording, agreed_at = now()
     where private.subscribers.confirmed_at is null;
   select * into someone from private.subscribers where email = p_email;
   return jsonb_build_object('id', someone.id, 'confirmed', someone.confirmed_at is not null);
@@ -90,14 +91,14 @@ begin
 end $$;
 
 create function public.newsletter_get(p_id uuid) returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('id', id, 'email', email, 'skills', skills, 'stage', stage, 'cities', cities, 'remote', remote, 'every', every, 'language', language)
+  select jsonb_build_object('id', id, 'email', email, 'skills', skills, 'stage', stage, 'home', home, 'cities', cities, 'remote', remote, 'every', every, 'language', language)
   from private.subscribers where id = p_id and confirmed_at is not null
 $$;
 
-create function public.newsletter_change(p_id uuid, p_skills text[], p_stage text, p_cities text[], p_remote boolean, p_every text) returns boolean
+create function public.newsletter_change(p_id uuid, p_skills text[], p_stage text, p_home text, p_cities text[], p_remote boolean, p_every text) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
-  update private.subscribers set skills = p_skills, stage = p_stage, cities = p_cities, remote = p_remote,
+  update private.subscribers set skills = p_skills, stage = p_stage, home = p_home, cities = p_cities, remote = p_remote,
     due_at = case when every = p_every then due_at when p_every = 'day' then least(due_at, now() + interval '1 day') else now() + interval '7 days' end, every = p_every
     where id = p_id and confirmed_at is not null;
   return found;
@@ -127,7 +128,7 @@ begin
     update private.subscribers set taken_at = now() where id in (
       select id from private.subscribers where confirmed_at is not null and due_at <= now() and (taken_at is null or taken_at < now() - interval '15 minutes')
       order by due_at limit p_most for update skip locked) returning *)
-  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'email', email, 'skills', skills, 'stage', stage, 'cities', cities, 'remote', remote, 'every', every, 'language', language,
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'email', email, 'skills', skills, 'stage', stage, 'home', home, 'cities', cities, 'remote', remote, 'every', every, 'language', language,
     'due', to_char(due_at at time zone 'utc', 'YYYYMMDDHH24MISS'), 'planned', planned, 'sent', (select coalesce(jsonb_agg(job), '[]') from private.sent_jobs where subscriber = taken.id))), '[]') into result from taken;
   return result;
 end $$;

@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { parse } from 'yaml'
 import { z } from 'zod'
+import { countries } from '@prologue/core'
 
 const date = z.string().regex(/^\d{4}-\d\d-\d\d$/)
 const platform = z.enum(['greenhouse', 'lever', 'ashby', 'smartrecruiters'])
 const schema = z.object({
   platforms: z.partialRecord(platform, z.object({ terms: z.url(), termsChecked: date })),
-  companies: z.array(z.object({ name: z.string().min(1), platform, board: z.string().regex(/^[\w.-]+$/), checked: date })),
+  companies: z.array(z.object({ name: z.string().min(1), platform, board: z.string().regex(/^[\w.-]+$/), checked: date, home: z.enum(countries).optional() })),
 })
 
 export function readSources(file = new URL('../sources.yaml', import.meta.url)) {

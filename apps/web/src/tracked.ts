@@ -1,5 +1,5 @@
 import type { JobSummary, Platform } from '@prologue/jobs/types'
-import { jobRole, jobStages } from '@prologue/core'
+import { countries, jobRoles, jobStages } from '@prologue/core'
 
 export const trackerStates = ['saved', 'applied', 'interviewing', 'offer', 'closed'] as const
 export type TrackerState = (typeof trackerStates)[number]
@@ -29,8 +29,10 @@ export function readTracker(saved: unknown): Tracker {
     if (!/^[\w.-]+$/.test(id) || id === '__proto__' || job.id !== id || !title || !company || !source || (!state && !hidden)) continue
     entries.push([id, {
       job: {
-        id, title, company, source, places: texts(job.places), india: job.india === true, remote: job.remote === true,
-        stage: jobStages.find((s) => s === job.stage) ?? null, role: jobRole(title) ?? 'other', skills: texts(job.skills), pay: text(job.pay),
+        id, title, company, source, places: texts(job.places), remote: job.remote === true, open: job.open === true,
+        // Jobs saved before there were other countries only say whether they are in India.
+        countries: countries.filter((c) => texts(job.countries).includes(c) || (c === 'in' && job.india === true)),
+        stage: jobStages.find((s) => s === job.stage) ?? null, role: jobRoles.find((r) => r === job.role) ?? 'other', skills: texts(job.skills), pay: text(job.pay),
         postedAt: time(job.postedAt), firstSeen: time(job.firstSeen) ?? new Date(0).toISOString(),
       },
       url: webAddress(entry.url), state, hidden, changed: time(entry.changed) ?? '',

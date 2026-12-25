@@ -16,7 +16,7 @@ test('jobs are latest first, and say when the list was updated', async ({ page }
   await page.goto('./')
   await expect(page.getByText('Updated 3 hours ago')).toBeVisible()
   const times = await page.evaluate(async () => {
-    const list = await (await fetch('jobs/local-0.json')).json() as { title: string; postedAt: string }[]
+    const list = await (await fetch('jobs/in-0.json')).json() as { title: string; postedAt: string }[]
     return { titles: list.map((j) => j.title), sorted: list.every((j, i) => !i || (list[i - 1]?.postedAt ?? '') >= j.postedAt) }
   })
   expect(times.sorted).toBe(true)
@@ -145,7 +145,7 @@ test('letters typed while the page is still starting are kept', async ({ page })
 
 test('an open page offers newer jobs, and does not move the list by itself', async ({ page }) => {
   await page.clock.install({ time: '2026-12-25T18:00:00Z' })
-  const loaded = page.waitForResponse('**/jobs/local-0.json')
+  const loaded = page.waitForResponse('**/jobs/in-0.json')
   await page.goto('./')
   await (await loaded).finished()
   const before = await cards(page).count()
@@ -154,7 +154,7 @@ test('an open page offers newer jobs, and does not move the list by itself', asy
     const body = await (await route.fetch()).json() as { meta: { updatedAt: string }; jobs: { id: string; title: string }[] }
     await route.fulfill({ json: { meta: { ...body.meta, updatedAt: '2026-12-25T18:02:00.000Z' }, jobs: fresh(body.jobs) } })
   })
-  await page.route('**/jobs/local-0.json', async (route) => route.fulfill({ json: fresh(await (await route.fetch()).json() as { id: string; title: string }[]) }))
+  await page.route('**/jobs/in-0.json', async (route) => route.fulfill({ json: fresh(await (await route.fetch()).json() as { id: string; title: string }[]) }))
   await expect(page.getByText('Newer jobs have arrived.')).toHaveCount(0)
   await page.clock.runFor('06:00')
   await expect(page.getByText('Newer jobs have arrived.')).toBeVisible()
@@ -171,10 +171,10 @@ test('warns when the list is over three hours old', async ({ page }) => {
 })
 
 test('says so when jobs cannot load, and tries again', async ({ page }) => {
-  await page.route('**/jobs/local-*.json', (route) => route.abort())
+  await page.route('**/jobs/in-*.json', (route) => route.abort())
   await page.goto('./')
   await expect(page.getByText('Only the newest jobs loaded')).toBeVisible()
-  await page.unroute('**/jobs/local-*.json')
+  await page.unroute('**/jobs/in-*.json')
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByText('Only the newest jobs loaded')).toHaveCount(0)
 })
@@ -197,3 +197,62 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 }
+
+test.describe('in Japan', () => {
+  test.use({ timezoneId: 'Asia/Tokyo' })
+  // The recorded jobs are all in India, so a job in Tokyo and an open one are added.
+  const withJapan = async (page: Page) => {
+    type Item = Record<string, unknown>
+    const own = (list: Item[], more: object) => ({ ...list[0], ...more })
+    const all = async () => await (await page.request.get('./jobs/in-0.json')).json() as Item[]
+    await page.route('**/jobs/first.json', async (route) => {
+      const body = await (await route.fetch()).json() as { meta: { lists: object } }
+      await route.fulfill({ json: { ...body, meta: { ...body.meta, lists: { ...body.meta.lists, jp: { count: 2, files: 1, here: 1 } } } } })
+    })
+    await page.route('**/jobs/jp-0.json', async (route) => {
+      const list = await all()
+      await route.fulfill({ json: [own(list, { id: 'lever-jp-1', title: 'Tokyo Engineer', places: ['東京都'], countries: ['jp'] }), own(list, { id: 'lever-open-1', title: 'Open Engineer', places: ['Remote'], countries: [], remote: true, open: true })] })
+    })
+  }
+  // The page carries its own copy of the list of files, which knows nothing of Japan here.
+  const withoutData = (page: Page) => page.route(/\/prologue\/(ja\/)?(\?.*)?$/, async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, body: (await response.text()).replace(/<script type="application\/json" id="first-jobs">.*?<\/script>/s, '') })
+  })
+
+  test('jobs in Japan come first, then open ones, and it says when there are few', async ({ page }) => {
+    await withJapan(page)
+    await withoutData(page)
+    await page.goto('./')
+    await expect(page.getByLabel('Country', { exact: true })).toHaveValue('jp')
+    await expect(cards(page).getByRole('heading')).toHaveText(['Tokyo Engineer', 'Open Engineer'])
+    await expect(page.getByText('Japan: I know of only 1 tech job so far.')).toBeVisible()
+    await page.getByLabel('Where', { exact: true }).selectOption('country')
+    await expect(cards(page).getByRole('heading')).toHaveText(['Tokyo Engineer'])
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  })
+
+  test('another country is one choice away, and is remembered', async ({ page }) => {
+    await page.goto('./')
+    await expect(page.getByText('I don’t know of any tech jobs in your country yet.')).toBeVisible()
+    await expect(cards(page)).toHaveCount(0)
+    await page.getByLabel('Country', { exact: true }).selectOption({ label: 'India' })
+    await expect(cards(page).nth(3)).toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel('Country', { exact: true })).toHaveValue('in')
+    await expect(cards(page).nth(3)).toBeVisible()
+    await page.goto('./settings/')
+    await page.getByRole('button', { name: 'Delete everything' }).click()
+    await page.getByRole('button', { name: 'Yes, delete it all' }).click()
+    await expect(page.getByText('Everything is deleted.')).toBeVisible()
+    await page.goto('./')
+    await expect(page.getByLabel('Country', { exact: true })).toHaveValue('jp')
+  })
+
+  test('jobs from India never show first', async ({ page }) => {
+    // Without the program, only what was drawn beforehand is left.
+    await page.route('**/assets/*.js', (route) => route.abort())
+    await page.goto('./')
+    await expect(page.locator('ul.drawn')).toBeHidden()
+  })
+})
