@@ -1,0 +1,143 @@
+{
+ "apiVersion": "1",
+ "jobs": [
+  {
+   "id": "bf036b23-cd23-46d0-a02f-4b1483f4698a",
+   "title": "Applied AI Engineer",
+   "department": "Go To Market",
+   "team": "Technical Success",
+   "employmentType": "FullTime",
+   "location": "Delhi, India",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [
+    {
+     "location": "Mumbai, India",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "India",
+       "addressLocality": "Mumbai"
+      }
+     }
+    },
+    {
+     "location": "Bangalore - Remote",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "India",
+       "addressCountry": "India",
+       "addressLocality": "Bangalore"
+      }
+     }
+    }
+   ],
+   "publishedAt": "2026-12-03T04:00:05.649+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Hybrid",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "Delhi",
+     "addressCountry": "India",
+     "addressLocality": "Delhi"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/openai/bf036b23-cd23-46d0-a02f-4b1483f4698a",
+   "applyUrl": "https://jobs.ashbyhq.com/openai/bf036b23-cd23-46d0-a02f-4b1483f4698a/application",
+   "descriptionPlain": "About the Team\n\nOpenAI’s Applied AI Engineering team helps organizations turn frontier AI capabilities into safe, reliable, and high-impact production systems. We work with customer executives, product and engineering teams, security leaders, and transformation teams to identify valuable opportunities, accelerate technical implementation, and scale what works. Enterprise deployments are defined by complexity rather than any one industry: existing architectures, diverse data environments, security and governance requirements, multiple stakeholder groups, and organization-wide change. We turn lessons from these deployments into better products and reusable patterns for customers everywhere.\n\n \n\nAbout the Role\n\nAs an Applied AI Engineer you will partner directly with leading organizations to design, build, and deploy AI systems that deliver measurable business outcomes. You will combine deep technical judgment, hands-on engineering, and customer leadership to take ambitious ideas from use-case selection and architecture through prototyping, evaluation, production launch, and scale. You will write and debug code, build evaluation systems, resolve complex integrations, and guide decisio",
+   "compensation": {
+    "compensationTierSummary": null
+   }
+  },
+  {
+   "id": "86ae80f8-b7eb-43a4-afde-fef58e77e23e",
+   "title": "Software Development Engineer 2",
+   "department": "Chanakya",
+   "team": "Chanakya",
+   "employmentType": "FullTime",
+   "location": "Delhi",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-12-08T05:09:14.709+00:00",
+   "isListed": true,
+   "isRemote": false,
+   "workplaceType": "OnSite",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "Delhi",
+     "addressCountry": "India",
+     "addressLocality": "Delhi"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/sarvam/86ae80f8-b7eb-43a4-afde-fef58e77e23e",
+   "applyUrl": "https://jobs.ashbyhq.com/sarvam/86ae80f8-b7eb-43a4-afde-fef58e77e23e/application",
+   "descriptionPlain": "About Sarvam\n\nSarvam is building the bedrock of Sovereign AI for India. The company is developing India's full-stack sovereign AI platform, building across research, models, infrastructure and applications with a singular focus on making AI genuinely work for India. Sarvam works with leading enterprises and public institutions and is backed by Lightspeed, Peak XV, and Khosla Ventures. Sarvam partners with India's leading brands, including Tata Capital, SBI Life, CRED, IDFC, and LIC.\n\n \n\nAbout the Role\n\nBackend Engineers on this team are builders, not maintainers. You will design and implement the core system infrastructure that powers Sarvam's 'atoms': MCP servers, on-prem deployment tooling, document ingestion pipelines, agentic backends, and API layers. These systems run in classified, air-gapped, and operationally constrained environments — or in enterprise environments with their own security, compliance, and integration constraints.\n\nThe architecture decisions you make will be inherited by every deployment that follows. You will ship real systems, not prototypes — and you will be accountable for how they behave in the field.\n\n \n\nWhat You'll Do\n\n•  Design and build backend syst",
+   "compensation": {
+    "compensationTierSummary": null
+   }
+  },
+  {
+   "id": "b2201b5e-1e96-497a-962c-bca1768f75fd",
+   "title": "Embedded Infrastructure Engineer",
+   "department": "Chanakya",
+   "team": "Chanakya",
+   "employmentType": "FullTime",
+   "location": "Delhi",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-04-17T12:01:22.644+00:00",
+   "isListed": true,
+   "isRemote": false,
+   "workplaceType": "OnSite",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "Delhi",
+     "addressCountry": "India",
+     "addressLocality": "Delhi"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/sarvam/b2201b5e-1e96-497a-962c-bca1768f75fd",
+   "applyUrl": "https://jobs.ashbyhq.com/sarvam/b2201b5e-1e96-497a-962c-bca1768f75fd/application",
+   "descriptionPlain": "About Sarvam\n\nSarvam is building the bedrock of Sovereign AI for India. The company is developing India's full-stack sovereign AI platform, building across research, models, infrastructure and applications with a singular focus on making AI genuinely work for India. Sarvam works with leading enterprises and public institutions and is backed by Lightspeed, Peak XV, and Khosla Ventures. Sarvam partners with India's leading brands, including Tata Capital, SBI Life, CRED, IDFC, and LIC.\n\n \n\nAbout the Role\n\nEmbedded Infrastructure Engineers design, build, and maintain the data infrastructure that underpins AI system deployments at client sites. You work alongside Embedded Data Scientists and Strategic Deployment Engineers to ensure that terabyte-scale datasets can be ingested, stored, queried, and served to AI reasoning engines reliably and performantly.\n\nThis means building and operating data platforms that handle terabyte-scale persistent data stores and sustained large daily ingestion volumes across structured records, documents, imagery, audio, and geospatial data. You will design and maintain the databases, object stores, ingestion pipelines, and processing layers that make this po",
+   "compensation": {
+    "compensationTierSummary": null
+   }
+  },
+  {
+   "id": "d085d2ec-0256-4ecf-b493-81ea34942e51",
+   "title": "Account Director, Digital Natives",
+   "department": "Go To Market",
+   "team": "Sales",
+   "employmentType": "FullTime",
+   "location": "Delhi, India",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [
+    {
+     "location": "Mumbai, India",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "India",
+       "addressLocality": "Mumbai"
+      }
+     }
+    }
+   ],
+   "publishedAt": "2026-09-10T06:21:47.936+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Hybrid",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "Delhi",
+     "addressCountry": "India",
+     "addressLocality": "Delhi"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/openai/d085d2ec-0256-4ecf-b493-81ea34942e51",
+   "applyUrl": "https://jobs.ashbyhq.com/openai/d085d2ec-0256-4ecf-b493-81ea34942e51/application",
+   "descriptionPlain": "About the team\n\nOpenAI’s mission is to build safe artificial general intelligence (AGI) which benefits all of humanity. This long-term undertaking brings the world’s best scientists, engineers, and business professionals into one lab together to accomplish this.\n\nIn pursuit of this mission, our Go To Market (GTM) team is responsible for helping customers learn how to leverage and deploy our highly capable AI products across their business. The team is made of Sales, Solutions, Support, Marketing, and Partnership professionals that work together to create valuable solutions that will help bring AI to as many users as possible.\n\nAbout the role\n\nOur Sales team has a unique mission to help customers understand the deep impact that highly capable AI models can bring to their business and users. This role is a mixture of technical understanding, vision, partnership, and value-driven strategy.\n\nYou’ll be a key driver of opportunities through the entire sales cycle, from pipeline generation to closure. You’ll work with researchers, engineers, and solution strategists to help customers evolve their industry with AI.\n\nThis role can be based in Delhi or Mumbai\n\nIn this role, you'll:\n\n - Manag",
+   "compensation": {
+    "compensationTierSummary": null
+   }
+  }
+ ]
+}

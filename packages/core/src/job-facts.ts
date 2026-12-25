@@ -70,11 +70,11 @@ const remoteWord = /\b(remote|anywhere|work from home|wfh|distributed)\b/i
 export function jobPlace(locations: string[], remoteFlag = false): { india: boolean; remote: boolean; openRemote: boolean } {
   const all = locations.join('; ')
   const remote = remoteFlag || remoteWord.test(all)
-  // "Remote" with nothing else, or with a region that includes India, is open. "Remote, US" is not.
-  const openRemote = remote && locations.some((l) => {
-    if (!remoteWord.test(l) && !remoteFlag) return false
-    const rest = l.replace(/\b(remote|anywhere|work from home|wfh|distributed|fully|100%|global|globally|worldwide|world|apac|asia|asia[- ]pacific|in|the|first)\b/gi, '').replace(/[^\p{L}]/gu, '')
-    return rest === ''
+  // Open means nothing narrows it to another country: "Remote", "Remote, APAC" or "Remote - India".
+  // "Remote; United States" is not open, although one of its places is just "Remote".
+  const openRemote = remote && locations.every((l) => {
+    const rest = l.replace(/\b(remote|anywhere|work from home|wfh|distributed|fully|global|globally|worldwide|world|apac|asia|pacific|in|the|first)\b/gi, '').replace(/[^\p{L}]/gu, '')
+    return rest === '' || india.test(l)
   })
   return { india: india.test(all), remote, openRemote }
 }

@@ -2,53 +2,62 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { brand } from '../../../brand.config.ts'
+import { Icon, Mascot } from './icons.tsx'
 import { Home } from './pages/Home.tsx'
 import { Missing } from './pages/Missing.tsx'
 import { Privacy } from './pages/Privacy.tsx'
+import { Saved } from './pages/Saved.tsx'
 import { Settings } from './pages/Settings.tsx'
 import { parseRoute, pathTo } from './routes.ts'
 
-const pages = { home: Home, privacy: Privacy, settings: Settings, missing: Missing }
+const pages = { home: Home, job: Home, saved: Saved, privacy: Privacy, settings: Settings, missing: Missing }
+const links = [['home', 'jobs'], ['saved', 'saved'], ['settings', 'settings'], ['privacy', 'privacy']] as const
 
 export function App() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { pathname } = useLocation()
-  const { language, page } = parseRoute(pathname)
+  const { language, page, jobId } = parseRoute(pathname)
   const main = useRef<HTMLElement>(null)
-  const shown = useRef(pathname)
+  const shown = useRef(page)
   const Page = pages[page]
 
   useEffect(() => {
     document.title = t(`${page}.title`)
     document.documentElement.lang = language
-    // Move focus on navigation, so screen readers start at the new page. Not on first load.
-    if (shown.current !== pathname) {
-      shown.current = pathname
-      window.scrollTo(0, 0)
-      main.current?.focus()
-    }
-  }, [t, i18n.language, language, page, pathname])
+    const before = shown.current
+    shown.current = page
+    // Opening or closing a job keeps the list where it was. Job details take focus themselves.
+    if (before === page || (before === 'job' && page === 'home')) return
+    window.scrollTo(0, 0)
+    if (page !== 'job') main.current?.focus()
+  }, [t, language, page, jobId])
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[67.5rem] flex-col px-4 sm:px-6">
-      <a href="#main" className="sr-only focus:not-sr-only focus:tap">{t('skip')}</a>
-      <header className="flex flex-wrap items-center justify-between gap-x-6 border-b border-line py-2">
-        {__DEPLOY_ENV__ === 'staging' && (
-        <p className="order-first basis-full rounded-md border-2 border-marigold px-3 py-1 font-semibold">{t('staging')}</p>
-      )}
-        <Link to={pathTo(language, 'home')} className="tap gap-2 text-lg font-semibold">
-          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="32" height="32" />
-          {brand.name}
-        </Link>
-        <nav aria-label={t('nav.label')} className="flex flex-wrap gap-x-5">
-          {(['privacy', 'settings'] as const).map((name) => (
-            <Link key={name} to={pathTo(language, name)} className="link" aria-current={page === name ? 'page' : undefined}>
-              {t(`nav.${name}`)}
-            </Link>
-          ))}
+    <div className="mx-auto max-w-[96rem] lg:grid lg:grid-cols-[15rem_1fr] lg:gap-3 lg:p-3">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-30 focus:button-main">{t('skip')}</a>
+      <header className="flex flex-col lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)] lg:rounded-[28px] lg:bg-sheet lg:p-3 lg:shadow-float">
+        <div className="flex items-center justify-between gap-2 px-4 py-2 lg:block lg:px-2">
+          <Link to={pathTo(language, 'home')} className="tap gap-2.5 font-display text-[1.6rem] tracking-[-0.03em]"><Mascot size={34} />{brand.name}</Link>
+          {__DEPLOY_ENV__ === 'staging' && <p className="rounded-full bg-dawn px-3 py-1 text-sm text-on-dawn lg:mt-2 lg:inline-block">{t('staging')}</p>}
+        </div>
+        <nav aria-label={t('nav.label')} className="max-lg:fixed max-lg:inset-x-3 max-lg:bottom-3 max-lg:z-20 max-lg:rounded-[24px] max-lg:border max-lg:border-line max-lg:bg-sheet max-lg:p-1.5 max-lg:shadow-float lg:mt-4">
+          <ul className="flex lg:flex-col lg:gap-1">
+            {links.map(([name, icon]) => {
+              const current = page === name || (page === 'job' && name === 'home')
+              return (
+                <li key={name} className="min-w-0 flex-1">
+                  <Link to={pathTo(language, name)} aria-current={current ? 'page' : undefined}
+                    className="flex min-h-12 items-center rounded-[18px] text-quiet transition-colors duration-150 hover:text-ink aria-[current]:bg-soft aria-[current]:font-medium aria-[current]:text-ink max-lg:flex-col max-lg:justify-center max-lg:text-sm lg:gap-3 lg:px-4">
+                    <Icon name={icon} filled={false} /><span className="max-w-full truncate">{t(`nav.${name}`)}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
         </nav>
+        <a href={brand.repoUrl} className="mt-auto flex min-h-12 items-center gap-3 rounded-[18px] px-4 text-quiet hover:text-ink max-lg:hidden"><Icon name="code" />{t('nav.source')}</a>
       </header>
-      <main id="main" ref={main} tabIndex={-1} className="flex-1 py-10 outline-none">
+      <main id="main" ref={main} tabIndex={-1} className="min-h-dvh rounded-t-[28px] bg-sheet px-2 pt-8 pb-32 outline-none sm:px-6 lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[28px] lg:p-8 [&>div]:px-0">
         <Page />
       </main>
     </div>

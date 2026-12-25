@@ -1,19 +1,22 @@
 import type { Language } from './locales.ts'
 
-export type PageName = 'home' | 'privacy' | 'settings' | 'missing'
-const paths: Record<string, PageName> = { '': 'home', privacy: 'privacy', settings: 'settings' }
+export type PageName = 'home' | 'job' | 'saved' | 'privacy' | 'settings' | 'missing'
+const paths: Record<string, PageName> = { '': 'home', saved: 'saved', privacy: 'privacy', settings: 'settings' }
 
 /** Pages prerendered for search engines and first paint. Everything else uses the app shell. */
 export const publicPages = ['', 'privacy/', 'hi/', 'hi/privacy/']
 
 /** `pathname` is relative to the site's base and starts with "/". */
-export function parseRoute(pathname: string): { language: Language; page: PageName } {
+export function parseRoute(pathname: string): { language: Language; page: PageName; jobId: string | null } {
   const parts = pathname.split('/').filter(Boolean)
   const language: Language = parts[0] === 'hi' ? 'hi' : 'en'
   if (language === 'hi') parts.shift()
-  return { language, page: paths[parts.join('/')] ?? 'missing' }
+  const [folder, id] = parts
+  if (folder === 'jobs' && id && parts.length === 2 && /^[\w.-]+$/.test(id)) return { language, page: 'job', jobId: id }
+  return { language, page: paths[parts.join('/')] ?? 'missing', jobId: null }
 }
 
-export function pathTo(language: Language, page: 'home' | 'privacy' | 'settings'): string {
+export function pathTo(language: Language, page: 'home' | 'saved' | 'privacy' | 'settings'): string {
   return (language === 'hi' ? '/hi/' : '/') + (page === 'home' ? '' : `${page}/`)
 }
+export const pathToJob = (language: Language, id: string): string => `${pathTo(language, 'home')}jobs/${id}/`
