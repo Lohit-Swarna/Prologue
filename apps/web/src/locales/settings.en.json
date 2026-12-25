@@ -1,0 +1,21 @@
+{
+  "heading": "Settings",
+  "theme": "Theme",
+  "system": "Same as my device",
+  "light": "Light",
+  "dark": "Dark",
+  "language": "Language",
+  "notSaved": "This browser is blocking storage, so the theme will reset when you leave.",
+  "data": "Your data",
+  "dataBody": "Your profile, practice interviews, saved and hidden jobs, theme and last visit. They are only in this browser.",
+  "delete": "Delete everything",
+  "confirm": "Yes, delete it all",
+  "cancel": "Keep it",
+  "deleted": "Everything is deleted.",
+  "deleteFailed": "It could not be deleted. You can clear this site’s data in your browser settings.",
+  "download": "Download my data",
+  "load": "Load my data",
+  "loadNote": "Use these to change device. Loading a file replaces what is here.",
+  "loaded": "Your data is loaded.",
+  "notLoaded": "That is not a file from “Download my data”. Nothing was changed."
+}

@@ -1,5 +1,6 @@
 import { storageKey } from '@prologue/core'
 import { brand } from '../../../brand.config.ts'
+import { speechCache } from './speech-cache.ts'
 
 const database = storageKey(brand.slug, __DEPLOY_ENV__, 'data')
 const unsavedKey = (key: string) => storageKey(brand.slug, __DEPLOY_ENV__, `unsaved-${key}`)
@@ -52,6 +53,7 @@ export function readUnsaved(key: string): unknown {
 /** Deletes everything this site keeps in the browser, in this environment only. */
 export async function deleteEverything(): Promise<void> {
   await run('readwrite', (s) => s.clear())
+  if ('caches' in window) await caches.delete(speechCache)
   const prefix = storageKey(brand.slug, __DEPLOY_ENV__, 'x').slice(0, -1)
   for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) localStorage.removeItem(key)
 }

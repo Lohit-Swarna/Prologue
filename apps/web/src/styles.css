@@ -53,6 +53,11 @@
 @utility stage { @apply inline-flex items-center rounded-full bg-mint px-2.5 py-0.5 text-sm text-on-mint; }
 @utility scroller { @apply relative flex gap-2 max-sm:-mx-2 max-sm:overflow-x-auto max-sm:px-2 max-sm:py-1; scrollbar-width: none; }
 
+progress { appearance: none; border: 0; overflow: hidden; border-radius: 99px; background: var(--color-line); }
+progress::-webkit-progress-bar { background: var(--color-line); }
+progress::-webkit-progress-value { background: var(--color-ink); border-radius: 99px; }
+progress::-moz-progress-bar { background: var(--color-ink); border-radius: 99px; }
+
 /* Company tiles. Classes, because the content security policy forbids inline styles. */
 .hue-0 { --hue: 14; }
 .hue-1 { --hue: 38; }
@@ -66,6 +71,10 @@
 
 .mascot .eyes { transform-origin: 24px 25px; animation: blink 5s infinite; }
 @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.1); } }
+.mascot.listening .eyes { transform: scaleY(1.25); animation: none; }
+.mascot.thinking .eyes { transform: translateY(-4px); animation: none; }
+.mascot.speaking .eyes { animation: speak 0.9s infinite alternate ease-in-out; }
+@keyframes speak { from { transform: scaleY(0.75); } to { transform: scaleY(1.1); } }
 @media (prefers-reduced-motion: reduce) {
   .mascot .eyes { animation: none; }
   * { transition: none !important; }

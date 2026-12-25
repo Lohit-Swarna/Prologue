@@ -7,7 +7,8 @@
     "settings": "Settings",
     "privacy": "Privacy",
     "source": "Source code",
-    "profile": "Profile"
+    "profile": "Profile",
+    "practice": "Practice"
   },
   "staging": "Staging copy, for testing",
   "home": {
@@ -28,7 +29,7 @@
     "heading": "Privacy",
     "intro": "This version has no accounts, no trackers and no cookies.",
     "storesTitle": "What is stored",
-    "stores": "Your profile, theme, the jobs you save or hide, and the time of your last visit are kept in this browser. None of it is sent to us. You can download or delete it all in Settings.",
+    "stores": "Your profile, practice answers, theme, the jobs you save or hide, and the time of your last visit are kept in this browser. None of it is sent to us. You can download or delete it all in Settings. If you speak in practice, your voice becomes text on this device, and the sound is not kept.",
     "hostTitle": "Who hosts the site",
     "host": "GitHub Pages serves these pages. Like any web host, GitHub can see your IP address when you load one.",
     "noEmployerTitle": "Employers",
@@ -37,27 +38,7 @@
     "cv": "If you add a CV, your browser reads it on your device. The file is never uploaded, and it is not kept. Only its name and the facts in your profile stay, such as your skills."
   },
   "settings": {
-    "title": "Settings on {{brand}}",
-    "description": "Theme, language and your data.",
-    "heading": "Settings",
-    "theme": "Theme",
-    "system": "Same as my device",
-    "light": "Light",
-    "dark": "Dark",
-    "language": "Language",
-    "notSaved": "This browser is blocking storage, so the theme will reset when you leave.",
-    "data": "Your data",
-    "dataBody": "Your profile, saved and hidden jobs, theme and last visit. They are only in this browser.",
-    "delete": "Delete everything",
-    "confirm": "Yes, delete it all",
-    "cancel": "Keep it",
-    "deleted": "Everything is deleted.",
-    "deleteFailed": "It could not be deleted. You can clear this site’s data in your browser settings.",
-    "download": "Download my data",
-    "load": "Load my data",
-    "loadNote": "Use these to change device. Loading a file replaces what is here.",
-    "loaded": "Your data is loaded.",
-    "notLoaded": "That is not a file from “Download my data”. Nothing was changed."
+    "title": "Settings on {{brand}}"
   },
   "missing": {
     "title": "Page not found on {{brand}}",
@@ -185,5 +166,8 @@
     "stage_unknown": "It does not say what career stage it wants.",
     "place": "It is not in a place you chose."
   },
-  "loadFailed": "This page did not load. Check your connection, then try again."
+  "loadFailed": "This page did not load. Check your connection, then try again.",
+  "practice": {
+    "title": "Practise an interview on {{brand}}"
+  }
 }

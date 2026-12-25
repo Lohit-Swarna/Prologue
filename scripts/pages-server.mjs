@@ -6,13 +6,14 @@ import path from 'node:path'
 const root = path.resolve(import.meta.dirname, '../site')
 const base = process.env.SITE_BASE ?? '/prologue/'
 const port = Number(process.env.PORT ?? 4173)
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.xml': 'application/xml' }
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.xml': 'application/xml', '.wasm': 'application/wasm' }
 
 createServer((req, res) => {
   const { pathname, search } = new URL(req.url ?? '/', 'http://localhost')
   const send = (status, file) => {
-    res.writeHead(status, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' })
-    res.end(readFileSync(file))
+    const body = readFileSync(file)
+    res.writeHead(status, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream', 'content-length': body.length })
+    res.end(req.method === 'HEAD' ? undefined : body)
   }
   if (!pathname.startsWith(base)) return res.writeHead(404).end('Outside the site')
   let file = path.join(root, decodeURIComponent(pathname.slice(base.length)))

@@ -11,10 +11,11 @@ import { parseRoute, pathTo } from './routes.ts'
 
 // Loaded when opened, to keep the first page small.
 const Profile = lazy(() => import('./pages/Profile.tsx'))
+const Practice = lazy(() => import('./pages/Practice.tsx'))
 const Saved = lazy(() => import('./pages/Saved.tsx'))
 const Settings = lazy(() => import('./pages/Settings.tsx'))
-const pages = { home: Home, job: Home, profile: Profile, saved: Saved, privacy: Privacy, settings: Settings, missing: Missing }
-const links = [['home', 'jobs'], ['profile', 'profile'], ['saved', 'saved'], ['settings', 'settings']] as const
+const pages = { home: Home, job: Home, profile: Profile, practice: Practice, saved: Saved, privacy: Privacy, settings: Settings, missing: Missing }
+const links = [['home', 'jobs'], ['profile', 'profile'], ['practice', 'practice'], ['saved', 'saved'], ['settings', 'settings']] as const
 
 export function App() {
   const { t } = useTranslation()
