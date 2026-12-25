@@ -3,6 +3,7 @@ const paths = {
   jobs: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
   saved: 'M7 4h10v16l-5-4-5 4z',
   profile: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20c.5-3.500 3.500-5 7-5s6.500 1.500 7 5',
+  practice: 'M5 5h14v11h-7l-4 4v-4H5zM9 9h6M9 12h4',
   settings: 'M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4',
   privacy: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z',
   close: 'M6 6l12 12M18 6L6 18',
@@ -21,9 +22,9 @@ export function Icon({ name, filled = false }: { name: IconName; filled?: boolea
 }
 
 /** Dogear, the mascot: a page with a folded corner. Always presented as an AI, never as a person. */
-export function Mascot({ size = 48 }: { size?: number }) {
+export function Mascot({ size = 48, mood = 'idle' }: { size?: number; mood?: 'idle' | 'listening' | 'thinking' | 'speaking' }) {
   return (
-    <svg className="mascot shrink-0" viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+    <svg className={`mascot ${mood} shrink-0`} viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
       <defs><linearGradient id="dawn" x1="0" y1="0" x2="0.300" y2="1"><stop offset="0" stopColor="#ff7a59" /><stop offset="1" stopColor="#ffc969" /></linearGradient></defs>
       <path d="M15 3h15.500L45 17.500V33a12 12 0 0 1-12 12H15A12 12 0 0 1 3 33V15A12 12 0 0 1 15 3z" fill="url(#dawn)" />
       <path d="M30.500 3v8.500a6 6 0 0 0 6 6H45z" fill="#fff3df" />

@@ -23,7 +23,7 @@ export function PlaceChips({ profile }: { profile: Profile }) {
   )
 }
 
-function Pick({ label, value, none, options, choose }: { label: string; value: string; none: string; options: [string, string][]; choose: (v: string) => void }) {
+export function Pick({ label, value, none, options, choose }: { label: string; value: string; none: string; options: [string, string][]; choose: (v: string) => void }) {
   const id = useId()
   return (
     <div>

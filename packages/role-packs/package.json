@@ -1,0 +1,2 @@
+{ "name": "@prologue/role-packs", "version": "0.0.0", "private": true, "type": "module", "license": "AGPL-3.0-only",
+  "sideEffects": false, "exports": { ".": "./src/index.ts" }, "scripts": { "typecheck": "tsc -p ." }, "dependencies": { "@prologue/core": "workspace:*" } }

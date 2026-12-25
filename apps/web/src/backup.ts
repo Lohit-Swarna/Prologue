@@ -1,5 +1,6 @@
-import { newSetup, restoreSetup } from '@prologue/core'
+import { newSetup, restorePast, restorePractice, restoreSetup } from '@prologue/core'
 import { brand } from '../../../brand.config.ts'
+import { pastStore, practiceStore } from './practice.ts'
 import { setupStore } from './profile.ts'
 import { currentTheme, setTheme, themes, type Theme } from './theme.ts'
 import { readTracker } from './tracked.ts'
@@ -9,7 +10,7 @@ const MAX_SIZE = 20 * 1024 * 1024
 
 /** Everything a person would want on another device, as a file. */
 export async function downloadData(): Promise<void> {
-  const data = { app: brand.slug, version: 1, saved: new Date().toISOString(), theme: currentTheme(), setup: await setupStore.read(), tracker: await trackerStore.read() }
+  const data = { app: brand.slug, version: 1, saved: new Date().toISOString(), theme: currentTheme(), setup: await setupStore.read(), tracker: await trackerStore.read(), practice: await practiceStore.read(), interviews: await pastStore.read() }
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
   link.download = `${brand.slug}-data.json`
@@ -31,5 +32,7 @@ export async function loadData(file: File): Promise<Theme | null> {
   setTheme(theme)
   await setupStore.update(() => ({ ...newSetup, ...restoreSetup(data.setup) }))
   await trackerStore.update(() => readTracker(data.tracker))
+  await practiceStore.update(() => restorePractice(data.practice))
+  await pastStore.update(() => restorePast(data.interviews))
   return theme
 }
