@@ -63,6 +63,9 @@ importers:
       '@prologue/jobs':
         specifier: workspace:*
         version: link:../../packages/jobs
+      '@prologue/newsletter':
+        specifier: workspace:*
+        version: link:../../packages/newsletter
       '@prologue/role-packs':
         specifier: workspace:*
         version: link:../../packages/role-packs
@@ -176,6 +179,21 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/newsletter:
+    dependencies:
+      '@prologue/core':
+        specifier: workspace:*
+        version: link:../core
+      '@prologue/jobs':
+        specifier: workspace:*
+        version: link:../jobs
+      '@prologue/skills':
+        specifier: workspace:*
+        version: link:../skills
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/role-packs:
     dependencies:
       '@prologue/core':
@@ -186,9 +204,15 @@ importers:
 
   supabase:
     dependencies:
+      '@prologue/core':
+        specifier: workspace:*
+        version: link:../packages/core
       '@prologue/interviewer':
         specifier: workspace:*
         version: link:../packages/interviewer
+      '@prologue/newsletter':
+        specifier: workspace:*
+        version: link:../packages/newsletter
 
 packages:
 

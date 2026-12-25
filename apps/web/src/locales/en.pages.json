@@ -277,5 +277,49 @@
     "loadNote": "Use these to change device. Loading a file replaces what is here.",
     "loaded": "Your data is loaded.",
     "notLoaded": "That is not a file from “Download my data”. Nothing was changed."
+  },
+  "emails": {
+    "week": "Want new {{skills}} jobs by email, once a week?",
+    "weekAny": "Want new jobs by email, once a week?",
+    "day": "Want new {{skills}} jobs by email, every day?",
+    "dayAny": "Want new jobs by email, every day?",
+    "address": "Your email address",
+    "choices": "Choose skills, stage, place and how often",
+    "often": "How often",
+    "every": {
+      "week": "Once a week",
+      "day": "Every day"
+    },
+    "send": "Send me jobs",
+    "notNow": "Not now",
+    "sending": "One moment…",
+    "agree": {
+      "week": "By choosing “Send me jobs” you agree to get an email once a week when new jobs fit. We keep your address, these choices, when you agreed and which jobs we sent. One click stops it.",
+      "day": "By choosing “Send me jobs” you agree to get an email every day when new jobs fit. We keep your address, these choices, when you agreed and which jobs we sent. One click stops it."
+    },
+    "check": "Check your inbox",
+    "checkBody": "We sent an email to {{email}}. No jobs come until you say yes in it. If it is not there in a few minutes, look in your spam folder.",
+    "needSkill": "Add at least one skill.",
+    "needEmail": "Enter an email address, such as name@example.com.",
+    "refused": {
+      "visitor": "That is enough for today from this connection. Try again tomorrow.",
+      "busy": "All the emails we can send today are used up. Try again tomorrow.",
+      "failed": "That did not work. Check your connection and try again.",
+      "link": "This link is too old or not complete. Open it again from the email, or ask for a new one.",
+      "gone": "This address gets no jobs from us."
+    },
+    "confirmTitle": "Get new jobs by email?",
+    "confirmBody": "Press the button, and we send you jobs that fit.",
+    "yes": "Yes, send me jobs",
+    "confirmed": "You will get new jobs by email",
+    "confirmedBody": "The first email comes soon, if jobs fit.",
+    "changeTitle": "Your job emails",
+    "changeBody": "They go to {{email}}.",
+    "save": "Save changes",
+    "saved": "Saved.",
+    "stop": "Stop these emails",
+    "leftTitle": "You will get no more emails",
+    "leftBody": "Your address and choices are deleted. We keep only a code made from the address, to know that you left.",
+    "privacy": "If you ask for jobs by email, our database at Supabase keeps your address, your choices, when and to what you agreed, and which jobs we sent. The service Resend delivers the emails. They have no tracking pixels. When you stop, all of it is deleted, except a code made from your address. An address that is not confirmed is deleted after 7 days. Your CV, interviews and reports are never part of this."
   }
 }

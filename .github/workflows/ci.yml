@@ -62,8 +62,9 @@ jobs:
       - run: pnpm run site
         env:
           JOBS_STATE: ${{ github.workspace }}/state
-          # Staging gets an AI interviewer and production does not, so that both kinds of site are tested.
+          # Staging gets an AI interviewer and jobs by email, and production does not, so that both kinds of site are tested.
           STAGING_INTERVIEW_URL: https://interviewer.example/interview
+          STAGING_NEWSLETTER_URL: https://newsletter.example/newsletter
           ONLINE_VOICE: 'true'
           SPEECH_MIRROR: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - run: pnpm run size

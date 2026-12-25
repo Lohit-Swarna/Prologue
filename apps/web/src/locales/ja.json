@@ -8,7 +8,8 @@
     "privacy": "プライバシー",
     "source": "ソースコード",
     "profile": "経歴",
-    "practice": "面接練習"
+    "practice": "面接練習",
+    "email": "求人メール"
   },
   "staging": "テスト用のコピー",
   "home": {
@@ -170,5 +171,8 @@
   "loadFailed": "ページを読み込めませんでした。接続を確認して、もう一度お試しください。",
   "practice": {
     "title": "{{brand}}で面接を練習"
+  },
+  "email": {
+    "title": "{{brand}}の求人メール"
   }
 }

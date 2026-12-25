@@ -1,3 +1,5 @@
+/** About a quarter of a second on a laptop, and one or two on a cheap phone. */
+export const PUZZLE_BITS = 13
 const digest = async (text: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
 function zeroBits(bytes: Uint8Array): number {
   let zeros = 0

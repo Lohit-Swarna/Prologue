@@ -2,7 +2,7 @@ import { pointsCovered, type Interview, type Question } from '@prologue/core'
 import { followUpText } from '@prologue/role-packs'
 import { findSkills, skillName } from '@prologue/skills'
 import { withIncluded } from '@prologue/skills/names'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { Feedback } from './Feedback.tsx'
@@ -13,6 +13,9 @@ import { edit } from './ProfilePanel.tsx'
 import { useMatch, useSetup } from './profile.ts'
 import { parseRoute, pathTo } from './routes.ts'
 import { useTracker } from './tracker.ts'
+import { withTexts } from './with-texts.ts'
+
+const EmailCard = __NEWSLETTER_URL__ ? withTexts(() => import('./EmailCard.tsx')) : null
 
 function FittingJobs() {
   const { t } = useTranslation('practice')
@@ -113,6 +116,7 @@ export function Review({ interview, leave, done }: { interview: Interview; leave
         </section>
       )}
       <div className="print:hidden"><FittingJobs /></div>
+      {EmailCard && <Suspense fallback={null}><EmailCard /></Suspense>}
       <p className="mt-10 flex flex-wrap gap-2 print:hidden">
         <button type="button" className="button-main" onClick={done}>{leave}</button>
         {answered.length > 0 && <button type="button" className="button" onClick={() => print()}>{t('pdf')}</button>}

@@ -8,7 +8,8 @@
     "privacy": "Privacidade",
     "source": "Código-fonte",
     "profile": "Perfil",
-    "practice": "Praticar"
+    "practice": "Praticar",
+    "email": "Vagas por e-mail"
   },
   "staging": "Cópia para testes",
   "home": {
@@ -170,5 +171,8 @@
   "loadFailed": "Esta página não carregou. Verifique sua conexão e tente de novo.",
   "practice": {
     "title": "Pratique uma entrevista no {{brand}}"
+  },
+  "email": {
+    "title": "Vagas por e-mail do {{brand}}"
   }
 }

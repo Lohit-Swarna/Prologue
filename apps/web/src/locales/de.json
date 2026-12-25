@@ -8,7 +8,8 @@
     "privacy": "Datenschutz",
     "source": "Quellcode",
     "profile": "Profil",
-    "practice": "Üben"
+    "practice": "Üben",
+    "email": "Jobs per E-Mail"
   },
   "staging": "Testkopie",
   "home": {
@@ -170,5 +171,8 @@
   "loadFailed": "Diese Seite wurde nicht geladen. Prüfe deine Verbindung und versuche es noch einmal.",
   "practice": {
     "title": "Übe ein Vorstellungsgespräch bei {{brand}}"
+  },
+  "email": {
+    "title": "Jobs per E-Mail von {{brand}}"
   }
 }

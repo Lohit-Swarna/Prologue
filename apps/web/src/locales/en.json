@@ -8,7 +8,8 @@
     "privacy": "Privacy",
     "source": "Source code",
     "profile": "Profile",
-    "practice": "Practice"
+    "practice": "Practice",
+    "email": "Jobs by email"
   },
   "staging": "Staging copy, for testing",
   "home": {
@@ -170,5 +171,8 @@
   "loadFailed": "This page did not load. Check your connection, then try again.",
   "practice": {
     "title": "Practise an interview on {{brand}}"
+  },
+  "email": {
+    "title": "Jobs by email from {{brand}}"
   }
 }

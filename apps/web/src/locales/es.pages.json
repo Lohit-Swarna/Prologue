@@ -277,5 +277,49 @@
       "checklist": "Revísalo tú: una respuesta fuerte suele incluir esto"
     },
     "own": "Responderé en {{language}}"
+  },
+  "emails": {
+    "week": "¿Quieres recibir empleos nuevos de {{skills}} por correo, una vez a la semana?",
+    "weekAny": "¿Quieres recibir empleos nuevos por correo, una vez a la semana?",
+    "day": "¿Quieres recibir empleos nuevos de {{skills}} por correo, cada día?",
+    "dayAny": "¿Quieres recibir empleos nuevos por correo, cada día?",
+    "address": "Tu correo electrónico",
+    "choices": "Elige habilidades, etapa, lugar y frecuencia",
+    "often": "Frecuencia",
+    "every": {
+      "week": "Una vez a la semana",
+      "day": "Cada día"
+    },
+    "send": "Envíenme empleos",
+    "notNow": "Ahora no",
+    "sending": "Un momento…",
+    "agree": {
+      "week": "Al elegir «Envíenme empleos» aceptas recibir un correo por semana cuando haya empleos nuevos que encajen. Guardamos tu dirección, estas opciones, cuándo aceptaste y qué empleos enviamos. Se cancela con un clic.",
+      "day": "Al elegir «Envíenme empleos» aceptas recibir un correo al día cuando haya empleos nuevos que encajen. Guardamos tu dirección, estas opciones, cuándo aceptaste y qué empleos enviamos. Se cancela con un clic."
+    },
+    "check": "Revisa tu correo",
+    "checkBody": "Enviamos un correo a {{email}}. No llegará ningún empleo hasta que digas que sí en él. Si no aparece en unos minutos, mira en la carpeta de spam.",
+    "needSkill": "Añade al menos una habilidad.",
+    "needEmail": "Escribe un correo, por ejemplo name@example.com.",
+    "refused": {
+      "visitor": "Es suficiente por hoy desde esta conexión. Inténtalo mañana.",
+      "busy": "Ya enviamos todos los correos posibles hoy. Inténtalo mañana.",
+      "failed": "No funcionó. Revisa tu conexión e inténtalo de nuevo.",
+      "link": "Este enlace es demasiado antiguo o está incompleto. Ábrelo otra vez desde el correo o pide uno nuevo.",
+      "gone": "Esta dirección no recibe empleos nuestros."
+    },
+    "confirmTitle": "¿Recibir empleos nuevos por correo?",
+    "confirmBody": "Pulsa el botón y te enviaremos empleos que encajen.",
+    "yes": "Sí, envíenme empleos",
+    "confirmed": "Recibirás empleos nuevos por correo",
+    "confirmedBody": "El primer correo llegará pronto, si hay empleos que encajen.",
+    "changeTitle": "Tus correos de empleo",
+    "changeBody": "Llegan a {{email}}.",
+    "save": "Guardar cambios",
+    "saved": "Guardado.",
+    "stop": "Dejar de recibir estos correos",
+    "leftTitle": "No recibirás más correos",
+    "leftBody": "Borramos tu dirección y tus opciones. Solo guardamos un código hecho a partir de la dirección, para saber que te diste de baja.",
+    "privacy": "Si pides empleos por correo, nuestra base de datos en Supabase guarda tu dirección, tus opciones, cuándo y qué aceptaste, y qué empleos enviamos. El servicio Resend entrega los correos. No llevan píxeles de seguimiento. Al darte de baja se borra todo, salvo un código hecho a partir de tu dirección. Una dirección sin confirmar se borra a los 7 días. Tu CV, tus entrevistas y tus informes nunca forman parte de esto."
   }
 }

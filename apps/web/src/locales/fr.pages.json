@@ -277,5 +277,49 @@
       "checklist": "Vérifiez vous-même : une bonne réponse couvre en général ceci"
     },
     "own": "Je répondrai en {{language}}"
+  },
+  "emails": {
+    "week": "Voulez-vous de nouvelles offres {{skills}} par e-mail, une fois par semaine ?",
+    "weekAny": "Voulez-vous de nouvelles offres par e-mail, une fois par semaine ?",
+    "day": "Voulez-vous de nouvelles offres {{skills}} par e-mail, chaque jour ?",
+    "dayAny": "Voulez-vous de nouvelles offres par e-mail, chaque jour ?",
+    "address": "Votre adresse e-mail",
+    "choices": "Choisir compétences, étape, lieu et fréquence",
+    "often": "Fréquence",
+    "every": {
+      "week": "Une fois par semaine",
+      "day": "Chaque jour"
+    },
+    "send": "Envoyez-moi des offres",
+    "notNow": "Pas maintenant",
+    "sending": "Un instant…",
+    "agree": {
+      "week": "En choisissant « Envoyez-moi des offres », vous acceptez de recevoir un e-mail par semaine quand de nouvelles offres correspondent. Nous gardons votre adresse, ces choix, la date de votre accord et les offres envoyées. Un clic suffit pour arrêter.",
+      "day": "En choisissant « Envoyez-moi des offres », vous acceptez de recevoir un e-mail par jour quand de nouvelles offres correspondent. Nous gardons votre adresse, ces choix, la date de votre accord et les offres envoyées. Un clic suffit pour arrêter."
+    },
+    "check": "Consultez votre boîte de réception",
+    "checkBody": "Nous avons envoyé un e-mail à {{email}}. Aucune offre n’arrive tant que vous n’y avez pas dit oui. S’il n’est pas là dans quelques minutes, regardez dans les indésirables.",
+    "needSkill": "Ajoutez au moins une compétence.",
+    "needEmail": "Saisissez une adresse e-mail, par exemple name@example.com.",
+    "refused": {
+      "visitor": "C’est assez pour aujourd’hui depuis cette connexion. Réessayez demain.",
+      "busy": "Tous les e-mails possibles aujourd’hui sont partis. Réessayez demain.",
+      "failed": "Cela n’a pas marché. Vérifiez votre connexion et réessayez.",
+      "link": "Ce lien est trop ancien ou incomplet. Rouvrez-le depuis l’e-mail ou demandez-en un nouveau.",
+      "gone": "Cette adresse ne reçoit pas d’offres de notre part."
+    },
+    "confirmTitle": "Recevoir de nouvelles offres par e-mail ?",
+    "confirmBody": "Appuyez sur le bouton, et nous vous enverrons des offres qui correspondent.",
+    "yes": "Oui, envoyez-moi des offres",
+    "confirmed": "Vous recevrez de nouvelles offres par e-mail",
+    "confirmedBody": "Le premier e-mail arrive bientôt, si des offres correspondent.",
+    "changeTitle": "Vos e-mails d’offres",
+    "changeBody": "Ils vont à {{email}}.",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "stop": "Ne plus recevoir ces e-mails",
+    "leftTitle": "Vous ne recevrez plus d’e-mails",
+    "leftBody": "Votre adresse et vos choix sont supprimés. Nous gardons seulement un code tiré de l’adresse, pour savoir que vous êtes parti(e).",
+    "privacy": "Si vous demandez des offres par e-mail, notre base de données chez Supabase garde votre adresse, vos choix, la date et le texte de votre accord, et les offres envoyées. Le service Resend achemine les e-mails. Ils n’ont pas de pixel de suivi. Quand vous arrêtez, tout est supprimé, sauf un code tiré de votre adresse. Une adresse non confirmée est supprimée après 7 jours. Votre CV, vos entretiens et vos bilans n’en font jamais partie."
   }
 }

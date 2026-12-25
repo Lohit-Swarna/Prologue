@@ -60,7 +60,7 @@ export default function Settings() {
         </div>
         <p role="status" className="mt-2">{step === 'done' ? t('deleted') : step === 'failed' ? t('deleteFailed') : step === 'loaded' ? t('loaded') : step === 'notLoaded' ? t('notLoaded') : ''}</p>
       </section>
-      <p className="mt-6"><Link to={pathTo(language, 'privacy')} className="link">{t('translation:nav.privacy')}</Link></p>
+      <p className="mt-6 flex flex-wrap gap-x-6">{__NEWSLETTER_URL__ && <Link to={pathTo(language, 'email')} className="link">{t('translation:nav.email')}</Link>}<Link to={pathTo(language, 'privacy')} className="link">{t('translation:nav.privacy')}</Link></p>
     </div>
   )
 }
