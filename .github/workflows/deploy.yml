@@ -1,0 +1,58 @@
+name: Deploy
+# A Pages site has one deployment, so every run builds production (main) and staging into one artifact.
+on:
+  push:
+    branches: [main, staging]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  build:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: main, path: production, persist-credentials: false }
+      - name: Find the staging branch, or fall back to main
+        id: staging
+        env: { REPO_URL: "${{ github.server_url }}/${{ github.repository }}" }
+        run: |
+          ref=main
+          if [ -n "$(git ls-remote --heads "$REPO_URL" refs/heads/staging)" ]; then ref=staging; fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ steps.staging.outputs.ref }}", path: staging, persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with: { package_json_file: production/package.json }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: production/.nvmrc }
+      - run: pnpm install --frozen-lockfile
+        working-directory: production
+      - run: pnpm install --frozen-lockfile
+        working-directory: staging
+      - run: node production/scripts/build-site.mjs
+        env:
+          PROD_DIR: ${{ github.workspace }}/production
+          STAGING_DIR: ${{ github.workspace }}/staging
+          SITE_OUT: ${{ github.workspace }}/site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

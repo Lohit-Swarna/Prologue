@@ -1,0 +1,20 @@
+// Builds the single Pages artifact: production at the root, staging in staging/.
+// PROD_DIR and STAGING_DIR may point at two checkouts. Both default to this one.
+import { execFileSync } from 'node:child_process'
+import { cpSync, rmSync } from 'node:fs'
+import path from 'node:path'
+
+const root = path.resolve(import.meta.dirname, '..')
+const base = process.env.SITE_BASE ?? '/prologue/'
+const out = path.resolve(process.env.SITE_OUT ?? path.join(root, 'site'))
+
+rmSync(out, { recursive: true, force: true })
+for (const [environment, dir, sub] of [
+  ['production', process.env.PROD_DIR ?? root, ''],
+  ['staging', process.env.STAGING_DIR ?? root, 'staging/'],
+]) {
+  execFileSync('pnpm', ['build'], {
+    cwd: dir, stdio: 'inherit', env: { ...process.env, DEPLOY_ENV: environment, BASE_PATH: base + sub },
+  })
+  cpSync(path.join(dir, 'apps/web/dist'), path.join(out, sub), { recursive: true })
+}

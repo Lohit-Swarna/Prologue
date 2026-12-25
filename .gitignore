@@ -1,0 +1,10 @@
+node_modules
+dist
+.ssr
+site
+coverage
+test-results
+playwright-report
+.env*
+!.env.example
+*.tsbuildinfo

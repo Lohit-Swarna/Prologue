@@ -1,0 +1,2 @@
+{ "extends": "../../tsconfig.base.json", "compilerOptions": { "types": ["vite/client", "node"] },
+  "include": ["src", "e2e", "*.ts", "../../brand.config.ts"] }
