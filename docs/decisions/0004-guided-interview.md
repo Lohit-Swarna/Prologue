@@ -13,6 +13,7 @@
 - **Processor only, not WebGPU.** The build with WebGPU is twice as large (27 MB against 14 MB before compression) and would need testing on many graphics chips. Look at this again if phones prove too slow.
 - **Sound is cut at pauses** after 10 seconds, and at 28 seconds at the latest, because the model reads 30 at most. Silence is skipped, because the model invents words when it hears none.
 - **The change to 16,000 samples a second needs a real filter.** With a plain average, the model heard "you are country" for "your country".
+- **The browser's noise filter and echo cancelling are off.** With both on, a clean recording came out wrong in 6 of 6 runs. With only volume levelling on, 1 of 6. Noisy rooms were not compared.
 - **Reading aloud** uses only voices installed on the device, because some browsers send text to a server for the others.
 
 ## Known limits

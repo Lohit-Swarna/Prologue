@@ -114,7 +114,8 @@ export const voice = {
     set({ status: 'starting', problem: null, level: 0 })
     const context = new AudioContext()
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } })
+      // The model was trained on noisy sound. A browser's noise filter removes parts of words, and it then hears less well.
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } })
       const stop = () => { for (const track of stream.getTracks()) track.stop(); void context.close() }
       try {
         await context.audioWorklet.addModule(recorder)
