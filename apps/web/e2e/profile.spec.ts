@@ -7,6 +7,12 @@ test.beforeEach(({ page }) => page.clock.setFixedTime('2026-12-25T18:00:00Z'))
 
 const file = (name: string) => new URL(`./files/${name}`, import.meta.url).pathname
 const button = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name, exact: true })
+/** Taps the visible chip, once the page has stopped moving, as a person would. */
+async function tick(page: Page, name: string) {
+  const box = page.getByRole('checkbox', { name, exact: true }).first()
+  await page.locator('label').filter({ has: page.getByRole('checkbox', { name, exact: true }) }).first().click()
+  await expect(box).toBeChecked()
+}
 async function addCv(page: Page, name: string) {
   await page.goto('profile/')
   await page.locator('input[type=file]').setInputFiles(file(name))
@@ -17,7 +23,7 @@ async function finish(page: Page) {
   await expect(page.getByRole('heading', { name: 'What kind of work do you want?' })).toBeFocused()
   await button(page, 'That’s right').click()
   await button(page, 'Continue').click()
-  await page.getByRole('checkbox', { name: 'Anywhere in India' }).first().check({ force: true })
+  await tick(page, 'Anywhere in India')
   await button(page, 'Continue').click()
   await expect(page.getByRole('link', { name: 'Browse all jobs' })).toBeVisible()
 }
@@ -26,7 +32,7 @@ const setUpByHand = async (page: Page, stage: string, role: string, skill: strin
   await button(page, 'I’ll pick my skills').click()
   await button(page, stage).click()
   await button(page, role).click()
-  await page.getByRole('checkbox', { name: skill, exact: true }).check({ force: true })
+  await tick(page, skill)
   await button(page, 'Continue').click()
   await button(page, 'Continue').click()
   await expect(page.getByRole('link', { name: 'Browse all jobs' })).toBeVisible()

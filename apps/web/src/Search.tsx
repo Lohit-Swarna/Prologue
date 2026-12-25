@@ -1,6 +1,6 @@
 import { dayChoices, jobStages, noFilters, places, type Filters } from '@prologue/core'
 import { skillName } from '@prologue/skills/names'
-import { useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from './icons.tsx'
 
@@ -21,10 +21,27 @@ function Select({ label, value, onChange, options, active }: { label: string; va
   )
 }
 
-export function Search({ filters, change, compact }: { filters: Filters; change: (f: Filters) => void; compact: boolean }) {
+export function Search({ filters, change, compact, ready }: { ready: boolean; filters: Filters; change: (f: Filters) => void; compact: boolean }) {
   const { t } = useTranslation()
   const id = useId()
   const set = (part: Partial<Filters>) => change({ ...filters, ...part })
+  // The browser owns the text, so nothing React does can undo a letter. Text typed before the page
+  // had started is picked up once it has. A change from elsewhere, such as Clear, replaces the text.
+  const box = useRef<HTMLInputElement>(null)
+  // What was typed here and not yet seen in the address. Null until the page has started.
+  const sent = useRef<string[] | null>(null)
+  useEffect(() => {
+    if (!ready || !box.current) return
+    const typedEarly = sent.current === null ? box.current.value : ''
+    if (typedEarly && typedEarly !== filters.query) {
+      sent.current = [typedEarly]
+      change({ ...filters, query: typedEarly })
+      return
+    }
+    const at = sent.current?.indexOf(filters.query) ?? -1
+    if (at < 0) box.current.value = filters.query
+    sent.current = at < 0 ? [filters.query] : (sent.current?.slice(at) ?? [])
+  }, [ready, filters, change])
   // Beside an open job there is only room for the chosen skills. They must show, because they still filter.
   const chips = compact ? filters.skills : [...new Set([...popular, ...filters.skills])]
   const active = JSON.stringify(filters) !== JSON.stringify(noFilters)
@@ -34,8 +51,8 @@ export function Search({ filters, change, compact }: { filters: Filters; change:
         <div className="flex items-center gap-3 px-3">
           <Icon name="search" />
           <label htmlFor={id} className="sr-only">{t('home.search')}</label>
-          <input id={id} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" maxLength={80} value={filters.query} placeholder={t('home.placeholder')}
-            onChange={(e) => set({ query: e.target.value })}
+          <input ref={box} id={id} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" maxLength={80} defaultValue="" placeholder={t('home.placeholder')}
+            onChange={(e) => { if (ready) { sent.current?.push(e.target.value); set({ query: e.target.value }) } }}
             className="h-14 min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-quiet" />
           {filters.query && <button type="button" className="tap justify-center rounded-full hover:bg-soft" aria-label={t('home.clear')} onClick={() => set({ query: '' })}><Icon name="close" /></button>}
         </div>

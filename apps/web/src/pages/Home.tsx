@@ -15,7 +15,7 @@ import { useTracker } from '../tracker.ts'
 import { useNow, when } from '../when.ts'
 
 const STEP = 25
-const DAY = 86_400_000
+const STALE = 3 * 60 * 60 * 1000
 
 export function Home() {
   const { t } = useTranslation()
@@ -47,7 +47,7 @@ export function Home() {
   const visible = useMemo(() => view.jobs.filter((j) => !entries[j.id]?.hidden), [view.jobs, entries])
   const found = useMemo(() => {
     const jobs = filterJobs(visible, filters, now ?? 0, skillName)
-    return best && match ? byBestMatch(jobs, match) : jobs
+    return best && match ? byBestMatch(jobs, match, now ?? 0) : jobs
   }, [visible, filters, now, best, match])
   const count = limit.search === search ? limit.count : STEP
   const filtered = filters !== noFilters && writeFilters(filters).size > 0
@@ -58,7 +58,7 @@ export function Home() {
   const actions = (names: (keyof Filters)[]) => new Intl.ListFormat(language).format(
     names.map((name) => t(`jobs.relax.${name}`)).map((text, i) => (i ? text.charAt(0).toLowerCase() + text.slice(1) : text)))
   const opened = jobId ? (wide.jobs.find((j) => j.id === jobId) ?? entries[jobId]?.job) : undefined
-  const stale = now !== null && view.meta !== null && now - Date.parse(view.meta.updatedAt) > DAY
+  const stale = now !== null && view.meta !== null && now - Date.parse(view.meta.updatedAt) > STALE
 
   return (
     <>
@@ -68,7 +68,7 @@ export function Home() {
           <h1 className="sm:mt-5">{t('home.heading')}</h1>
           <p className="mt-3 text-lg text-quiet">{t('home.intro')}</p>
         </div>}
-        <Search filters={filters} change={change} compact={jobId !== null} />
+        <Search filters={filters} change={change} compact={jobId !== null} ready={started} />
       </div>
       <div className={`mx-auto grid gap-6 ${jobId ? 'lg:mt-8 lg:grid-cols-[1fr_1.05fr]' : 'mt-8 max-w-4xl sm:mt-10'}`}>
         <section aria-labelledby="list" className={jobId ? 'max-lg:hidden' : ''}>
@@ -84,6 +84,7 @@ export function Home() {
               ))}
             </fieldset>
           ) : <p className="px-4"><Link to={pathTo(language, 'profile')} className="link">{t('match.invite')}</Link></p>)}
+          {view.newer && <p role="status" className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-mint py-2 pr-2 pl-4 text-on-mint">{t('jobs.newer')}<button type="button" className="button-main" onClick={view.refresh}>{t('jobs.showNewer')}</button></p>}
           {stale && <p className="mx-4 mt-3 rounded-2xl bg-dawn px-4 py-3 text-on-dawn">{t('jobs.stale')}</p>}
           {view.status === 'error' && (
             <div role="alert" className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-soft p-4">

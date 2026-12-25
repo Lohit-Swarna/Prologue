@@ -45,7 +45,7 @@
   "readyPossible_one": "{{count}} more is worth a look.",
   "readyPossible_other": "{{count}} more are worth a look.",
   "readyNone": "Nothing here fits you well right now",
-  "readyNoneBody": "The companies I read mostly hire experienced people, and I won’t call those jobs a fit when they aren’t. New jobs arrive every few hours.",
+  "readyNoneBody": "The companies I read mostly hire experienced people, and I won’t call those jobs a fit when they aren’t. New jobs arrive through the day.",
   "see": "See my matches",
   "browse": "Browse all jobs",
   "again": "Start again with another CV",

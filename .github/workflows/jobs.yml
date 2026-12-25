@@ -1,8 +1,9 @@
 name: Collect jobs
 on:
   schedule:
-    # Away from the start of the hour, when GitHub says scheduled runs are most often delayed or dropped.
-    - cron: '23 */6 * * *'
+    # Every 30 minutes, away from the start of the hour, when GitHub says scheduled runs are most often
+    # delayed or dropped.
+    - cron: '13,43 * * * *'
   push:
     branches: [main]
     paths: [packages/jobs/**, packages/skills/**, packages/core/**, .github/workflows/jobs.yml]

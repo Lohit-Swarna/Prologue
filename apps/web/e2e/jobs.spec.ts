@@ -127,10 +127,47 @@ test('marks jobs found since the last visit, but none on a first visit', async (
   await expect(page.getByText('New', { exact: true })).toHaveCount(await cards(page).count())
 })
 
-test('warns when the list is over a day old', async ({ page }) => {
-  await page.clock.setFixedTime('2026-12-27T00:00:00Z')
+test('letters typed while the page is still starting are kept', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route('**/assets/index-*.js', async (route) => { await held; await route.continue() })
+  await page.goto('./', { waitUntil: 'commit' })
+  const box = page.getByLabel('Search jobs')
+  await box.pressSequentially('data ')
+  release()
+  await expect(page).toHaveURL(/\?q=data/)
+  await box.pressSequentially('engineer')
+  await expect(box).toHaveValue('data engineer')
+  await expect(page).toHaveURL(/q=data\+engineer$/)
+  await page.getByRole('button', { name: 'Clear search' }).click()
+  await expect(box).toHaveValue('')
+})
+
+test('an open page offers newer jobs, and does not move the list by itself', async ({ page }) => {
+  await page.clock.install({ time: '2026-12-25T18:00:00Z' })
+  const loaded = page.waitForResponse('**/jobs/local-0.json')
   await page.goto('./')
-  await expect(page.getByText('This list is more than a day old')).toBeVisible()
+  await (await loaded).finished()
+  const before = await cards(page).count()
+  const fresh = (list: { id: string; title: string }[]) => [{ ...list[0], id: 'lever-new-1', title: 'Brand New Engineer', postedAt: '2026-12-25T18:01:00.000Z' }, ...list]
+  await page.route('**/jobs/first.json', async (route) => {
+    const body = await (await route.fetch()).json() as { meta: { updatedAt: string }; jobs: { id: string; title: string }[] }
+    await route.fulfill({ json: { meta: { ...body.meta, updatedAt: '2026-12-25T18:02:00.000Z' }, jobs: fresh(body.jobs) } })
+  })
+  await page.route('**/jobs/local-0.json', async (route) => route.fulfill({ json: fresh(await (await route.fetch()).json() as { id: string; title: string }[]) }))
+  await expect(page.getByText('Newer jobs have arrived.')).toHaveCount(0)
+  await page.clock.runFor('06:00')
+  await expect(page.getByText('Newer jobs have arrived.')).toBeVisible()
+  await expect(cards(page)).toHaveCount(before)
+  await page.getByRole('button', { name: 'Show them' }).click()
+  await expect(cards(page).first()).toContainText('Brand New Engineer')
+  await expect(page.getByText('Newer jobs have arrived.')).toHaveCount(0)
+})
+
+test('warns when the list is over three hours old', async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-25T18:10:00Z')
+  await page.goto('./')
+  await expect(page.getByText('This list is more than 3 hours old')).toBeVisible()
 })
 
 test('says so when jobs cannot load, and tries again', async ({ page }) => {

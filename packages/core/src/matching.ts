@@ -70,15 +70,24 @@ export function matchJob(profile: Profile, job: MatchableJob, implied: (ids: str
   const unknownIsRisky = stage === 'unknown' && profile.stage !== null && starting.includes(profile.stage)
   let fit: Fit = 'low'
   if (place && roleSuits && stage !== 'far' && someSkills && !unknownIsRisky) fit = stage === 'fits' && enoughSkills ? 'good' : 'possible'
-  const rank = { good: 2, possible: 1, low: 0 }[fit]
-  const score = rank * 1000 + (stage === 'fits' ? 60 : stage === 'near' ? 20 : 0) + (sameRole ? 40 : 0) + Math.round(share * 60) + Math.min(matching.length, 8) * 5
+  const score = (stage === 'fits' ? 60 : stage === 'near' ? 20 : 0) + (sameRole ? 40 : 0) + Math.round(share * 60) + Math.min(matching.length, 8) * 5
   return { fit, matching, missing, stage, place, score }
 }
 
-/** Best match first, then newest. Used only when a person chooses this order. */
-export function byBestMatch<J extends MatchableJob>(jobs: J[], match: (job: J) => Match): J[] {
+const FRESH = 30 * 24 * 60 * 60 * 1000
+const fitRank: Record<Fit, number> = { good: 2, possible: 1, low: 0 }
+
+/**
+ * Best match first. Within each level of fit, jobs from the last 30 days come before older ones, which
+ * are more likely to be filled. Used only when a person chooses this order.
+ */
+export function byBestMatch<J extends MatchableJob>(jobs: J[], match: (job: J) => Match, now: number): J[] {
   const time = (j: J) => j.postedAt ?? j.firstSeen
-  return jobs.map((job) => ({ job, score: match(job).score }))
+  const score = (job: J) => {
+    const found = match(job)
+    return fitRank[found.fit] * 10_000 + (now - Date.parse(time(job)) < FRESH ? 5000 : 0) + found.score
+  }
+  return jobs.map((job) => ({ job, score: score(job) }))
     .sort((a, b) => b.score - a.score || time(b.job).localeCompare(time(a.job)))
     .map(({ job }) => job)
 }
