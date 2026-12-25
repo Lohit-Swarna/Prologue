@@ -59,6 +59,8 @@ jobs:
           PROD_DIR: ${{ github.workspace }}/production
           STAGING_DIR: ${{ github.workspace }}/staging
           JOBS_STATE: ${{ github.workspace }}/jobs-state
+          # Empty in a repository without a backend. The site then has the guided interview only.
+          INTERVIEW_URL: ${{ vars.INTERVIEW_URL }}
           SPEECH_MIRROR: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           SITE_OUT: ${{ github.workspace }}/site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
