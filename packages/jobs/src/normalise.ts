@@ -1,5 +1,5 @@
 import { jobPlace, jobRole, jobStage } from '@prologue/core'
-import { findSkills } from '@prologue/skills'
+import { findJobSkills } from '@prologue/skills'
 import { extractFrom } from './text.ts'
 import { sortTime, type Company, type Job, type RawJob } from './types.ts'
 
@@ -13,7 +13,7 @@ export function normalise(raw: RawJob, company: Company, firstSeen: string, now:
     id: `${company.platform}-${company.board}-${raw.sourceId}`,
     title, company: company.name, places: raw.locations.slice(0, 6),
     india: place.india, remote: place.remote, local: place.india || place.openRemote,
-    stage: jobStage(title, raw.text), role, skills: findSkills(`${title}. ${raw.text}`).slice(0, 20), pay: raw.pay,
+    stage: jobStage(title, raw.text), role, skills: findJobSkills(title, raw.text, company.name).slice(0, 20), pay: raw.pay,
     // A date in the future is a mistake at the source.
     postedAt: raw.postedAt && raw.postedAt <= now ? raw.postedAt : null,
     firstSeen, source: company.platform, url: raw.url, extract: extractFrom(raw.text),

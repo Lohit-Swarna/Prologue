@@ -1,10 +1,11 @@
-import { skills } from './names.ts'
+import { skillName, skills } from './names.ts'
 
 export * from './names.ts'
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const before = '(?<![\\p{L}\\p{N}_.+#@-])'
-const after = '(?![\\p{L}\\p{N}_+#]|\\.\\p{L}|-\\p{L})'
+// "LLM-based" names a skill. "react-native" is another one.
+const after = '(?![\\p{L}\\p{N}_+#]|\\.\\p{L}|-(?!(?:based|powered|driven|hosted|backed|focused|related)\\b)\\p{L})'
 
 // Single-word names that need company to count. "Go" beside another language, or after "in", is the
 // language. "Go to market" is not. The same goes for C and R.
@@ -34,6 +35,12 @@ const short: [string, RegExp][] = [
   id,
   new RegExp(`(?:\\b(?:in|with|using|know|languages?:?|like|as|of)\\s+|§${separator})${word}(?=[\\s,./;:)|]|$)(?!\\s+(?:to|for|live|above|beyond|ahead|through|&)\\b)|(?<![\\w&+#])${word}${separator}§|\\b${word} (?:[Dd]eveloper|[Ee]ngineer|[Pp]rogrammer|microservices|services|backend)`, 'g'),
 ])
+
+/** The skills a job asks for. The company's own name is left out, because its posts always mention it. */
+export function findJobSkills(title: string, text: string, company: string): string[] {
+  const own = company.toLowerCase()
+  return findSkills(`${title}. ${text}`).filter((id) => skillName(id).toLowerCase() !== own)
+}
 
 /** Finds the skills a text names. The result is sorted, so equal texts give equal results. */
 export function findSkills(text: string): string[] {
