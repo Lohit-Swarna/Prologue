@@ -1,0 +1,22 @@
+{
+  "name": "@prologue/jobs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "collect": "node src/collect.ts",
+    "publish-data": "node src/publish.ts"
+  },
+  "dependencies": {
+    "@prologue/core": "workspace:*",
+    "@prologue/skills": "workspace:*",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}
