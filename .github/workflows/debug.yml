@@ -1,0 +1,29 @@
+# Temporary. Finds why a tap sometimes hangs in the iPhone-sized Safari engine.
+name: Debug
+on:
+  push:
+    branches: [claude/determined-curie-267jmx]
+permissions:
+  contents: read
+jobs:
+  tap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: node packages/jobs/src/fixture-state.ts state
+      - run: pnpm run site
+        env: { JOBS_STATE: "${{ github.workspace }}/state" }
+      - run: pnpm --filter @prologue/web exec playwright install --with-deps webkit
+      - run: pnpm --filter @prologue/web exec playwright test debug.spec.ts --project mobile-webkit --repeat-each 40 --trace off
+      - if: always()
+        run: pnpm --filter @prologue/web exec playwright test profile.spec.ts -g "data moves" --project mobile-webkit --repeat-each 15 --trace off
