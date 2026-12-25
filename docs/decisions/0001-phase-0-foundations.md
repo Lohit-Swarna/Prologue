@@ -13,3 +13,7 @@ Date: 2026-12-25
   and `scripts/pages-server.mjs` serves it under the subpath with Pages' rules, for tests.
 - **Full test run before every deploy.** The deploy workflow calls the CI workflow first. It tests
   the pushed branch; the other branch was tested when it was pushed.
+- **The deploy works out its own address.** Pages paths are case-sensitive. The repository is named
+  `Prologue`, so the first deploy, built for `/prologue/`, published pages whose files all returned
+  404. The address now comes from the repository name, or from a `SITE_URL` repository variable for a
+  custom domain. Each deploy then loads the live pages and their files, and fails if any is missing.

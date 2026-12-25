@@ -5,7 +5,8 @@ import { pathToFileURL } from 'node:url'
 const dist = path.resolve('dist')
 const base = process.env.BASE_PATH ?? '/'
 const environment = process.env.DEPLOY_ENV ?? 'local'
-const { render, publicPages, siteUrl } = await import(pathToFileURL(path.resolve('.ssr/entry-server.js')).href)
+const { render, publicPages, defaultSiteUrl } = await import(pathToFileURL(path.resolve('.ssr/entry-server.js')).href)
+const siteUrl = process.env.SITE_URL ?? defaultSiteUrl
 const template = await readFile(path.join(dist, 'index.html'), 'utf8')
 
 const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; " +
