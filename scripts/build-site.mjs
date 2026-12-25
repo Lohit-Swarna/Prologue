@@ -10,12 +10,14 @@ const base = new URL(process.env.SITE_URL ?? 'http://localhost/prologue/').pathn
 const out = path.resolve(process.env.SITE_OUT ?? path.join(root, 'site'))
 
 rmSync(out, { recursive: true, force: true })
-for (const [environment, dir, sub] of [
-  ['production', process.env.PROD_DIR ?? root, ''],
-  ['staging', process.env.STAGING_DIR ?? root, 'staging/'],
+// INTERVIEW_URL turns the AI interviewer on. STAGING_INTERVIEW_URL gives staging another one.
+const { INTERVIEW_URL = '', STAGING_INTERVIEW_URL = INTERVIEW_URL } = process.env
+for (const [environment, dir, sub, interviewUrl] of [
+  ['production', process.env.PROD_DIR ?? root, '', INTERVIEW_URL],
+  ['staging', process.env.STAGING_DIR ?? root, 'staging/', STAGING_INTERVIEW_URL],
 ]) {
   execFileSync('pnpm', ['build'], {
-    cwd: dir, stdio: 'inherit', env: { ...process.env, DEPLOY_ENV: environment, BASE_PATH: base + sub, SPEECH_PATH: `${base}speech/` },
+    cwd: dir, stdio: 'inherit', env: { ...process.env, DEPLOY_ENV: environment, INTERVIEW_URL: interviewUrl, BASE_PATH: base + sub, SPEECH_PATH: `${base}speech/` },
   })
   cpSync(path.join(dir, 'apps/web/dist'), path.join(out, sub), { recursive: true })
   // The speech model is large, so both sites share one folder. Each version has its own name in it.

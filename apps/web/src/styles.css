@@ -35,6 +35,16 @@
   :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 }
 
+@media print {
+  :root:root:root { color-scheme: light; print-color-adjust: exact; }
+  header, .button, .button-main, .chip { display: none !important; }
+  @page { margin: 14mm; }
+  body { background: none; }
+  main { padding: 0 !important; }
+  h2, h3, dt { break-after: avoid; }
+  blockquote, dl > div, fieldset, li { break-inside: avoid; }
+}
+
 @utility tap { @apply inline-flex min-h-11 min-w-11 items-center; }
 @utility link { @apply tap underline decoration-line decoration-2 underline-offset-4 hover:decoration-ink; }
 @utility button {

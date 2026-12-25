@@ -79,5 +79,56 @@
     "lost": "The microphone stopped. What you had said is kept.",
     "model": "The speech part did not work. What you said is still here, so you can try again, or type instead.",
     "retry": "Try again"
+  },
+  "pdf": "Save as PDF",
+  "ai": {
+    "intro": "A practice interview for your stage and role. Check your answers yourself, or let an AI ask follow-ups and give feedback. Either way it is practice.",
+    "private": "This is practice, and an AI is asking. No employer ever sees it. Your answers leave this browser, as the box below explains.",
+    "who": "Who listens?",
+    "off": "Just me",
+    "offBody": "Prepared questions. You check your own answers, and nothing leaves this browser.",
+    "on": "An AI interviewer",
+    "onBody": "Follow-ups about what you said, then feedback on each answer.",
+    "whereTitle": "Where your answers go with the AI",
+    "where": {
+      "here": "The interview and the feedback are saved in this browser, and not in our database. Your voice still becomes text on this device.",
+      "sent": "What you type or say is sent through our server at Supabase to an AI made by Anthropic. Before the AI gets them, our server takes out the names, schools and employers it recognises. It can miss some, so leave out what you would not share.",
+      "notSent": "Your profile and your CV are not sent. Only your role, your career stage and your answers are.",
+      "kept": "Anthropic may keep the answers for up to 30 days to check for misuse, and says it does not train its AI on them.",
+      "counted": "To limit use, our server keeps a daily count under a scrambled form of your internet address, and what the AI cost. It does not store your answers."
+    },
+    "opening": "Getting the interviewer",
+    "guided": "Start the guided version",
+    "refused": {
+      "busy": "The AI has reached its spending limit for today. The limit is what keeps this free. It starts again after midnight UTC. The guided version always works.",
+      "visitor": "You have used today’s AI interviews. The limit leaves some for others. The guided version has no limit.",
+      "ended": "The AI’s time for this interview is over, so it cannot read this answer. You can still check it yourself.",
+      "turns": "This interview has used all of its AI replies. You can still check this answer yourself.",
+      "failed": "The AI could not be reached. Nothing you wrote is lost. Try again, or carry on without it."
+    },
+    "thinking": "Thinking about what you said",
+    "reading": "The AI is reading this answer. It can take a minute.",
+    "retry": "Try again",
+    "none": "Not enough evidence",
+    "noneBody": "The AI found nothing in your own words that it could base a level on. That is not a low level. Try a real example next time.",
+    "level": "Level {{score}} of 5: {{name}}",
+    "names": {
+      "1": "Starting",
+      "2": "Growing",
+      "3": "Solid",
+      "4": "Strong",
+      "5": "Excellent"
+    },
+    "before": "Last time: level {{score}}",
+    "quote": "Based on your words",
+    "worked": "What worked",
+    "missing": "What was missing",
+    "stronger": "A stronger version, from what you said",
+    "practise": "Practise this",
+    "wrong": "This feedback is wrong",
+    "marked": "Marked as wrong. It no longer counts in your progress. This stays in this browser.",
+    "doneBody": "The AI reads one answer at a time. It can be wrong, so compare what it says with your own words.",
+    "notHiring": "Practice result, not a hiring decision.",
+    "checklist": "Check it yourself: a strong answer usually covers these"
   }
 }

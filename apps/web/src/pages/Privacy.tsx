@@ -1,4 +1,8 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
+
+// Only in a site that has an AI interviewer, and loaded apart, to keep the first page small.
+const AiPrivacy = __INTERVIEW_URL__ ? lazy(() => import('../AiPrivacy.tsx')) : null
 
 export function Privacy() {
   const { t } = useTranslation()
@@ -12,6 +16,7 @@ export function Privacy() {
           <p className="mt-1">{t(`privacy.${name}`)}</p>
         </section>
       ))}
+      {AiPrivacy && <Suspense fallback={null}><AiPrivacy /></Suspense>}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { followUpText } from '@prologue/role-packs'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Mascot } from './icons.tsx'
+import { wordsFor } from './ai.ts'
 import { act } from './practice.ts'
 import { parseRoute } from './routes.ts'
 import { speaker, useCanSpeak } from './speaker.ts'
@@ -34,7 +35,7 @@ function Asking({ interview, aloud }: { interview: Interview; aloud: boolean }) 
   const { t } = useTranslation('practice')
   const { id, follow, turns, at, questions } = interview
   const question = questions[at]
-  const text = follow ? followUpText(follow, turns.length) : (question?.text ?? '')
+  const text = follow ? (interview.wording?.is === 'ready' ? interview.wording.text : followUpText(follow, turns.length)) : (question?.text ?? '')
   const [draft, setDraft] = useState(interview.draft)
   const [empty, setEmpty] = useState(false)
   const [speaking, setSpeaking] = useState(false)
@@ -90,6 +91,21 @@ function Asking({ interview, aloud }: { interview: Interview; aloud: boolean }) 
   )
 }
 
+/** While the AI puts a follow-up into words. If that takes too long, the prepared one is asked. */
+function Thinking({ interview }: { interview: Interview }) {
+  const { t } = useTranslation('practice')
+  const ask = useEffectEvent((signal: AbortSignal) => {
+    const { id, follow, turns } = interview
+    if (follow) void wordsFor(interview, follow, signal).then((text) => { if (!signal.aborted) act(id, { type: 'worded', text, turn: turns.length }) })
+  })
+  useEffect(() => {
+    const stop = new AbortController()
+    ask(stop.signal)
+    return () => stop.abort()
+  }, [])
+  return <div className="mt-6 flex items-center gap-4 sm:mt-12 sm:gap-6"><Mascot size={56} mood="thinking" /><p role="status" className="text-lg text-quiet">{t('ai.thinking')}</p></div>
+}
+
 export function InterviewRoom({ interview, aloud }: { interview: Interview; aloud: boolean }) {
   const { t } = useTranslation('practice')
   const { id, phase, at, questions, activeMs, turns, follow } = interview
@@ -120,7 +136,7 @@ export function InterviewRoom({ interview, aloud }: { interview: Interview; alou
         </div>
         <button type="button" className="button" onClick={() => act(id, { type: 'pause', now: Date.now() })}>{t('pause')}</button>
       </div>
-      <Asking key={`${at}-${turns.length}-${follow}`} interview={interview} aloud={aloud} />
+      {interview.wording?.is === 'waiting' ? <Thinking key={turns.length} interview={interview} /> : <Asking key={`${at}-${turns.length}-${follow}`} interview={interview} aloud={aloud} />}
     </div>
   )
 }

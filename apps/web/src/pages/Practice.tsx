@@ -1,7 +1,8 @@
 import { joinSpeech, personStages, targetRoles, type Interview } from '@prologue/core'
+import { AiRefused, hasAi, openSession, type Refused } from '../ai.ts'
 import { MAX_SKILLS, planQuestions } from '@prologue/role-packs'
 import { skillName } from '@prologue/skills'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { InterviewRoom } from '../InterviewRoom.tsx'
@@ -38,19 +39,52 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
   const skills = (chosen?.filter((s) => offered.includes(s)) ?? offered).slice(0, most)
   const toggle = (id: string) => setChosen(skills.includes(id) ? skills.filter((s) => s !== id) : [id, ...skills].slice(0, most))
   const { stage, role } = profile
-  const start = () => {
+  const ai = hasAi && prefs.ai
+  const [opening, setOpening] = useState(false)
+  const [refused, setRefused] = useState<Refused | null>(null)
+  const leaving = useRef<AbortController | null>(null)
+  useEffect(() => () => leaving.current?.abort(), [])
+  const start = async (withAi: boolean) => {
     if (!stage || !role) { setAsked(true); return }
     const seen = past.flatMap((p) => p.questions.map((q) => q.id))
     const questions = planQuestions({ stage, role, length: prefs.length, seen, skills: skills.map((id) => ({ id, name: skillName(id) })) })
+    let session: string | null = null
+    if (withAi) {
+      const { signal } = (leaving.current = new AbortController())
+      setOpening(true)
+      setRefused(null)
+      try {
+        session = await openSession({ stage, role, length: prefs.length, questions: questions.filter((q) => q.kind !== 'warmup').map((q) => q.id) }, signal)
+      } catch (e) {
+        if (!signal.aborted) { setOpening(false); setRefused(e instanceof AiRefused ? e.why : 'failed') }
+        return
+      }
+      if (signal.aborted) return
+    }
     voice.drop()
-    begin({ length: prefs.length, extraTime: prefs.extraTime, stage, role, questions })
+    begin({ length: prefs.length, extraTime: prefs.extraTime, stage, role, questions, session })
   }
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' })
   return (
     <div className="mx-auto max-w-3xl">
       <h1>{t('heading')}</h1>
-      <p className="mt-3 text-lg text-quiet">{t('intro')}</p>
-      <p className="mt-4 flex items-start gap-2.5"><Icon name="privacy" /><span>{t('private')}{language !== 'en' && ` ${t('language')}`}</span></p>
+      <p className="mt-3 text-lg text-quiet">{t(hasAi ? 'ai.intro' : 'intro')}</p>
+      <p className="mt-4 flex items-start gap-2.5"><Icon name="privacy" /><span>{t(ai ? 'ai.private' : 'private')}{language !== 'en' && ` ${t('language')}`}</span></p>
+
+      {hasAi && (
+        <fieldset className="mt-9">
+          <legend className="font-display text-2xl">{t('ai.who')}</legend>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {([false, true] as const).map((on) => (
+              <label key={String(on)} className="relative rounded-[24px] border border-line p-5 transition-colors duration-150 hover:border-field has-checked:border-ink has-checked:bg-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+                <input type="radio" name="who" className="sr-only" checked={prefs.ai === on} onChange={() => { choose({ ai: on }); setRefused(null) }} />
+                <span className="block text-lg font-semibold">{t(on ? 'ai.on' : 'ai.off')}</span><span className="text-quiet">{t(on ? 'ai.onBody' : 'ai.offBody')}</span>
+              </label>
+            ))}
+          </div>
+          {ai && <div className="mt-3 rounded-[24px] bg-soft p-5"><p className="font-medium">{t('ai.whereTitle')}</p><ul className="mt-1 list-disc pl-5">{(['here', 'sent', 'notSent', 'kept', 'counted'] as const).map((k) => <li key={k} className="py-0.5">{t(`ai.where.${k}`)}</li>)}</ul></div>}
+        </fieldset>
+      )}
 
       <fieldset className="mt-9">
         <legend className="font-display text-2xl">{t('length')}</legend>
@@ -96,7 +130,10 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
         </section>
       )}
 
-      <button type="button" className="button-main mt-8 min-h-13 px-10 text-lg" onClick={start}>{t('start')}</button>
+      <button type="button" className="button-main mt-8 min-h-13 px-10 text-lg" disabled={opening} onClick={() => void start(ai)}>{t(opening ? 'ai.opening' : 'start')}</button>
+      <div role="alert" className="empty:hidden">
+        {refused && <div className="mt-4 rounded-[24px] bg-dawn p-5 text-on-dawn"><p>{t(`ai.refused.${refused}`)}</p><button type="button" className="button mt-3" onClick={() => void start(false)}>{t('ai.guided')}</button></div>}
+      </div>
       <p role="alert" className="mt-3">{asked && (!stage || !role) ? t('needAbout') : ''}</p>
 
       {past.length > 0 && (

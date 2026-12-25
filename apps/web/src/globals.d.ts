@@ -1,4 +1,6 @@
 declare const __DEPLOY_ENV__: string
+/** Where the AI interviewer answers. Empty when the site has none. */
+declare const __INTERVIEW_URL__: string
 /** What speaking downloads the first time. Zero when the site was built without the speech model. */
 declare const __SPEECH_BYTES__: number
 declare const __SPEECH_PATH__: string
