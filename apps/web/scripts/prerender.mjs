@@ -1,0 +1,52 @@
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const dist = path.resolve('dist')
+const base = process.env.BASE_PATH ?? '/'
+const environment = process.env.DEPLOY_ENV ?? 'local'
+const { render, publicPages, siteUrl } = await import(pathToFileURL(path.resolve('.ssr/entry-server.js')).href)
+const template = await readFile(path.join(dist, 'index.html'), 'utf8')
+
+const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; " +
+  "connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"
+const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+const noindex = '<meta name="robots" content="noindex" />'
+const withCsp = template.replace('<!--csp-->', `<meta http-equiv="Content-Security-Policy" content="${csp}" />`)
+
+const urls = []
+for (const page of publicPages) {
+  const { html, title, description, lang } = render(base + page)
+  const head = [
+    `<meta name="description" content="${escape(description)}" />`,
+    `<link rel="canonical" href="${siteUrl}${page}" />`,
+    `<link rel="alternate" hreflang="en" href="${siteUrl}${page.replace(/^hi\//, '')}" />`,
+    `<link rel="alternate" hreflang="hi" href="${siteUrl}hi/${page.replace(/^hi\//, '')}" />`,
+    environment === 'production' ? '' : noindex,
+  ].join('\n    ')
+  // Function replacements, because page text may contain "$&".
+  const out = withCsp
+    .replace('<html lang="en">', () => `<html lang="${lang}">`)
+    .replace(/<title>.*?<\/title>/, () => `<title>${escape(title)}</title>`)
+    .replace('<!--head-->', () => head)
+    .replace('<!--app-->', () => html)
+  const file = path.join(dist, page, 'index.html')
+  await mkdir(path.dirname(file), { recursive: true })
+  await writeFile(file, out)
+  urls.push(`<url><loc>${siteUrl}${page}</loc></url>`)
+}
+
+const shell = withCsp.replace('<!--app-->', '').replace('<!--head-->', noindex)
+await writeFile(path.join(dist, 'app.html'), shell)
+await writeFile(
+  path.join(dist, '404.html'),
+  environment === 'production'
+    ? shell.replace('<script ', () => `<script src="${base}staging-redirect.js" data-staging="${base}staging/"></script>\n    <script `)
+    : shell,
+)
+if (environment === 'production') {
+  await writeFile(path.join(dist, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>\n`)
+}
+await rm('.ssr', { recursive: true })
+console.log(`Prerendered ${publicPages.length} pages for ${environment} at ${base}`)

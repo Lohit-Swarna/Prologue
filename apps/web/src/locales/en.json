@@ -1,0 +1,44 @@
+{
+  "skip": "Skip to content",
+  "nav": { "label": "Main", "home": "Home", "settings": "Settings", "privacy": "Privacy" },
+  "staging": "Staging copy, for testing",
+  "home": {
+    "title": "{{brand}}: new tech jobs, latest first",
+    "description": "A free, open-source site for people looking for work in tech.",
+    "heading": "New tech jobs, latest first.",
+    "intro": "A free, open-source site for people looking for work in tech, from first-year students to senior leaders. No sign-up.",
+    "emptyTitle": "No jobs are published here yet",
+    "emptyBody": "This is an early version, and it does not collect jobs. You can follow the work in the open.",
+    "source": "See the source code"
+  },
+  "privacy": {
+    "title": "Privacy on {{brand}}",
+    "description": "What this site stores, and where.",
+    "heading": "Privacy",
+    "intro": "This version has no accounts, no trackers and no cookies.",
+    "storesTitle": "What is stored",
+    "stores": "Your choice of theme is kept in this browser. It is not sent to us.",
+    "hostTitle": "Who hosts the site",
+    "host": "GitHub Pages serves these pages. Like any web host, GitHub can see your IP address when you load one.",
+    "noEmployerTitle": "Employers",
+    "noEmployer": "There is no company side. Nothing about you is shown to an employer."
+  },
+  "settings": {
+    "title": "Settings on {{brand}}",
+    "description": "Theme and language.",
+    "heading": "Settings",
+    "theme": "Theme",
+    "system": "Same as my device",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language",
+    "notSaved": "This browser is blocking storage, so the theme will reset when you leave."
+  },
+  "missing": {
+    "title": "Page not found on {{brand}}",
+    "description": "This page does not exist.",
+    "heading": "This page does not exist",
+    "body": "The address may be mistyped, or the page may have moved.",
+    "back": "Go to the home page"
+  }
+}
