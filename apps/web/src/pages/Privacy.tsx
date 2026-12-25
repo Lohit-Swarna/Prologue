@@ -1,11 +1,14 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // Only in a site that has an AI interviewer, and loaded apart, to keep the first page small.
 const AiPrivacy = __INTERVIEW_URL__ ? lazy(() => import('../AiPrivacy.tsx')) : null
+const never = () => () => undefined
 
 export function Privacy() {
   const { t } = useTranslation()
+  // This page is built ahead of time, and that cannot wait for a part that is loaded apart.
+  const open = useSyncExternalStore(never, () => true, () => false)
   return (
     <div className="mx-auto max-w-2xl">
       <h1>{t('privacy.heading')}</h1>
@@ -16,7 +19,7 @@ export function Privacy() {
           <p className="mt-1">{t(`privacy.${name}`)}</p>
         </section>
       ))}
-      {AiPrivacy && <Suspense fallback={null}><AiPrivacy /></Suspense>}
+      {AiPrivacy && open && <Suspense fallback={null}><AiPrivacy /></Suspense>}
     </div>
   )
 }
