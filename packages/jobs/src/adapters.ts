@@ -8,6 +8,13 @@ const time = (value: string | number | null | undefined): string | null => {
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
+const names = new Intl.DisplayNames('en', { type: 'region' })
+/** "jp" as "Japan". Null for anything that is not a country's code. */
+function countryName(code: string | null | undefined): string | null {
+  if (!code || !/^[a-z]{2}$/i.test(code)) return null
+  const name = names.of(code.toUpperCase())
+  return name && name !== code.toUpperCase() ? name : null
+}
 const present = (values: (string | null | undefined)[]) => [...new Set(values.map((v) => v?.trim() ?? '').filter(Boolean))]
 
 const greenhouseBody = z.object({
@@ -37,7 +44,8 @@ const lever: JobSource = {
   url: (board) => `https://api.lever.co/v0/postings/${encodeURIComponent(board)}?mode=json`,
   parse: (body) => leverBody.parse(body).map((j): RawJob => {
     const locations = present([...(j.categories.allLocations ?? []), j.categories.location]).filter((l) => l !== 'multiple')
-    if (j.country === 'IN' && !locations.some((l) => /india/i.test(l))) locations.push('India')
+    const country = countryName(j.country)
+    if (country && !locations.some((l) => l.toLowerCase().includes(country.toLowerCase()))) locations.push(country)
     const pay = j.salaryRange
     return {
       sourceId: j.id, title: j.text, locations, remote: j.workplaceType === 'remote',
@@ -78,7 +86,7 @@ const smartPage = z.object({
   offset: z.number(), totalFound: z.number(),
   content: z.array(z.object({
     id: z.string().regex(/^[\w-]+$/), name: z.string(), releasedDate: z.string().nullish(),
-    location: z.object({ city: z.string().nullish(), remote: z.boolean().nullish() }).nullish(),
+    location: z.object({ city: z.string().nullish(), country: z.string().nullish(), remote: z.boolean().nullish() }).nullish(),
   })),
 })
 const section = z.object({ title: z.string().nullish(), text: z.string().nullish() }).nullish()
@@ -86,9 +94,8 @@ const smartDetail = z.object({
   postingUrl: webUrl,
   jobAd: z.object({ sections: z.object({ jobDescription: section, qualifications: section, additionalInformation: section }) }),
 })
-// Only jobs in India are asked for. These companies are large, and most of their other jobs are not for this site.
 const smartList = (board: string, offset: number) =>
-  `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(board)}/postings?country=in&limit=${PAGE}&offset=${offset}`
+  `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(board)}/postings?limit=${PAGE}&offset=${offset}`
 const smartrecruiters: JobSource = {
   url: (board) => smartList(board, 0),
   next: (board, body) => {
@@ -96,7 +103,7 @@ const smartrecruiters: JobSource = {
     return offset + PAGE < totalFound ? smartList(board, offset + PAGE) : null
   },
   parse: (body) => smartPage.parse(body).content.map((j): RawJob => ({
-    sourceId: j.id, title: j.name, locations: [present([j.location?.city, 'India']).join(', ')], remote: j.location?.remote === true,
+    sourceId: j.id, title: j.name, locations: [present([j.location?.city, countryName(j.location?.country)]).join(', ')].filter(Boolean), remote: j.location?.remote === true,
     text: '', url: '', postedAt: time(j.releasedDate), pay: null,
   })),
   detail: {

@@ -39,6 +39,9 @@ export function stored<T>(key: string, start: T, restore: (saved: unknown) => T)
   }
 }
 
+/** For what is kept outside these stores. */
+export const whenForgotten = (reset: () => void): void => { resets.push(reset) }
+
 export async function forgetAll(): Promise<void> {
   await deleteEverything()
   resets.forEach((reset) => reset())

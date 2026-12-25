@@ -1,9 +1,10 @@
-import { byBestMatch, filterJobs, filtersToRelax, noFilters, readFilters, relaxed, writeFilters, type Filters } from '@prologue/core'
+import { byBestMatch, drawnFor, filterJobs, filtersToRelax, noFilters, readFilters, relaxed, writeFilters, type Filters } from '@prologue/core'
 import { skillName } from '@prologue/skills/names'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Mascot } from '../icons.tsx'
+import { countryNames, useHome } from '../country.ts'
 import { JobCard } from '../JobCard.tsx'
 import { JobDetails } from '../JobDetails.tsx'
 import { useJobs } from '../jobs-data.ts'
@@ -17,6 +18,8 @@ import { withTexts } from '../with-texts.ts'
 
 const EmailCard = __NEWSLETTER_URL__ ? withTexts(() => import('../EmailCard.tsx')) : null
 const STEP = 25
+/** With fewer jobs than this in a country, the page says so. */
+const FEW = 25
 const STALE = 3 * 60 * 60 * 1000
 
 export function Home() {
@@ -34,9 +37,11 @@ export function Home() {
   const [visit, setVisit] = useState<string | null>(null)
   const [limit, setLimit] = useState({ search: '', count: STEP })
   const { entries } = useTracker()
-  const view = useJobs(filters.place === 'anywhere' || filters.place === 'remote', attempt)
-  // A linked job may be one that is not in the default list.
-  const wide = useJobs(jobId !== null, attempt)
+  const country = useHome()
+  const wider = filters.place === 'anywhere' || filters.place === 'remote'
+  const view = useJobs(country && wider ? 'all' : country, attempt)
+  // A linked job may be one that is not in this country's list.
+  const wide = useJobs(jobId && country ? (view.complete && view.jobs.some((j) => j.id === jobId) ? country : 'all') : null, attempt)
   useEffect(() => { const timer = setTimeout(() => setVisit(previousVisit(Date.now()))); return () => clearTimeout(timer) }, [])
 
   const home = pathTo(language, 'home')
@@ -48,14 +53,14 @@ export function Home() {
   const change = (f: Filters) => show(f, best)
   const visible = useMemo(() => view.jobs.filter((j) => !entries[j.id]?.hidden), [view.jobs, entries])
   const found = useMemo(() => {
-    const jobs = filterJobs(visible, filters, now ?? 0, skillName)
+    const jobs = filterJobs(visible, filters, now ?? 0, skillName, country ?? drawnFor)
     return best && match ? byBestMatch(jobs, match, now ?? 0) : jobs
-  }, [visible, filters, now, best, match])
+  }, [visible, filters, now, best, match, country])
   const count = limit.search === search ? limit.count : STEP
   const filtered = filters !== noFilters && writeFilters(filters).size > 0
   // Until every job has loaded, the total comes from the data itself.
-  const total = view.complete || filtered ? found.length : (view.meta?.local.count ?? found.length)
-  const relax = view.complete && !found.length ? filtersToRelax(visible, filters, now ?? 0, skillName) : null
+  const total = view.complete || filtered ? found.length : view.count
+  const relax = view.complete && !found.length ? filtersToRelax(visible, filters, now ?? 0, skillName, country ?? drawnFor) : null
   // "Include jobs without pay and include older jobs"
   const actions = (names: (keyof Filters)[]) => new Intl.ListFormat(language).format(
     names.map((name) => t(`jobs.relax.${name}`)).map((text, i) => (i ? text.charAt(0).toLowerCase() + text.slice(1) : text)))
@@ -70,13 +75,13 @@ export function Home() {
           <h1 className="sm:mt-5">{t('home.heading')}</h1>
           <p className="mt-3 text-lg text-quiet">{t('home.intro')}</p>
         </div>}
-        <Search filters={filters} change={change} compact={jobId !== null} ready={started} />
+        <Search country={country} filters={filters} change={change} compact={jobId !== null} ready={started} />
       </div>
       <div className={`mx-auto grid gap-6 ${jobId ? 'lg:mt-8 lg:grid-cols-[1fr_1.05fr]' : 'mt-8 max-w-4xl sm:mt-10'}`}>
         <section aria-labelledby="list" className={jobId ? 'max-lg:hidden' : ''}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 px-4">
             <h2 id="list">{t(best ? 'match.heading' : 'jobs.heading')}</h2>
-            {view.meta && <p className="text-sm text-quiet"><span role="status">{t('jobs.count', { count: total })}</span>{language === 'ja' ? '。' : '. '}<span suppressHydrationWarning>{t('jobs.updated', { when: when(view.meta.updatedAt, now, language) })}</span></p>}
+            {view.meta && <p className={`text-sm text-quiet ${country ? '' : 'drawn'}`}><span role="status">{t('jobs.count', { count: total })}</span>{language === 'ja' ? '。' : '. '}<span suppressHydrationWarning>{t('jobs.updated', { when: when(view.meta.updatedAt, now, language) })}</span></p>}
           </div>
           {started && (match ? (
             <fieldset className="mx-4 mt-3 flex gap-2">
@@ -106,7 +111,13 @@ export function Home() {
             </div>
           )}
           {EmailCard && started && <Suspense fallback={null}><EmailCard /></Suspense>}
-          <ul className="mt-3">
+          {country && view.complete && !wider && view.here < FEW && (
+            <div className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl bg-soft px-4 py-3">
+              <p className="min-w-0 flex-1 basis-64">{view.here ? t('jobs.few', { count: view.here, country: countryNames(language, [country])[0]?.[1] }) : t('jobs.noneHere')}</p>
+              <button type="button" className="button" onClick={() => change({ ...filters, place: 'remote' })}>{t('jobs.placeRemote')}</button>
+            </div>
+          )}
+          <ul className={`mt-3 ${country ? '' : 'drawn'}`}>
             {found.slice(0, count).map((job) => (
               <JobCard key={job.id} job={job} match={match && match(job)} now={now} language={language} search={search} selected={job.id === jobId} isNew={visit !== null && job.firstSeen > visit} />
             ))}

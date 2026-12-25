@@ -34,7 +34,6 @@
     "notSure": "Aún no lo sé",
     "continue": "Continuar",
     "needSkill": "Elige al menos una habilidad para tener algo que comparar.",
-    "anyPlace": "Cualquier lugar de India",
     "skillsAnswer_one": "{{count}} habilidad",
     "skillsAnswer_other": "{{count}} habilidades",
     "addSkill": "Añadir una habilidad",
@@ -84,14 +83,7 @@
       "qa": "QA"
     },
     "cities": {
-      "india": "Cualquier lugar de India",
-      "bengaluru": "Bengaluru",
-      "hyderabad": "Hyderabad",
-      "pune": "Pune",
-      "mumbai": "Mumbai",
-      "delhi-ncr": "Delhi NCR",
-      "chennai": "Chennai",
-      "kolkata": "Kolkata",
+      "anywhere": "Cualquier lugar del país",
       "remote": "Remoto"
     },
     "from": {

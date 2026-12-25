@@ -1,6 +1,7 @@
 import { jobRole, yearsAsked } from './job-facts.ts'
 import { inCity } from './filters.ts'
-import { cities, targetRoles, type PersonStage, type TargetRole } from './matching.ts'
+import { allCities } from './countries.ts'
+import { targetRoles, type PersonStage, type TargetRole } from './matching.ts'
 import type { CvFacts, CvSection } from './cv-facts.ts'
 
 const headings: [CvSection, RegExp][] = [
@@ -110,7 +111,7 @@ export function readCv(text: string, findSkills: (text: string) => string[], now
   const named = [title, ...lines.slice(0, 5)].map((l) => (l ? jobRole(l) : null)).find((r) => r !== null && r !== 'other')
   return {
     stage, skills, role: targetRoles.find((r) => r === named) ?? roleFrom(new Set(found.keys())),
-    cities: cities.filter((c) => c !== 'india' && inCity(lines.slice(0, 6), c)),
+    cities: allCities.filter((c) => c !== 'anywhere' && inCity(lines.slice(0, 6), c)),
   }
 }
 

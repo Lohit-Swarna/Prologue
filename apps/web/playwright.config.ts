@@ -11,7 +11,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
-  use: { baseURL: liveUrl ?? local },
+  // The recorded jobs are in India, so the visitor is too, unless a test says otherwise.
+  use: { baseURL: liveUrl ?? local, timezoneId: 'Asia/Kolkata' },
   ...(liveUrl ? {} : { webServer: { command: 'node ../../scripts/pages-server.mjs', url: local, reuseExistingServer: !process.env.CI } }),
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], ...chromium } },

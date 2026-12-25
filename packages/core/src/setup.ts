@@ -1,5 +1,6 @@
 import { cvSections, type CvFacts } from './cv-facts.ts'
-import { cities, emptyProfile, personStages, targetRoles, type Profile } from './matching.ts'
+import { readCities } from './countries.ts'
+import { emptyProfile, personStages, targetRoles, type Profile } from './matching.ts'
 
 export const cvProblems = ['type', 'size', 'encrypted', 'scanned', 'empty', 'broken', 'load'] as const
 export type CvProblem = (typeof cvProblems)[number]
@@ -74,7 +75,7 @@ export function restoreSetup(saved: unknown): Setup {
     problem: reason,
     profile: {
       stage: personStages.find((s) => s === stage) ?? null, role: targetRoles.find((r) => r === role) ?? null,
-      skills: [...new Set(texts(skills))], cities: cities.filter((c) => texts(places).includes(c)), remote: remote === true,
+      skills: [...new Set(texts(skills))], cities: readCities(texts(places)), remote: remote === true,
     },
     cv: typeof name === 'string' ? { name: name.slice(0, 120), from: Object.fromEntries(Object.entries(record(from)).map(([id, parts]) => [id, cvSections.filter((s) => texts(parts).includes(s))])) } : null,
   }

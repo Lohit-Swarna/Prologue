@@ -34,7 +34,6 @@
     "notSure": "まだわからない",
     "continue": "続ける",
     "needSkill": "比べられるように、スキルを1つ以上選んでください。",
-    "anyPlace": "インドのどこでも",
     "skillsAnswer_one": "{{count}}個のスキル",
     "skillsAnswer_other": "{{count}}個のスキル",
     "addSkill": "スキルを追加",
@@ -84,14 +83,7 @@
       "qa": "QA"
     },
     "cities": {
-      "india": "インドのどこでも",
-      "bengaluru": "ベンガルール",
-      "hyderabad": "ハイデラバード",
-      "pune": "プネー",
-      "mumbai": "ムンバイ",
-      "delhi-ncr": "デリー首都圏",
-      "chennai": "チェンナイ",
-      "kolkata": "コルカタ",
+      "anywhere": "国内のどこでも",
       "remote": "リモート"
     },
     "from": {

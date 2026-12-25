@@ -101,7 +101,7 @@ unsubscribe, hard bounce or complaint deletes the row and keeps a hashed suppres
 - **A1.** Pausing stops the clock. Otherwise a dropped connection would punish the person.
 - **A2.** Extra time means 1.5 times. It is offered to everyone without asking why.
 - **A3.** Hidden and tracker state are independent.
-- **A4.** Remote jobs limited to a country outside India are not in the default list. They are one
+- **A4.** Remote jobs limited to a country other than the visitor's are not in the default list. They are one
   choice away, under "Remote, any country".
 - **A5.** Career stage is inferred from title and stated years. When neither is clear, the
   site says "Stage not stated" and does not guess.

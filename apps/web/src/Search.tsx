@@ -1,12 +1,16 @@
-import { dayChoices, jobStages, noFilters, places, type Filters } from '@prologue/core'
+import { dayChoices, drawnFor, homeIn, jobStages, noFilters, places, type Filters, type Home } from '@prologue/core'
 import { skillName } from '@prologue/skills/names'
 import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
+import { countryNames, setHome } from './country.ts'
+import { useCountryOptions } from './CountrySelect.tsx'
 import { Icon } from './icons.tsx'
+import { parseRoute } from './routes.ts'
 
 const popular = ['react', 'python', 'java', 'nodejs', 'go', 'aws', 'kubernetes', 'sql']
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
-const placeLabel = { default: 'jobs.placeDefault', india: 'jobs.placeIndia', remote: 'jobs.placeRemote', anywhere: 'jobs.placeAnywhere' } as const
+const placeLabel = { default: 'jobs.placeDefault', country: 'jobs.placeCountry', remote: 'jobs.placeRemote', anywhere: 'jobs.placeAnywhere' } as const
 
 function Select({ label, value, onChange, options, active }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][]; active: boolean }) {
   const id = useId()
@@ -21,9 +25,11 @@ function Select({ label, value, onChange, options, active }: { label: string; va
   )
 }
 
-export function Search({ filters, change, compact, ready }: { ready: boolean; filters: Filters; change: (f: Filters) => void; compact: boolean }) {
+export function Search({ country, filters, change, compact, ready }: { country: Home | null; ready: boolean; filters: Filters; change: (f: Filters) => void; compact: boolean }) {
   const { t } = useTranslation()
   const id = useId()
+  const { language } = parseRoute(useLocation().pathname)
+  const every = useCountryOptions()
   const set = (part: Partial<Filters>) => change({ ...filters, ...part })
   // The browser owns the text, so nothing React does can undo a letter. Text typed before the page
   // had started is picked up once it has. A change from elsewhere, such as Clear, replaces the text.
@@ -57,8 +63,9 @@ export function Search({ filters, change, compact, ready }: { ready: boolean; fi
           {filters.query && <button type="button" className="tap justify-center rounded-full hover:bg-soft" aria-label={t('home.clear')} onClick={() => set({ query: '' })}><Icon name="close" /></button>}
         </div>
         <div role="group" aria-label={t('home.filters')} className="scroller mt-1 sm:flex-wrap">
+          <Select label={t('jobs.country')} value={country ?? drawnFor} active={false} onChange={(v) => setHome(homeIn(v) ?? 'other')} options={country ? every : countryNames(language, [drawnFor])} />
           <Select label={t('jobs.place')} value={filters.place} active={filters.place !== 'default'} onChange={(v) => set({ place: places.find((p) => p === v) ?? 'default' })}
-            options={places.map((p) => [p, t(placeLabel[p])])} />
+            options={places.filter((p) => country !== 'other' || p !== 'country').map((p) => [p, t(placeLabel[p])])} />
           <Select label={t('jobs.stage')} value={filters.stages[0] ?? ''} active={filters.stages.length > 0} onChange={(v) => set({ stages: jobStages.filter((s) => s === v) })}
             options={[['', t('jobs.stage')], ...jobStages.map((s): [string, string] => [s, t(`jobs.${s}`)])]} />
           <Select label={t('jobs.date')} value={String(filters.days ?? '')} active={filters.days !== null} onChange={(v) => set({ days: dayChoices.find((d) => String(d) === v) ?? null })}

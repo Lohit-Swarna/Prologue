@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { Feedback } from './Feedback.tsx'
 import { JobCard } from './JobCard.tsx'
+import { useHome } from './country.ts'
 import { useJobs } from './jobs-data.ts'
 import { act, pastStore } from './practice.ts'
 import { edit } from './ProfilePanel.tsx'
@@ -20,7 +21,7 @@ const EmailCard = __NEWSLETTER_URL__ ? withTexts(() => import('./EmailCard.tsx')
 function FittingJobs() {
   const { t } = useTranslation('practice')
   const { language } = parseRoute(useLocation().pathname)
-  const { jobs, complete } = useJobs(false, 0)
+  const { jobs, complete } = useJobs(useHome(), 0)
   const { entries } = useTracker()
   const match = useMatch()
   const [now] = useState(Date.now)

@@ -10,14 +10,14 @@ select ok(not has_function_privilege('anon', p.oid, 'execute') and not has_funct
 select ok(not exists (select from pg_proc where proname like 'newsletter\_%' and prosecdef and not coalesce(proconfig @> array['search_path=""'], false)), 'no function can be fooled by another search path');
 
 create function pg_temp.ask(p_name text, p_visitor text default 'v1', p_skill text default 'react', p_most int default 100) returns jsonb language sql as
-  $$ select public.newsletter_ask(p_visitor, 'hash-' || p_name, p_name || '@example.com', array[p_skill], 'fresher', array['pune'], true, 'week', 'en', '1/en/week', 5, p_most) $$;
+  $$ select public.newsletter_ask(p_visitor, 'hash-' || p_name, p_name || '@example.com', array[p_skill], 'fresher', 'in', array['pune'], true, 'week', 'en', '1/en/week', 5, p_most) $$;
 create function pg_temp.person(p_name text) returns uuid language sql as $$ select id from private.subscribers where email = p_name || '@example.com' $$;
 
 -- Nothing is due before someone confirms.
 select is(pg_temp.ask('a') ->> 'confirmed', 'false', 'a new person has not confirmed');
 select is(public.newsletter_due(10), '[]', 'and gets nothing');
 select is(public.newsletter_get(pg_temp.person('a')), null, 'and cannot be read yet');
-select ok(not public.newsletter_change(pg_temp.person('a'), array['java'], null, '{}', true, 'day'), 'or changed');
+select ok(not public.newsletter_change(pg_temp.person('a'), array['java'], null, 'jp', '{}', true, 'day'), 'or changed');
 select ok(public.newsletter_confirm(pg_temp.person('a')), 'they confirm');
 select is(pg_temp.ask('a', 'v2', 'java') ->> 'confirmed', 'true', 'asking again says they are known');
 select is(public.newsletter_get(pg_temp.person('a')) -> 'skills', '["react"]', 'and changes nothing');
@@ -32,7 +32,7 @@ select is((select due -> 'planned' from again), '["j1", "j2"]', 'after a failure
 select public.newsletter_done(pg_temp.person('a'));
 select is(public.newsletter_due(10), '[]', 'once sent, nothing is due');
 select ok((select due_at between now() + interval '6 days' and now() + interval '7 days' from private.subscribers), 'until next week');
-select ok(public.newsletter_change(pg_temp.person('a'), array['java'], null, '{}', true, 'day'), 'they change to every day');
+select ok(public.newsletter_change(pg_temp.person('a'), array['java'], null, 'jp', '{}', true, 'day'), 'they change to every day');
 select ok((select due_at <= now() + interval '1 day' from private.subscribers), 'so the next one comes sooner');
 update private.subscribers set due_at = now() - interval '1 minute';
 select is(public.newsletter_due(10) -> 0 -> 'sent', '["j1", "j2"]', 'jobs sent before are known');

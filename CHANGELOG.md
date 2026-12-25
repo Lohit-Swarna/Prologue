@@ -4,12 +4,13 @@ The site is published from `main`, so everything here is live once it is merged.
 
 ## Unreleased
 
+- Jobs by country. The site guesses the country from the device's clock, and anyone can change it. Jobs there come first, then remote jobs open to people anywhere. The profile, matching and job emails follow it.
 - Optional jobs by email, weekly or daily, for people who confirm. Off until its owner adds a sending domain and a key.
 - Optional AI interviewer with feedback, checked quotes and spending limits. Off until its owner adds a key.
 - Optional ElevenLabs voices: recorded questions, and speech to text for adults who choose it. Off until its owner adds a key.
 - Save an interview as PDF.
 - Practice interviews for eight roles, by typing or by voice, with a self-review.
-- Jobs from 94 companies on Greenhouse, Lever, Ashby and SmartRecruiters. Collection is set to run every 30 minutes, but GitHub has not started a scheduled run yet, so for now it happens by hand and with new versions.
+- Jobs from 161 companies on Greenhouse, Lever, Ashby and SmartRecruiters. Collection is set to run every 30 minutes, but GitHub has not started a scheduled run yet, so for now it happens by hand and with new versions.
 - Profile, with CV reading in the browser, and job matching with reasons.
 - Saved jobs and a private tracker. Everything can be downloaded or deleted.
 - Light and dark.

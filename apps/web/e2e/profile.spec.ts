@@ -23,7 +23,7 @@ async function finish(page: Page) {
   await expect(page.getByRole('heading', { name: 'What kind of work do you want?' })).toBeFocused()
   await button(page, 'That’s right').click()
   await button(page, 'Continue').click()
-  await tick(page, 'Anywhere in India')
+  await tick(page, 'Anywhere in the country')
   await button(page, 'Continue').click()
   await expect(page.getByRole('link', { name: 'Browse all jobs' })).toBeVisible()
 }

@@ -1,7 +1,7 @@
-import type { JobRole, JobStage } from '@prologue/core'
+import type { Country, JobRole, JobStage } from '@prologue/core'
 
 export type Platform = 'greenhouse' | 'lever' | 'ashby' | 'smartrecruiters'
-export interface Company { name: string; platform: Platform; board: string }
+export interface Company { name: string; platform: Platform; board: string; /** For jobs that name no place, when a company hires in one country. */ home?: Country | undefined }
 
 /** What an adapter reads from a source, before any of our own judgement. */
 export interface RawJob {
@@ -33,8 +33,10 @@ export interface JobSummary {
   title: string
   company: string
   places: string[]
-  india: boolean
+  countries: Country[]
   remote: boolean
+  /** Remote, with no country limit. */
+  open: boolean
   stage: JobStage | null
   role: JobRole
   skills: string[]
@@ -48,17 +50,16 @@ export interface JobSummary {
 export interface Job extends JobSummary {
   url: string
   extract: string
-  /** India, or remote with no country limit: shown by default. */
-  local: boolean
 }
 
 export interface SourceState { lastSuccess: string | null; failingSince: string | null; error: string | null; jobs: Job[] }
 
+/** A list, the number of files that hold it, and how many of its jobs are in the country itself. */
+export interface JobList { count: number; files: number; here: number }
 export interface JobsMeta {
   updatedAt: string
-  /** Jobs shown by default, and the number of files that hold them. */
-  local: { count: number; files: number }
-  elsewhere: { count: number; files: number }
+  /** By country, then "other" for everywhere else and "all". */
+  lists: Partial<Record<string, JobList>>
   companies: number
 }
 export interface FirstPage { meta: JobsMeta; jobs: JobSummary[] }

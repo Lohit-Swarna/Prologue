@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { jobPlace, jobRole, jobStage, yearsAsked } from './index.ts'
+import { expect, it } from 'vitest'
+import { jobRole, jobStage, yearsAsked } from './index.ts'
 
 it.each([
   ['5+ years of experience', 5], ['3-5 years of experience in Java and 2 years experience with AWS', 3], ['8+ years building products, 3+ years on platform teams', 8], ['5+ years in security', 5], ['20 years in business', null], ['3 to 7 yrs exp', 3],
@@ -20,10 +20,13 @@ it.each([
   ['Sales Engineer', null], ['Field Software Sales Engineer', null], ['Mechanical Engineer', null], ['Account Executive', null], ['Executive Assistant, Engineering', null], ['Product Designer', null],
 ])('role of %s: %s', (title, role) => expect(jobRole(title)).toBe(role))
 
-describe('jobPlace', () => {
-  it.each([
-    [['Bengaluru, India'], false, true, false, false], [['Remote - India'], false, true, true, true], [['Remote'], false, false, true, true],
-    [['Remote, APAC'], false, false, true, true], [['Remote', 'United States'], false, false, true, false], [['Remote - US'], false, false, true, false],
-    [['Indianapolis'], false, false, false, false], [[], true, false, true, true],
-  ])('%j', (places, flag, india, remote, openRemote) => expect(jobPlace(places, flag)).toEqual({ india, remote, openRemote }))
-})
+it.each([
+  ['バックエンドエンジニア', 'backend'], ['シニアフロントエンドエンジニア', 'frontend'], ['セールスエンジニア', null], ['クラウドインフラエンジニア', 'devops'], ['データサイエンティスト', 'data'],
+  ['Desarrollador/a Full Stack', 'full-stack'], ['Ingeniero de Datos', 'data'], ['Pessoa Desenvolvedora Mobile', 'mobile'], ['Desenvolvedor Backend Pleno', 'backend'], ['Développeur·se Frontend', 'frontend'], ['Ingénieur Logiciel', 'other'], ['Softwareentwickler (m/w/d)', 'other'], ['Contador/a', null],
+  ['Bioassay Scientist', null], ['Scientist II', null], ['Research Scientist, NLP', 'ai-ml'], ['Pessoa de Engenharia de Plataforma de dados Sênior', 'data'], ['Ingénieur Commercial', null], ['工程設計エンジニア', null],
+])('role of %s: %s', (title, role) => expect(jobRole(title)).toBe(role))
+
+it.each([
+  ['新卒 ソフトウェアエンジニア', '', 'fresher'], ['ソフトウェアエンジニア', '3年以上の開発経験', 'mid'], ['Stage - Développeur Backend', '', 'intern'], ['Praktikant Softwareentwicklung', '', 'intern'], ['Desarrollador Junior', '', 'early'],
+  ['Engenheiro de Software Sênior', '', 'senior'], ['Desarrollador', 'al menos 2 años de experiencia', 'early'], ['Entwickler', 'mindestens 4 Jahre Erfahrung', 'mid'], ['Stage Manager Engineer', '', 'lead'],
+])('stage of %s (%s): %s', (title, text, stage) => expect(jobStage(title, text)).toBe(stage))

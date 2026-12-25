@@ -34,7 +34,6 @@
     "notSure": "Je ne sais pas encore",
     "continue": "Continuer",
     "needSkill": "Choisissez au moins une compétence, pour avoir de quoi comparer.",
-    "anyPlace": "Partout en Inde",
     "skillsAnswer_one": "{{count}} compétence",
     "skillsAnswer_other": "{{count}} compétences",
     "addSkill": "Ajouter une compétence",
@@ -84,14 +83,7 @@
       "qa": "QA"
     },
     "cities": {
-      "india": "Partout en Inde",
-      "bengaluru": "Bengaluru",
-      "hyderabad": "Hyderabad",
-      "pune": "Pune",
-      "mumbai": "Mumbai",
-      "delhi-ncr": "Delhi NCR",
-      "chennai": "Chennai",
-      "kolkata": "Kolkata",
+      "anywhere": "Partout dans le pays",
       "remote": "À distance"
     },
     "from": {
