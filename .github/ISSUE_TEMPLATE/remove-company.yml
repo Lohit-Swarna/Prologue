@@ -3,8 +3,8 @@ description: For employers who do not want their jobs listed here
 body:
   - type: input
     id: company
-    attributes: { label: Company name }
+    attributes: { label: "Company name" }
     validations: { required: true }
   - type: input
     id: contact
-    attributes: { label: How can we see that you speak for the company?, description: "For example, a link to your work profile. This is public." }
+    attributes: { label: "How can we see that you speak for the company?", description: "For example, a link to your work profile. This is public." }

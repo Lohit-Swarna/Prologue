@@ -3,5 +3,5 @@ description: A company, question or change
 body:
   - type: textarea
     id: idea
-    attributes: { label: What would help you, and why? }
+    attributes: { label: "What would help you, and why?" }
     validations: { required: true }
