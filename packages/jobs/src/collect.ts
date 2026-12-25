@@ -11,8 +11,19 @@ const folder = process.argv[2]
 if (!folder) throw new Error('Usage: node src/collect.ts <state folder>')
 mkdirSync(folder, { recursive: true })
 
+// SmartRecruiters allows 10 requests a second. The others need only one per company.
+const SPACING = 125
+let nextTurn = 0
+async function takeTurn(url: string): Promise<void> {
+  if (new URL(url).hostname !== 'api.smartrecruiters.com') return
+  const wait = Math.max(0, nextTurn - Date.now())
+  nextTurn = Date.now() + wait + SPACING
+  await new Promise((resolve) => setTimeout(resolve, wait))
+}
+
 async function fetchJson(url: string): Promise<unknown> {
   for (let attempt = 1; ; attempt++) {
+    await takeTurn(url)
     const response = await fetch(url, { headers: { 'user-agent': 'prologue-jobs' }, signal: AbortSignal.timeout(60_000) }).catch((e: unknown) => {
       if (attempt >= 3) throw e
       return null

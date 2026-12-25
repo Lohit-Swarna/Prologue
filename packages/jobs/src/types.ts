@@ -1,6 +1,6 @@
 import type { JobRole, JobStage } from '@prologue/core'
 
-export type Platform = 'greenhouse' | 'lever' | 'ashby'
+export type Platform = 'greenhouse' | 'lever' | 'ashby' | 'smartrecruiters'
 export interface Company { name: string; platform: Platform; board: string }
 
 /** What an adapter reads from a source, before any of our own judgement. */
@@ -21,6 +21,10 @@ export interface RawJob {
 export interface JobSource {
   url(board: string): string
   parse(body: unknown): RawJob[]
+  /** The next page of a list that comes in pages, or null after the last. */
+  next?(board: string, body: unknown): string | null
+  /** For a source whose list has no descriptions: where one job's is, and how to read it. */
+  detail?: { url(board: string, sourceId: string): string; parse(body: unknown): Pick<RawJob, 'text' | 'url'> }
 }
 
 /** A job in the list. Short, because the browser loads every one. */

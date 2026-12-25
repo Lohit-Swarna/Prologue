@@ -11,6 +11,9 @@ platforms:
   ashby:
     terms: https://developers.ashbyhq.com/docs/public-job-posting-api
     termsChecked: 2026-12-25
+  smartrecruiters:
+    terms: https://developers.smartrecruiters.com/docs/posting-api
+    termsChecked: 2026-12-25
 companies:
   - { name: Airwallex, platform: ashby, board: airwallex, checked: 2026-12-25 }
   - { name: Atlan, platform: ashby, board: atlan, checked: 2026-12-25 }
@@ -91,3 +94,18 @@ companies:
   - { name: Sonatype, platform: lever, board: sonatype, checked: 2026-12-25 }
   - { name: Veeva, platform: lever, board: veeva, checked: 2026-12-25 }
   - { name: Zeta, platform: lever, board: zeta, checked: 2026-12-25 }
+  - { name: Arista Networks, platform: smartrecruiters, board: AristaNetworks, checked: 2026-12-25 }
+  - { name: Endava, platform: smartrecruiters, board: Endava, checked: 2026-12-25 }
+  - { name: Eurofins, platform: smartrecruiters, board: Eurofins, checked: 2026-12-25 }
+  - { name: Experian, platform: smartrecruiters, board: Experian, checked: 2026-12-25 }
+  - { name: Freshworks, platform: smartrecruiters, board: Freshworks, checked: 2026-12-25 }
+  - { name: Grab, platform: smartrecruiters, board: Grab, checked: 2026-12-25 }
+  - { name: Hitachi Solutions, platform: smartrecruiters, board: HitachiSolutions, checked: 2026-12-25 }
+  - { name: Nagarro, platform: smartrecruiters, board: Nagarro1, checked: 2026-12-25 }
+  - { name: NielsenIQ, platform: smartrecruiters, board: NielsenIQ, checked: 2026-12-25 }
+  - { name: Sutherland, platform: smartrecruiters, board: Sutherland, checked: 2026-12-25 }
+  - { name: Swiggy, platform: smartrecruiters, board: Swiggy, checked: 2026-12-25 }
+  - { name: Ubisoft, platform: smartrecruiters, board: Ubisoft2, checked: 2026-12-25 }
+  - { name: Version 1, platform: smartrecruiters, board: Version1, checked: 2026-12-25 }
+  - { name: Western Digital, platform: smartrecruiters, board: WesternDigital, checked: 2026-12-25 }
+  - { name: Wise, platform: smartrecruiters, board: Wise, checked: 2026-12-25 }

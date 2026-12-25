@@ -9,12 +9,14 @@ You need a GitHub account, and no programming.
    | `job-boards.greenhouse.io/NAME` or `boards.greenhouse.io/NAME` | `greenhouse` | `NAME` |
    | `jobs.lever.co/NAME` | `lever` | `NAME` |
    | `jobs.ashbyhq.com/NAME` | `ashby` | `NAME` |
+   | `jobs.smartrecruiters.com/NAME` or `careers.smartrecruiters.com/NAME` | `smartrecruiters` | `NAME`, with the same capital letters |
 
    Any other address is not supported. Please do not add sites that need scraping.
 2. **Check that it has jobs.** Open the matching address, with your board name. You should see job titles:
    - `https://boards-api.greenhouse.io/v1/boards/NAME/jobs`
    - `https://api.lever.co/v0/postings/NAME?mode=json`
    - `https://api.ashbyhq.com/posting-api/job-board/NAME`
+   - `https://api.smartrecruiters.com/v1/companies/NAME/postings?country=in`. A wrong name shows `"totalFound":0`, not an error.
 3. **Add one line** to [`packages/jobs/sources.yaml`](../packages/jobs/sources.yaml), using the pencil button on GitHub, with today's date:
 
    ```yaml

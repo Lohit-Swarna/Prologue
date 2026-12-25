@@ -12,7 +12,7 @@ import type { Language } from './locales.ts'
 import { track, useTracker } from './tracker.ts'
 import { when } from './when.ts'
 
-const platforms = { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby' }
+const platforms = { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', smartrecruiters: 'SmartRecruiters' }
 
 export function JobDetails({ job, now, language, back, match }: { match: Match | null; job: JobSummary; now: number | null; language: Language; back: { pathname: string; search: string } }) {
   const { t } = useTranslation()

@@ -3,9 +3,9 @@ import { parse } from 'yaml'
 import { z } from 'zod'
 
 const date = z.string().regex(/^\d{4}-\d\d-\d\d$/)
-const platform = z.enum(['greenhouse', 'lever', 'ashby'])
+const platform = z.enum(['greenhouse', 'lever', 'ashby', 'smartrecruiters'])
 const schema = z.object({
-  platforms: z.record(platform, z.object({ terms: z.url(), termsChecked: date })),
+  platforms: z.partialRecord(platform, z.object({ terms: z.url(), termsChecked: date })),
   companies: z.array(z.object({ name: z.string().min(1), platform, board: z.string().regex(/^[\w.-]+$/), checked: date })),
 })
 

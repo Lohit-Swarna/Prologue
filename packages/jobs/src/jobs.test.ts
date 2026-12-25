@@ -30,6 +30,51 @@ describe.each(['greenhouse', 'lever', 'ashby'] as const)('%s, recorded response'
   it('escapes the board name', () => expect(adapters[platform].url('a/b')).toContain('a%2Fb'))
 })
 
+describe('SmartRecruiters', () => {
+  const recorded = fixture('smartrecruiters') as { list: { totalFound: number; content: { id: string; name: string; releasedDate: string }[] }; detail: { id: string } }
+  const board: Company = { name: 'Acme', platform: 'smartrecruiters', board: 'acme' }
+  const item = (id: string, over = {}) => ({ id, name: 'Software Engineer', releasedDate: '2026-12-20T00:00:00.000Z', location: { city: `Town ${id}` }, ...over })
+  const detail = (text = '<p>React</p>') => ({ postingUrl: 'https://x.test/1', jobAd: { sections: { jobDescription: { title: 'Job', text } } } })
+  /** Answers like the real service, and records which jobs' details were asked for. */
+  const service = (items: object[], asked: string[] = [], answer: (id: string) => unknown = () => detail()) => async (url: string) => {
+    const { pathname, searchParams } = new URL(url)
+    const id = /postings\/(.+)$/.exec(pathname)?.[1]
+    if (id) { asked.push(id); return answer(id) }
+    const offset = Number(searchParams.get('offset'))
+    return { offset, totalFound: items.length, content: items.slice(offset, offset + 100) }
+  }
+
+  it('reads a recorded list and job', () => {
+    const jobs = adapters.smartrecruiters.parse(recorded.list)
+    expect(jobs).toHaveLength(recorded.list.totalFound)
+    for (const j of jobs) expect(j).toMatchObject({ locations: [expect.stringMatching(/India$/)], postedAt: expect.stringMatching(/^20\d\d-.*Z$/) })
+    const read = adapters.smartrecruiters.detail?.parse(recorded.detail)
+    expect(read?.url).toMatch(/^https:\/\/jobs\.smartrecruiters\.com\//)
+    expect(read?.text.length).toBeGreaterThan(200)
+    expect(read?.text).not.toMatch(/<\/?(p|div|li|strong)\b/)
+  })
+  it('reads every page, and asks for details of tech jobs only', async () => {
+    const asked: string[] = []
+    const items = [...Array.from({ length: 149 }, (_, i) => item(`j${i}`)), item('sales', { name: 'Account Executive' })]
+    const state = await updateSource(board, null, service(items, asked), now)
+    expect([state.error, state.jobs.length, asked.length, asked.includes('sales')]).toEqual([null, 149, 149, false])
+    expect(state.jobs[0]).toMatchObject({ url: 'https://x.test/1', skills: ['react'], india: true })
+  })
+  it('asks again only for jobs that are new or were posted again', async () => {
+    const first = await updateSource(board, null, service([item('a'), item('b')]), '2026-12-21T00:00:00.000Z')
+    const asked: string[] = []
+    const second = await updateSource(board, first, service([item('a'), item('b', { releasedDate: '2026-12-24T00:00:00.000Z' }), item('c')], asked), now)
+    expect(asked.sort()).toEqual(['b', 'c'])
+    expect(Object.fromEntries(second.jobs.map((j) => [j.id.slice(-1), j.firstSeen.slice(0, 10)]))).toEqual({ a: '2026-12-21', b: '2026-12-21', c: '2026-12-25' })
+  })
+  it('skips a job closed since the list was read, and keeps the last good jobs through other failures', async () => {
+    const fail = (message: string) => (id: string) => { if (id === 'b') throw new Error(message); return detail() }
+    const good = await updateSource(board, null, service([item('a'), item('b')], [], fail('HTTP 404')), now)
+    expect(good.jobs.map((j) => j.id)).toEqual(['smartrecruiters-acme-a'])
+    expect(await updateSource(board, good, service([item('a'), item('b')], [], fail('HTTP 500')), now)).toMatchObject({ error: 'HTTP 500', jobs: good.jobs })
+  })
+})
+
 describe('source details', () => {
   const lever = { id: '1', text: 'Dev', hostedUrl: 'https://x.test', categories: { location: 'multiple' }, country: 'IN' }
   it('Lever: country, pay and missing dates', () => {

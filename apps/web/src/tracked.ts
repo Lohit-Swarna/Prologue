@@ -7,7 +7,7 @@ export type TrackerState = (typeof trackerStates)[number]
 export interface Tracked { job: JobSummary; url: string | null; state: TrackerState | null; hidden: boolean; changed: string }
 export type Tracker = Record<string, Tracked>
 
-const platforms: Platform[] = ['greenhouse', 'lever', 'ashby']
+const platforms: Platform[] = ['greenhouse', 'lever', 'ashby', 'smartrecruiters']
 const record = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {})
 const text = (v: unknown): string | null => (typeof v === 'string' ? v.slice(0, 300) : null)
 const texts = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 60) : [])

@@ -40,7 +40,7 @@ export const jobRoles = ['frontend', 'backend', 'full-stack', 'mobile', 'data', 
 export type JobRole = (typeof jobRoles)[number]
 
 const notTech =
-  /\b(sales|solutions?|account|recruit\w*|talent|marketing|counsel|legal|finance|payroll|customer|support|success|field|pre-?sales|partner|mechanical|civil|electrical|hardware|manufacturing|facilities|construction|process|biomedical|translator|linguist\w*|writer|teacher|tutor|curriculum|business development|gtm|value|procurement|supply chain|logistics|warehouse|physical security|investigator|policy|safety|compensation|assistant|audio|product design)\b/
+  /\b(sales|solutions?|account|recruit\w*|talent|marketing|counsel|legal|finance|payroll|customer|support|success|field|pre-?sales|partner|mechanical|civil|electrical|hardware|manufacturing|facilities|construction|process|biomedical|translator|linguist\w*|writer|teacher|tutor|curriculum|business development|gtm|value|procurement|supply chain|logistics|warehouse|physical security|investigator|policy|safety|compensation|assistant|audio|product design|hr|human resources|contracts?|microbiology)\b/
 const roles: [JobRole, RegExp][] = [
   ['qa', /\b(qa|sdet|quality (?:assurance|engineer\w*|analyst)|test (?:engineer|automation|lead)|software test\w*|automation (?:test\w*|qa))\b|\bin test\b/],
   ['full-stack', /\bfull[- ]?stack\b/],
@@ -49,7 +49,7 @@ const roles: [JobRole, RegExp][] = [
   ['ai-ml', /\b(machine learning|ml|ai|a\.i\.|deep learning|nlp|computer vision|genai|llm|applied scientist|research (?:engineer|scientist))\b/],
   ['data', /\b(data (?:engineer\w*|scientist|science|analyst|analytics|platform|architect|warehouse|infrastructure)|analytics engineer\w*|database (?:engineer|administrator)|dba|bi (?:developer|engineer)|etl)\b/],
   ['devops', /\b(devops|dev ops|sre|site reliability|platform engineer\w*|cloud (?:engineer|architect|infrastructure)|infrastructure engineer\w*|systems? (?:engineer|administrator)|network engineer|release engineer|production engineer|devsecops|kubernetes)\b/],
-  ['backend', /\b(back[- ]?end|java|python|golang|node(?:\.?js)?|api)\b/],
+  ['backend', /\b(back[- ]?end|java|php|python|golang|node(?:\.?js)?|api)\b|(?:^|[\s(])(?:\.net|dot ?net|asp\.net)\b/],
 ]
 const techWord =
   /\b(engineer|engineering|developer|programmer|architect|sde\w*|sdet|swe|devops|sre|scientist|dba|coder|software|data analyst|administrator|qa|tester|technical lead|tech lead|member of technical staff|mts)\b/

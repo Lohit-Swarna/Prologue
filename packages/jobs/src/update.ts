@@ -1,20 +1,53 @@
+import { jobRole } from '@prologue/core'
 import { adapters } from './adapters.ts'
 import { normalise } from './normalise.ts'
-import type { Company, SourceState } from './types.ts'
+import type { Company, Job, RawJob, SourceState } from './types.ts'
 
 export type FetchJson = (url: string) => Promise<unknown>
 const empty: SourceState = { lastSuccess: null, failingSince: null, error: null, jobs: [] }
+
+const MAX_PAGES = 20
+const AT_ONCE = 3
+
+/** Reads the descriptions a list leaves out. Only for tech jobs that are new or were posted again. */
+async function withDetails(raw: RawJob[], company: Company, before: Map<string, Job>, fetchJson: FetchJson): Promise<(RawJob | Job)[]> {
+  const { detail } = adapters[company.platform]
+  if (!detail) return raw
+  const wanted = raw.filter((r) => jobRole(r.title))
+  const found: (RawJob | Job)[] = []
+  const worker = async () => {
+    for (let r = wanted.shift(); r; r = wanted.shift()) {
+      const known = before.get(jobId(company, r))
+      if (known && known.postedAt === r.postedAt) { found.push(known); continue }
+      try {
+        found.push({ ...r, ...detail.parse(await fetchJson(detail.url(company.board, r.sourceId))) })
+      } catch (error) {
+        // The job was closed after the list was read. Anything else fails the whole company, and keeps its last good jobs.
+        if (!(error instanceof Error && error.message === 'HTTP 404')) throw error
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: AT_ONCE }, worker))
+  return found
+}
+const jobId = (company: Company, raw: RawJob) => `${company.platform}-${company.board}-${raw.sourceId}`
 
 /** Reads one company. A failure keeps the last good jobs and records when the trouble began. */
 export async function updateSource(company: Company, previous: SourceState | null, fetchJson: FetchJson, now: string): Promise<SourceState> {
   const before = previous ?? empty
   const adapter = adapters[company.platform]
   try {
-    const raw = adapter.parse(await fetchJson(adapter.url(company.board)))
-    const seen = new Map(before.jobs.map((j) => [j.id, j.firstSeen]))
-    const jobs = raw.flatMap((r) => {
-      const id = `${company.platform}-${company.board}-${r.sourceId}`
-      const job = normalise(r, company, seen.get(id) ?? now, now)
+    const raw: RawJob[] = []
+    let url: string | null = adapter.url(company.board)
+    for (let page = 0; url && page < MAX_PAGES; page++) {
+      const body = await fetchJson(url)
+      raw.push(...adapter.parse(body))
+      url = adapter.next?.(company.board, body) ?? null
+    }
+    const known = new Map(before.jobs.map((j) => [j.id, j]))
+    const jobs = (await withDetails(raw, company, known, fetchJson)).flatMap((r) => {
+      if ('id' in r) return [r]
+      const job = normalise(r, company, known.get(jobId(company, r))?.firstSeen ?? now, now)
       return job ? [job] : []
     })
     return { lastSuccess: now, failingSince: null, error: null, jobs }
