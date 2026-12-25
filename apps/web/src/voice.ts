@@ -113,16 +113,18 @@ export const voice = {
     const mine = stops
     set({ status: 'starting', problem: null, level: 0 })
     const context = new AudioContext()
+    const close = () => { if (context.state !== 'closed') context.close().catch(() => {}) }
     try {
       // The model was trained on noisy sound. A browser's noise filter removes parts of words, and it then hears less well.
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } })
-      const stop = () => { for (const track of stream.getTracks()) track.stop(); void context.close() }
+      const stop = () => { for (const track of stream.getTracks()) track.stop(); close() }
       try {
         await context.audioWorklet.addModule(recorder)
         const node = new AudioWorkletNode(context, 'recorder', { numberOfOutputs: 0 })
         node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => { if (microphone) listen(data) }
         context.createMediaStreamSource(stream).connect(node)
-        await context.resume()
+        // Without a working sound device, Firefox never answers.
+        await Promise.race([context.resume(), new Promise((_, reject) => { setTimeout(() => reject(new Error('No sound')), 5000) })])
       } catch (error) { stop(); throw error }
       if (stops !== mine) { stop(); return }
       // A microphone can be unplugged, or its permission taken back, at any moment.
@@ -133,7 +135,7 @@ export const voice = {
       set({ status: 'listening' })
     } catch (error) {
       if (stops !== mine) return
-      if (context.state !== 'closed') void context.close()
+      close()
       set({ status: 'idle', problem: error instanceof DOMException && error.name === 'NotAllowedError' ? 'denied' : 'missing' })
     }
   },

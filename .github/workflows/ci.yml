@@ -42,4 +42,10 @@ jobs:
           SPEECH_MIRROR: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - run: pnpm run size
       - run: pnpm --filter @prologue/web exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Give Firefox a pretend sound device, without which it starts no sound at all
+        if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio
+          pulseaudio -n --daemonize=yes --exit-idle-time=-1 -L "module-null-sink" -L "module-native-protocol-unix auth-anonymous=1 socket=$RUNNER_TEMP/pulse.sock"
+          echo "PULSE_SERVER=unix:$RUNNER_TEMP/pulse.sock" >> "$GITHUB_ENV"
       - run: pnpm e2e ${{ matrix.projects }}

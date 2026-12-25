@@ -20,5 +20,6 @@
 
 - Voice has been tested with one recorded sentence. It has not been measured on a real phone, on Indian accents or in noise. In a 4-core cloud machine, 12 seconds of speech took about 3 seconds.
 - Up to 28 seconds of speech that is not yet written down is lost if the page is refreshed.
+- Safari's private windows forget the speech model at each reload, so it is downloaded again. Normal windows keep it.
 - The follow-up rules read English only.
 - The "done when" of this phase, a stranger finishing on a phone without help, needs a real person and has not been checked.

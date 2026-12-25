@@ -7,6 +7,16 @@ import { expect, test, type Page } from '@playwright/test'
 const recording = new URL('./files/speech.wav', import.meta.url).pathname
 const executablePath = process.env.PW_CHROMIUM_PATH
 test.use({
+  // A test normally gets a private window, and WebKit's private windows forget stored files at each
+  // reload. An ordinary window keeps them, and that is what is tested here.
+  context: async ({ context, playwright, browserName, baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor }, use, info) => {
+    if (browserName !== 'webkit') { await use(context); return }
+    const ordinary = await playwright.webkit.launchPersistentContext(info.outputPath('window'), {
+      viewport, ...(baseURL ? { baseURL } : {}), ...(userAgent ? { userAgent } : {}), ...(deviceScaleFactor ? { deviceScaleFactor } : {}), isMobile, hasTouch,
+    })
+    await use(ordinary)
+    await ordinary.close()
+  },
   launchOptions: async ({ browserName }, use) => {
     await use(browserName !== 'chromium' ? {} : { ...(executablePath ? { executablePath } : {}), args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${recording}%noloop`] })
   },
@@ -87,6 +97,13 @@ test('a refused microphone and a missing model are explained, and lose nothing',
   await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('', 'NotAllowedError')) })
   await speak(page).click()
   await expect(page.getByText('The browser is not letting this site use the microphone.')).toBeVisible()
+  // Firefox never starts sound on a computer with no sound device.
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.resolve(new AudioContext().createMediaStreamDestination().stream)
+    AudioContext.prototype.resume = () => new Promise(() => {})
+  })
+  await speak(page).click()
+  await expect(page.getByText('No microphone could be started.')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByLabel('Your answer')).toHaveValue(/fellow American/i)
 })
 
