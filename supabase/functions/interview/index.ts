@@ -1,5 +1,6 @@
 import { PUZZLE_BITS, serve, type Service } from '@prologue/interviewer'
 import { claude } from '@prologue/interviewer/anthropic'
+import { elevenLabs } from '@prologue/interviewer/elevenlabs'
 import { ledgerAt } from './ledger.ts'
 
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (request: Request) => Response | Promise<Response>): void }
@@ -28,13 +29,20 @@ const providers: Record<string, () => Service['model']> = {
   },
 }
 
+/** Without this key, speech becomes text only on visitors' own devices. */
+function speechWriter(): Service['writer'] {
+  const apiKey = Deno.env.get('ELEVENLABS_API_KEY')
+  const baseURL = Deno.env.get('ELEVENLABS_BASE_URL')
+  return apiKey ? elevenLabs({ apiKey, keepNothing: Deno.env.get('ELEVENLABS_ZERO_RETENTION') === 'true', ...(baseURL && { baseURL }) }) : null
+}
+
 function prepare(): Service {
   const provider = Deno.env.get('LLM_PROVIDER') ?? 'anthropic'
   const model = providers[provider]?.()
   if (!model) throw new Error(`LLM_PROVIDER is ${provider}, which has no adapter.`)
   const key = secretKey()
   return {
-    model, bits: PUZZLE_BITS, origin: new URL(setting('SITE_ORIGIN')).origin, now: Date.now, log: (event) => console.warn(event),
+    model, writer: speechWriter(), bits: PUZZLE_BITS, origin: new URL(setting('SITE_ORIGIN')).origin, now: Date.now, log: (event) => console.warn(event),
     // Sessions are signed with a key only this function can have, so there is no further secret to make up.
     secret: `prologue sessions ${key}`,
     ledger: ledgerAt(setting('SUPABASE_URL'), key, { perVisitor: amount('INTERVIEWS_PER_DAY', 3), dayLimit: Math.round(amount('DAILY_LIMIT_USD', 2) * 1_000_000) }),

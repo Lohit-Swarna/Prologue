@@ -29,7 +29,7 @@
     "heading": "Privacidad",
     "intro": "Esta versión no tiene cuentas, rastreadores ni cookies.",
     "storesTitle": "Qué se guarda",
-    "stores": "Tu perfil, tus respuestas de práctica, el tema, los empleos que guardas u ocultas y la hora de tu última visita se quedan en este navegador. No se nos envía nada, salvo que elijas algo que lo avise antes. Puedes descargarlo o borrarlo todo en Ajustes. Si hablas en la práctica, tu voz se convierte en texto en este dispositivo y el sonido no se guarda.",
+    "stores": "Tu perfil, tus respuestas de práctica, el tema, los empleos que guardas u ocultas y la hora de tu última visita se quedan en este navegador. No se nos envía nada, salvo que elijas algo que lo avise antes. Puedes descargarlo o borrarlo todo en Ajustes. Si hablas en la práctica, tu voz se convierte en texto en este dispositivo y el sonido no se guarda, salvo que elijas la voz en línea donde se ofrezca.",
     "hostTitle": "Quién aloja el sitio",
     "host": "GitHub Pages sirve estas páginas. Como cualquier servidor web, GitHub puede ver tu dirección IP cuando abres una.",
     "noEmployerTitle": "Empresas",

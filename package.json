@@ -19,6 +19,7 @@
     "size": "node scripts/check-size.mjs",
     "build:backend": "pnpm --filter @prologue/backend build",
     "test:database": "scripts/test-database.sh",
+    "record": "node scripts/record-questions.mjs",
     "eval": "pnpm --silent --filter @prologue/evals eval"
   },
   "devDependencies": {

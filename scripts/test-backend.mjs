@@ -35,9 +35,18 @@ const claude = await listen(async (req, res) => {
   res.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: ask.model, stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(value) }], usage: { input_tokens: 1000, output_tokens: 500 } }))
 })
 
+const elevenlabs = await listen(async (req, res) => {
+  let size = 0
+  for await (const c of req) size += c.length
+  assert.equal(req.headers['xi-api-key'], 'e')
+  assert.ok(size > 64_000, 'the sound arrives')
+  res.setHeader('content-type', 'application/json')
+  res.end(JSON.stringify({ language_code: 'eng', text: words }))
+})
+
 const port = 8000 + (process.pid % 1000)
-const deno = spawn(process.env.DENO ?? 'deno', ['run', '--no-config', '--no-remote', '--no-npm', '--allow-env', `--allow-net=127.0.0.1:${database.port},127.0.0.1:${claude.port},0.0.0.0:${port}`, 'supabase/functions/interview/dist/index.js'], {
-  env: { PATH: process.env.PATH, HOME: process.env.HOME, DENO_SERVE_ADDRESS: `tcp:0.0.0.0:${port}`, SUPABASE_URL: `http://127.0.0.1:${database.port}`, SUPABASE_SECRET_KEYS: JSON.stringify({ default: KEY }), SITE_ORIGIN: `${ORIGIN}/Prologue/`, ANTHROPIC_API_KEY: 'k', LLM_BASE_URL: `http://127.0.0.1:${claude.port}`, INTERVIEWS_PER_DAY: '2' },
+const deno = spawn(process.env.DENO ?? 'deno', ['run', '--no-config', '--no-remote', '--no-npm', '--allow-env', `--allow-net=127.0.0.1:${database.port},127.0.0.1:${claude.port},127.0.0.1:${elevenlabs.port},0.0.0.0:${port}`, 'supabase/functions/interview/dist/index.js'], {
+  env: { PATH: process.env.PATH, HOME: process.env.HOME, DENO_SERVE_ADDRESS: `tcp:0.0.0.0:${port}`, SUPABASE_URL: `http://127.0.0.1:${database.port}`, SUPABASE_SECRET_KEYS: JSON.stringify({ default: KEY }), SITE_ORIGIN: `${ORIGIN}/Prologue/`, ANTHROPIC_API_KEY: 'k', LLM_BASE_URL: `http://127.0.0.1:${claude.port}`, INTERVIEWS_PER_DAY: '2', ELEVENLABS_API_KEY: 'e', ELEVENLABS_BASE_URL: `http://127.0.0.1:${elevenlabs.port}` },
   stdio: ['ignore', 'inherit', 'inherit'],
 })
 const send = async (step, address = '203.0.113.7') => {
@@ -54,6 +63,8 @@ try {
   const { session } = await start()
   assert.ok(session, 'an interview starts')
   assert.equal((await send({ step: 'phrase', session, question, follow: 'part', answers: [words] })).text, 'Which part of the login page was yours?')
+  const recording = await fetch(`http://127.0.0.1:${port}`, { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'application/octet-stream', 'cf-connecting-ip': '203.0.113.7' }, body: new Blob([JSON.stringify({ step: 'write', session, language: 'en' }), '\n', new Uint8Array(64_000)]) })
+  assert.deepEqual(await recording.json(), { text: words }, 'speech is written down')
   const secret = `My name is Asha Rao. ${words}.`
   assert.equal((await send({ step: 'judge', session, question, answers: [{ follow: null, text: secret }] })).judgement.score, 4)
   assert.ok(!JSON.stringify(seen).includes('Asha'), 'the model never sees the name')
@@ -64,8 +75,8 @@ try {
   const { stdout } = await run('pg_dump', [process.env.DATABASE_URL, '--data-only', '--schema=private'])
   assert.ok(!/Asha|login|203\.0/.test(stdout), 'no words and no address reach the database')
   const { stdout: micros } = await run('psql', [process.env.DATABASE_URL, '-XAtc', 'select micros from private.spending'])
-  assert.equal(micros.trim(), '28000', 'the real cost is counted')
+  assert.equal(micros.trim(), '28112', 'the real cost is counted')
   console.log('The backend works in Deno with a real database.')
 } finally {
-  deno.kill(); database.close(); claude.close()
+  deno.kill(); database.close(); claude.close(); elevenlabs.close()
 }

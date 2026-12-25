@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap;
-select plan(32);
+select plan(33);
 
 -- Who may do what.
 select ok(not has_schema_privilege(r, 'private', 'usage'), r || ' cannot enter the private schema') from unnest(array['anon', 'authenticated']) r;
@@ -30,6 +30,7 @@ select is(pg_temp.ask(1, 'phrase', 10), null, 'a first request passes');
 select is(pg_temp.ask(1, 'phrase', 10), null, 'a second request passes');
 select is(pg_temp.ask(1, 'phrase', 10), 'turns', 'a third is refused');
 select is(pg_temp.ask(1, 'judge', 10), null, 'judging is counted apart');
+select is(pg_temp.ask(1, 'write', 0), null, 'so is writing speech down');
 select is(pg_temp.ask(99, 'judge', 10), 'ended', 'an unknown interview is refused');
 select throws_ok($$ select pg_temp.ask(1, 'chat', 10) $$, 'unknown step or amount');
 select throws_ok($$ select pg_temp.ask(2, 'judge', -10) $$, 'unknown step or amount');

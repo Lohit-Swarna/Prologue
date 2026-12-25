@@ -113,6 +113,13 @@ describe('interview', () => {
   it('pitches questions at the stage', () => expect([levelOf('student'), levelOf('returning'), levelOf('senior'), levelOf('lead')]).toEqual(['starting', 'working', 'senior', 'lead']))
 })
 
+describe('speech written down online', () => {
+  it('can move to the device in the middle of an interview', () => {
+    const online = startInterview({ id: 'a', now: 0, length: 'short', extraTime: false, stage: 'student', role: 'frontend', questions: [], voice: 'token' })
+    expect([online.voice, online.session, interview(online, { type: 'voiceHere' }).voice]).toEqual(['token', null, null])
+  })
+})
+
 describe('saving', () => {
   it('comes back paused after a refresh, with everything written so far', () => {
     const s = run(start(), ...say('Hi'), ...say('A page.'), { type: 'draft', text: 'Half' })
@@ -129,7 +136,7 @@ describe('saving', () => {
     expect(restorePast([start()])).toEqual([])
   })
   it('keeps the choices made last time', () => {
-    const prefs = { ai: true, own: true, length: 'full', extraTime: true, aloud: true }
+    const prefs = { ai: true, own: true, online: true, length: 'full', extraTime: true, aloud: true }
     expect(restorePractice({ prefs })).toEqual({ current: null, prefs })
   })
   it('accepts nothing that is not an interview', () => {

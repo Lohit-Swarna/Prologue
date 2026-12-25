@@ -82,7 +82,7 @@ function Asking({ interview, aloud }: { interview: Interview; aloud: boolean }) 
       <textarea id="answer" ref={box} value={draft} onChange={(e) => write(e.target.value)} rows={5} maxLength={8000} placeholder={t('placeholder')} aria-describedby="answer-help"
         className="mt-2 block w-full resize-y rounded-[24px] border border-field bg-sheet p-5 text-lg/relaxed placeholder:text-quiet" />
       <p id="answer-help" role="alert" className="mt-2 empty:hidden">{empty ? t('needAnswer') : ''}</p>
-      {voiceSupported && <div className="mt-3"><VoiceInput /></div>}
+      {voiceSupported && <div className="mt-3"><VoiceInput online={interview.voice !== null} toDevice={() => { voice.expect(interview.answersIn); act(id, { type: 'voiceHere' }) }} /></div>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" className="button-main px-8" onClick={() => void send()}>{t('send')}</button>
         <button type="button" className="button" onClick={() => { voice.drop(); act(id, { type: 'skip', now: Date.now() }) }}>{t('skip')}</button>
@@ -122,7 +122,7 @@ export function InterviewRoom({ interview, aloud }: { interview: Interview; alou
     // However the answering ends, the microphone does not stay on.
     return () => { clearInterval(timer); void voice.stop() }
   }, [id, answering])
-  useEffect(() => voice.expect(interview.answersIn), [interview.answersIn])
+  useEffect(() => voice.expect(interview.answersIn, interview.voice), [interview.answersIn, interview.voice])
   // Going to another page of the site pauses. The clock would otherwise run with nobody there.
   useEffect(() => () => {
     if (parseRoute(location.pathname.slice(import.meta.env.BASE_URL.length - 1)).page !== 'practice') act(id, { type: 'pause', now: Date.now() })

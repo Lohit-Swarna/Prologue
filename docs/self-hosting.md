@@ -39,6 +39,22 @@ The site is complete without this. It needs a [Supabase](https://supabase.com) a
 
 Also set a monthly limit in the Claude Console, as a second lock.
 
+## Add ElevenLabs voices (optional)
+
+Both parts need an [ElevenLabs](https://elevenlabs.io) account and a key, and cost money beyond its free allowance. [What they do and why](decisions/0007-elevenlabs.md).
+
+**Recorded questions** need no backend.
+
+1. Choose a voice in ElevenLabs and copy its ID.
+2. On your computer, set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`. `pnpm record --dry` says how many characters there are, and `pnpm record` makes the files. Add `--skills` for every question about every skill, which is about fifteen times as much.
+3. Listen to a few, then commit `apps/web/public/voice`.
+
+**Speech to text** needs the AI interview's backend, above.
+
+1. In your ElevenLabs account, open **Terms and Privacy > Data use** and turn training off. Your visitors' voices would otherwise be used for it.
+2. In Supabase, add the secret `ELEVENLABS_API_KEY`. Give the key access to speech to text only, and a monthly limit. `ELEVENLABS_BASE_URL` can name one of their regions.
+3. In GitHub, add the variable `ONLINE_VOICE` with `true`, and run **Deploy**.
+
 **Good to know**
 - GitHub pauses scheduled runs in a repository that has had no activity for 60 days. Open **Actions** and enable them again.
 - The licence is [AGPL-3.0](../LICENSE). If you change the code and let people use it, you must offer them your source. Keep `repoUrl` in `brand.config.ts` pointing at it.

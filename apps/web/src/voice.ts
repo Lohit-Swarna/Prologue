@@ -1,17 +1,18 @@
 import { cleanSpeech, cutAt, isSilent, loudness, SPEECH_RATE, type Language } from '@prologue/core'
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react'
+import { writeOnline } from './ai.ts'
 import recorder from './recorder.worklet.js?url'
 import { speechCache } from './speech-cache.ts'
 import type { FromWorker, ToWorker } from './speech.worker.ts'
 
-/** Turns sound into text. This one runs in the browser, so no sound leaves the device. */
+/** Turns sound into text. */
 export interface Transcriber {
   /** Gives the text of up to 30 seconds of sound, and how long that took. */
   write(audio: Float32Array, language: Language): Promise<{ text: string; ms: number }>
   close(): void
 }
 
-export type VoiceProblem = 'denied' | 'missing' | 'lost' | 'model'
+export type VoiceProblem = 'denied' | 'missing' | 'lost' | 'model' | 'online'
 export interface VoiceState {
   status: 'idle' | 'starting' | 'listening' | 'writing'
   /** How much of the model has arrived, from 0 to 1. Null when nothing is being fetched. */
@@ -24,6 +25,7 @@ export interface VoiceState {
 
 export const voiceSupported = __SPEECH_BYTES__ > 0 && !!navigator.mediaDevices?.getUserMedia && 'AudioWorkletNode' in window && 'WebAssembly' in window
 
+/** Runs in the browser, so no sound leaves the device. */
 function openWhisper(progress: (share: number | null) => void): Transcriber {
   const worker = new Worker(new URL('./speech.worker.ts', import.meta.url), { type: 'module' })
   let waiting: { resolve: (r: { text: string; ms: number }) => void; reject: (e: Error) => void } | null = null
@@ -48,6 +50,15 @@ function openWhisper(progress: (share: number | null) => void): Transcriber {
   }
 }
 
+/** Sends the sound to ElevenLabs, only after someone chose that. */
+const openOnline = (session: string): Transcriber => ({
+  async write(audio, language) {
+    const began = performance.now()
+    return { text: await writeOnline(session, audio, language), ms: performance.now() - began }
+  },
+  close: () => undefined,
+})
+
 const start: VoiceState = { status: 'idle', progress: null, level: 0, problem: null, slow: false }
 let state = start
 const listeners = new Set<() => void>()
@@ -66,13 +77,15 @@ let listener: Hear | null = null
 let stops = 0
 let writing: Promise<void> | null = null
 let spoken: Language = 'en'
+/** The session for writing speech down online. Null means on this device. */
+let online: string | null = null
+const open = () => (transcriber ??= online ? openOnline(online) : openWhisper((progress) => set({ progress })))
 
 async function writeAll(): Promise<void> {
   while (queue[0]) {
     const audio = queue[0]
     try {
-      transcriber ??= openWhisper((progress) => set({ progress }))
-      const { text, ms } = await transcriber.write(audio, spoken)
+      const { text, ms } = await open().write(audio, spoken)
       // The sound may have been dropped meanwhile.
       if (queue[0] !== audio) continue
       queue.shift()
@@ -83,7 +96,7 @@ async function writeAll(): Promise<void> {
     } catch {
       transcriber?.close()
       transcriber = null
-      set({ problem: 'model' })
+      set({ problem: online ? 'online' : 'model' })
       return
     }
   }
@@ -108,8 +121,14 @@ function listen(block: Float32Array) {
 }
 
 export const voice = {
-  /** The language that will be spoken. */
-  expect(language: Language): void { spoken = language },
+  /** The language that will be spoken, and the session if it is to be written down online. */
+  expect(language: Language, session: string | null = null): void {
+    spoken = language
+    if (online === session) return
+    online = session
+    transcriber?.close()
+    transcriber = null
+  },
   /** Starts listening. The model loads meanwhile, so nobody has to wait before they speak. */
   async start(): Promise<void> {
     if (state.status !== 'idle') return
@@ -134,7 +153,7 @@ export const voice = {
       for (const track of stream.getTracks()) track.onended = () => { void voice.stop(); set({ problem: 'lost' }) }
       heard = new Float32Array()
       microphone = { stop }
-      transcriber ??= openWhisper((progress) => set({ progress }))
+      open()
       set({ status: 'listening' })
     } catch (error) {
       if (stops !== mine) return

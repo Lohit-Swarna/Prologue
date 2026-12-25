@@ -1,5 +1,6 @@
 import type { Ask, LanguageModel, Reply } from './model.ts'
 import type { Ledger, Refusal } from './service.ts'
+import type { SpeechWriter } from './writer.ts'
 
 /** A model for tests. It gives the prepared replies in order and keeps what it was asked. */
 export function fakeModel(replies: (object | null | Error)[], micros = 1000): LanguageModel & { asked: Ask<unknown>[] } {
@@ -18,7 +19,7 @@ export function fakeModel(replies: (object | null | Error)[], micros = 1000): La
 }
 /** Counts as the database does, for tests. */
 export function fakeLedger(perVisitor = 2, dayLimit = 100_000): Ledger & { total(): number } {
-  const interviews = new Map<string, { visitor: string; phrase: number; judge: number }>()
+  const interviews = new Map<string, { visitor: string; phrase: number; judge: number; write: number }>()
   let total = 0
   const room = (visitor: string): Refusal | null =>
     [...interviews.values()].filter((i) => i.visitor === visitor).length >= perVisitor ? 'visitor' : total >= dayLimit ? 'busy' : null
@@ -27,7 +28,7 @@ export function fakeLedger(perVisitor = 2, dayLimit = 100_000): Ledger & { total
     room: (visitor) => Promise.resolve(room(visitor)),
     begin: (id, visitor) => {
       const why = room(visitor) ?? (interviews.has(id) ? 'used' : null)
-      if (!why) interviews.set(id, { visitor, phrase: 0, judge: 0 })
+      if (!why) interviews.set(id, { visitor, phrase: 0, judge: 0, write: 0 })
       return Promise.resolve(why)
     },
     reserve: (id, step, most, micros) => {
@@ -40,5 +41,17 @@ export function fakeLedger(perVisitor = 2, dayLimit = 100_000): Ledger & { total
       return Promise.resolve(null)
     },
     spent: (reserved, micros) => { total += micros - reserved; return Promise.resolve() },
+  }
+}
+/** Gives the prepared texts in order, and keeps the length and language of what it heard. */
+export function fakeWriter(texts: (string | Error)[]): SpeechWriter & { heard: { bytes: number; language: string }[] } {
+  const heard: { bytes: number; language: string }[] = []
+  return {
+    heard, most: (seconds) => Math.ceil(seconds) * 100,
+    write: (sound, language) => {
+      heard.push({ bytes: sound.length, language })
+      const next = texts.shift() ?? ''
+      return next instanceof Error ? Promise.reject(next) : Promise.resolve(next)
+    },
   }
 }

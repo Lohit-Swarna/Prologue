@@ -11,7 +11,8 @@ create table private.interviews (
   started_at timestamptz not null default now(),
   ends_at timestamptz not null,
   phrased int not null default 0,
-  judged int not null default 0
+  judged int not null default 0,
+  written int not null default 0
 );
 create index interviews_visitor on private.interviews (visitor, started_at);
 
@@ -55,14 +56,14 @@ create function public.interview_reserve(p_id uuid, p_step text, p_most int, p_m
 language plpgsql security definer set search_path = '' as $$
 declare turn private.interviews;
 begin
-  if p_step not in ('phrase', 'judge') or p_micros < 0 then raise exception 'unknown step or amount'; end if;
+  if p_step not in ('phrase', 'judge', 'write') or p_micros < 0 then raise exception 'unknown step or amount'; end if;
   select * into turn from private.interviews where id = p_id and ends_at > now() for update;
   if not found then return 'ended'; end if;
-  if (case p_step when 'phrase' then turn.phrased else turn.judged end) >= p_most then return 'turns'; end if;
+  if (case p_step when 'phrase' then turn.phrased when 'judge' then turn.judged else turn.written end) >= p_most then return 'turns'; end if;
   insert into private.spending (day) values (private.today()) on conflict do nothing;
   update private.spending set micros = micros + p_micros where day = private.today() and micros + p_micros <= p_day_limit;
   if not found then return 'busy'; end if;
-  update private.interviews set phrased = phrased + (p_step = 'phrase')::int, judged = judged + (p_step = 'judge')::int where id = p_id;
+  update private.interviews set phrased = phrased + (p_step = 'phrase')::int, judged = judged + (p_step = 'judge')::int, written = written + (p_step = 'write')::int where id = p_id;
   return null;
 end $$;
 

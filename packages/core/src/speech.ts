@@ -38,3 +38,23 @@ export function joinSpeech(before: string, spoken: string): string {
   if (!spoken) return before
   return before && !/\s$/.test(before) ? `${before} ${spoken}` : before + spoken
 }
+
+/** Sound as 16-bit numbers, which is half the size and enough for speech. */
+export function toPcm(samples: Float32Array): Uint8Array<ArrayBuffer> {
+  const out = new DataView(new ArrayBuffer(samples.length * 2))
+  samples.forEach((s, i) => { out.setInt16(i * 2, Math.round(Math.max(-1, Math.min(1, s)) * 32767), true) })
+  return new Uint8Array(out.buffer)
+}
+
+/** The file with the recorded voice for a text. A changed text gets another name, so an old recording is never played for it. */
+export function voiceFile(text: string): string {
+  let a = 0xdeadbeef
+  let b = 0x41c6ce57
+  for (let i = 0; i < text.length; i++) {
+    a = Math.imul(a ^ text.charCodeAt(i), 2654435761)
+    b = Math.imul(b ^ text.charCodeAt(i), 1597334677)
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909)
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
+  return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0')
+}

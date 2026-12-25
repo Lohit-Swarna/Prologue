@@ -107,3 +107,10 @@ export function questionById(id: string, role: TargetRole, stage: PersonStage, n
   const name = skill && nameOf(id.slice(skill.id.length + 1))
   return skill && name ? aboutSkill(skill, { id: id.slice(skill.id.length + 1), name }) : null
 }
+
+/** Every text the site reads aloud, so that it can be recorded ahead of time. With skills, also each question about each of them. */
+export function spokenTexts(skills: readonly string[]): string[] {
+  const packs = [...Object.values(allPacks).flat(), ...sharedPack].map((q) => q.text)
+  const about = skills.flatMap((name) => skillPack.map((q) => aboutSkill(q, { id: name, name }).text))
+  return [...new Set([...Object.values(warmups), ...Object.values(followText).flat(), ...packs, ...about])]
+}

@@ -1,9 +1,10 @@
-import { followUps, languages, MAX_ANSWER, personStages, proves, targetRoles, type InterviewLength, type Question } from '@prologue/core'
+import { followUps, languages, MAX_ANSWER, personStages, proves, SPEECH_RATE, targetRoles, type InterviewLength, type Question } from '@prologue/core'
 import { questionById } from '@prologue/role-packs'
 import { skillName, skills } from '@prologue/skills/names'
 import { z } from 'zod'
 import type { LanguageModel } from './model.ts'
 import { judge, judgeAsk, phrase, phraseAsk } from './prompts.ts'
+import type { SpeechWriter } from './writer.ts'
 
 export type Refusal = 'busy' | 'visitor' | 'used' | 'turns' | 'ended'
 /** Counts interviews, requests and money. Nothing a person says is ever given to it. */
@@ -12,12 +13,14 @@ export interface Ledger {
   room(visitor: string): Promise<Refusal | null>
   begin(session: string, visitor: string, seconds: number): Promise<Refusal | null>
   /** Sets money aside for one request, or refuses it. */
-  reserve(session: string, step: 'phrase' | 'judge', most: number, micros: number): Promise<Refusal | null>
+  reserve(session: string, step: 'phrase' | 'judge' | 'write', most: number, micros: number): Promise<Refusal | null>
   /** Replaces the money set aside by what the request really cost. */
   spent(reserved: number, micros: number): Promise<void>
 }
 export interface Service {
   model: LanguageModel
+  /** Turns speech into text, or null when this site does that only on the visitor's device. */
+  writer: SpeechWriter | null
   ledger: Ledger
   secret: string
   /** The only website that may call this, such as https://name.github.io. */
@@ -35,6 +38,11 @@ const PUZZLE_SECONDS = 10 * 60
 export const PUZZLE_BITS = 13
 /** Three of the longest answers in Devanagari, which takes three bytes a letter. */
 const MAX_BODY = 90_000
+/** Half a minute of sound, two bytes for each sample, and the line before it. */
+const MAX_SOUND = 30 * SPEECH_RATE * 2
+const MAX_HEAD = 2500
+/** An interview with extra time has at most 45 minutes of answers, in parts of about ten seconds. */
+const MOST_RECORDINGS = 300
 const MOST_QUESTIONS: Record<InterviewLength, number> = { full: 8, short: 3 }
 
 const text = z.string().trim().min(1).max(MAX_ANSWER)
@@ -50,6 +58,7 @@ const steps = z.discriminatedUnion('step', [
     language: z.enum(languages).default('en'), answers: z.array(z.strictObject({ follow: z.enum(followUps).nullable(), text })).min(1).max(3),
   }),
 ])
+const recordingShape = z.strictObject({ step: z.literal('write'), session: z.string().max(2000), language: z.enum(languages) })
 const puzzleShape = z.object({ kind: z.literal('puzzle'), id: z.string(), until: z.number() })
 const sessionShape = z.object({
   kind: z.literal('session'), id: z.string(), until: z.number(), stage: z.enum(personStages), role: z.enum(targetRoles), questions: z.array(z.string()),
@@ -83,22 +92,34 @@ export async function visitorId(secret: string, address: string, now: number): P
 const nameOf = (id: string) => (skills.some((s) => s.id === id) ? skillName(id) : null)
 
 /** Reads a body, but never more than the limit, whatever its headers say. */
-async function read(request: Request): Promise<unknown> {
+async function read(request: Request, limit: number): Promise<Uint8Array<ArrayBuffer>> {
   const reader = request.body?.getReader()
-  const decoder = new TextDecoder()
-  let body = ''
+  const parts: Uint8Array[] = []
   let size = 0
   for (;;) {
     const part = await reader?.read()
-    if (!part || part.done) return JSON.parse(body + decoder.decode())
+    if (!part || part.done) break
     size += part.value.length
-    if (size > MAX_BODY) { await reader?.cancel(); throw new Error('Too long') }
-    body += decoder.decode(part.value, { stream: true })
+    if (size > limit) { await reader?.cancel(); throw new Error('Too long') }
+    parts.push(part.value)
   }
+  const all = new Uint8Array(size)
+  let at = 0
+  for (const part of parts) { all.set(part, at); at += part.length }
+  return all
+}
+const parse = (bytes: Uint8Array): unknown => JSON.parse(new TextDecoder().decode(bytes))
+/** A recording is one line of JSON and then the sound itself, which is a quarter smaller than sound inside JSON. */
+async function readRecording(request: Request) {
+  const body = await read(request, MAX_HEAD + MAX_SOUND)
+  const end = body.indexOf(10)
+  const sound = body.slice(end + 1)
+  if (end < 0 || end > MAX_HEAD || sound.length % 2 || sound.length < SPEECH_RATE / 5 || sound.length > MAX_SOUND) throw new Error('Not a recording')
+  return { ...recordingShape.parse(parse(body.subarray(0, end))), sound }
 }
 
 /** Answers one request from the site. `address` is where it came from. */
-export async function serve(request: Request, address: string, { model, ledger, secret, origin, now, log, bits }: Service): Promise<Response> {
+export async function serve(request: Request, address: string, { model, writer, ledger, secret, origin, now, log, bits }: Service): Promise<Response> {
   const headers = {
     'access-control-allow-origin': origin, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST',
     'access-control-max-age': '86400', vary: 'origin', 'cache-control': 'no-store', 'content-type': 'application/json', 'x-content-type-options': 'nosniff',
@@ -108,9 +129,9 @@ export async function serve(request: Request, address: string, { model, ledger, 
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
   if (request.method !== 'POST') return reply(405, { refused: 'method' })
   if (request.headers.get('origin') !== origin) return reply(403, { refused: 'origin' })
-  let step: z.infer<typeof steps>
+  let step: z.infer<typeof steps> | Awaited<ReturnType<typeof readRecording>>
   try {
-    step = steps.parse(await read(request))
+    step = request.headers.get('content-type') === 'application/octet-stream' ? await readRecording(request) : steps.parse(parse(await read(request, MAX_BODY)))
   } catch {
     return reply(400, { refused: 'request' })
   }
@@ -135,6 +156,14 @@ export async function serve(request: Request, address: string, { model, ledger, 
     }
     const session = await unseal(secret, sessionShape, step.session, time)
     if (!session) return refuse('ended')
+    if (step.step === 'write') {
+      if (!writer) return reply(400, { refused: 'request' })
+      const cost = writer.most(step.sound.length / 2 / SPEECH_RATE)
+      const why = await ledger.reserve(session.id, 'write', MOST_RECORDINGS, cost)
+      if (why) return refuse(why)
+      reserved = cost
+      return reply(200, { text: (await writer.write(step.sound, step.language)).slice(0, MAX_ANSWER) })
+    }
     const question: Question | null = session.questions.includes(step.question) ? questionById(step.question, session.role, session.stage, nameOf) : null
     if (!question) return reply(400, { refused: 'questions' })
     const about = { question, role: session.role, stage: session.stage }

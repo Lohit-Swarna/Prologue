@@ -28,7 +28,7 @@ async function interviewer(page: Page, replies: (object | null | Error)[], { led
     bodies.push(request.postData() ?? '')
     const { origin } = new URL(page.url())
     const reply = await serve(new Request(service, { method: request.method(), headers: { origin, 'content-type': 'application/json' }, body: request.postData() }), '203.0.113.9',
-      { model, ledger, secret: 'a secret for tests only', origin, now: Date.now, log: () => undefined, bits: 6 })
+      { model, writer: null, ledger, secret: 'a secret for tests only', origin, now: Date.now, log: () => undefined, bits: 6 })
     await route.fulfill({ status: reply.status, headers: Object.fromEntries(reply.headers), body: await reply.text() })
   })
   return { asked: model.asked, bodies }

@@ -58,6 +58,8 @@ export interface Interview {
   countedAt: number | null
   /** The signed session for the AI, or null in the guided version. */
   session: string | null
+  /** The signed session for writing speech down online, or null when that happens on the device. */
+  voice: string | null
   /** The AI's words for the follow-up being asked. "waiting" until they come, or until it takes too long. */
   wording: { is: 'waiting' } | { is: 'ready'; text: string } | null
   /** What the AI said about each question, checked by code, and the ones the person says are wrong. */
@@ -81,15 +83,17 @@ export function timeLimits({ length, extraTime }: Pick<Interview, 'length' | 'ex
   return length === 'full' ? { target: 20 * MINUTE * more, stop: 30 * MINUTE * more } : { target: 7 * MINUTE * more, stop: 10 * MINUTE * more }
 }
 
-export interface InterviewStart { id: string; now: number; length: InterviewLength; extraTime: boolean; stage: PersonStage; role: TargetRole; questions: Question[]; answersIn?: Language; session?: string | null }
-export function startInterview({ now, session = null, answersIn = 'en', ...rest }: InterviewStart): Interview {
+export interface InterviewStart { id: string; now: number; length: InterviewLength; extraTime: boolean; stage: PersonStage; role: TargetRole; questions: Question[]; answersIn?: Language; session?: string | null; voice?: string | null }
+export function startInterview({ now, session = null, voice = null, answersIn = 'en', ...rest }: InterviewStart): Interview {
   return {
     ...rest, startedAt: new Date(now).toISOString(), phase: 'answering', ended: null, at: 0, follow: null, turns: [], draft: '',
-    activeMs: 0, countedAt: now, covered: {}, note: '', answersIn, session, wording: null, judged: {}, disputed: [],
+    activeMs: 0, countedAt: now, covered: {}, note: '', answersIn, session, voice, wording: null, judged: {}, disputed: [],
   }
 }
 
 export type InterviewEvent =
+  /** From now on, speech is written down on the device. */
+  | { type: 'voiceHere' }
   | { type: 'draft'; text: string }
   | { type: 'answer'; now: number }
   | { type: 'skip'; now: number }
@@ -177,6 +181,7 @@ export function interview(state: Interview, event: InterviewEvent): Interview {
     if (!state.judged[event.question]) return state
     return { ...state, disputed: state.disputed.includes(event.question) ? state.disputed.filter((q) => q !== event.question) : [...state.disputed, event.question] }
   }
+  if (event.type === 'voiceHere') return { ...state, voice: null }
   if (event.type === 'note') return state.phase === 'review' ? { ...state, note: event.text.slice(0, MAX_NOTE) } : state
   if (state.phase === 'review') return state
   // Words for an earlier follow-up can come late, and are not shown then.
@@ -202,10 +207,10 @@ export function interview(state: Interview, event: InterviewEvent): Interview {
 export const answersTo = ({ turns }: Pick<Interview, 'turns'>, question: string): Answer[] =>
   turns.filter((t) => t.question === question).map(({ follow, text }) => ({ follow, text }))
 
-export interface PracticePrefs { ai: boolean; own: boolean; length: InterviewLength; extraTime: boolean; aloud: boolean }
+export interface PracticePrefs { ai: boolean; own: boolean; online: boolean; length: InterviewLength; extraTime: boolean; aloud: boolean }
 /** Kept apart from finished interviews, because this is saved on every letter typed. */
 export interface Practice { current: Interview | null; prefs: PracticePrefs }
-export const newPractice: Practice = { current: null, prefs: { ai: false, own: false, length: 'short', extraTime: false, aloud: false } }
+export const newPractice: Practice = { current: null, prefs: { ai: false, own: false, online: false, length: 'short', extraTime: false, aloud: false } }
 const MAX_PAST = 20
 /** Adds a finished interview to the earlier ones, newest first. One without answers is not kept. */
 export const addPast = (past: Interview[], done: Interview): Interview[] =>
@@ -264,7 +269,7 @@ function restoreInterview(saved: unknown): Interview | null {
     // Nobody is answering right after a refresh, so the clock waits for them.
     phase: done ? 'review' : 'paused', ended: done ? (pick(['covered', 'time', 'stopped'], s.ended) ?? 'covered') : null,
     at, follow: pick(followUps, s.follow), draft: line(s.draft, MAX_ANSWER), note: line(s.note, MAX_NOTE),
-    turns, answersIn: languageIn(s.answersIn) ?? 'en', session: line(s.session, 2000) || null, wording: words ? { is: 'ready', text: words } : null,
+    turns, answersIn: languageIn(s.answersIn) ?? 'en', session: line(s.session, 2000) || null, voice: line(s.voice, 2000) || null, wording: words ? { is: 'ready', text: words } : null,
     judged: Object.fromEntries(found), disputed: found.map(([id]) => id).filter((id) => list(s.disputed, 20).includes(id)),
     activeMs: time >= 0 && time < 24 * 60 * MINUTE ? time : 0, countedAt: null,
     covered: Object.fromEntries(questions.flatMap((q) => {
@@ -276,8 +281,8 @@ function restoreInterview(saved: unknown): Interview | null {
 /** Reads saved interviews. They may come from a file someone was sent, so every part is checked. */
 export function restorePractice(saved: unknown): Practice {
   const { current, prefs } = record(saved)
-  const { ai, own, length, extraTime, aloud } = record(prefs)
-  return { current: restoreInterview(current), prefs: { ai: ai === true, own: own === true, length: length === 'full' ? 'full' : 'short', extraTime: extraTime === true, aloud: aloud === true } }
+  const { ai, own, online, length, extraTime, aloud } = record(prefs)
+  return { current: restoreInterview(current), prefs: { ai: ai === true, own: own === true, online: online === true, length: length === 'full' ? 'full' : 'short', extraTime: extraTime === true, aloud: aloud === true } }
 }
 export const restorePast = (saved: unknown): Interview[] =>
   list(saved, MAX_PAST).flatMap((p) => restoreInterview(p) ?? []).filter((p) => p.phase === 'review')

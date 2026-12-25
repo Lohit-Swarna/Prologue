@@ -1,7 +1,9 @@
-import { answersTo, restoreJudgement, solve, type FollowUp, type Interview, type InterviewEngine, type InterviewLength, type PersonStage, type TargetRole } from '@prologue/core'
+import { answersTo, toPcm, type Language, restoreJudgement, solve, type FollowUp, type Interview, type InterviewEngine, type InterviewLength, type PersonStage, type TargetRole } from '@prologue/core'
 
 /** Whether this site was set up with an AI interviewer. Without one, nothing about it is shown. */
 export const hasAi = __INTERVIEW_URL__ !== ''
+/** Whether its service can also turn speech into text, with ElevenLabs. */
+export const hasOnlineVoice = hasAi && __ONLINE_VOICE__
 
 const reasons = ['busy', 'visitor', 'ended', 'turns'] as const
 /** Why the AI could not help. "failed" covers everything that may work if tried again. */
@@ -11,12 +13,12 @@ export class AiRefused extends Error {
   constructor(why: Refused) { super(why); this.why = why }
 }
 
-async function send(step: object, wait: number, signal?: AbortSignal): Promise<Record<string, unknown>> {
+async function send(step: object | Blob, wait: number, signal?: AbortSignal): Promise<Record<string, unknown>> {
   let body: unknown
   try {
     const limit = AbortSignal.timeout(wait)
     const response = await fetch(__INTERVIEW_URL__, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(step), credentials: 'omit', referrerPolicy: 'no-referrer',
+      method: 'POST', headers: { 'content-type': step instanceof Blob ? 'application/octet-stream' : 'application/json' }, body: step instanceof Blob ? step : JSON.stringify(step), credentials: 'omit', referrerPolicy: 'no-referrer',
       signal: signal ? AbortSignal.any([limit, signal]) : limit,
     })
     body = await response.json()
@@ -50,4 +52,11 @@ export const wordsFor = (interview: Interview, follow: FollowUp, signal: AbortSi
   const question = interview.questions[interview.at]?.id
   if (!interview.session || !question) return Promise.resolve(null)
   return engineFor(interview.session, signal).phrase({ question, follow, answers: answersTo(interview, question).map((a) => a.text) }).catch(() => null)
+}
+
+/** Has up to 30 seconds of sound written down by ElevenLabs, through our service. */
+export async function writeOnline(session: string, audio: Float32Array, language: Language): Promise<string> {
+  const { text } = await send(new Blob([JSON.stringify({ step: 'write', session, language }), '\n', toPcm(audio)]), 30_000)
+  if (typeof text !== 'string') throw new AiRefused('failed')
+  return text
 }

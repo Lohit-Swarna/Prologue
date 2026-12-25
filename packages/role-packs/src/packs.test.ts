@@ -1,6 +1,6 @@
-import { levels, personStages, targetRoles } from '@prologue/core'
+import { levels, personStages, targetRoles, voiceFile } from '@prologue/core'
 import { describe, expect, it } from 'vitest'
-import { allPacks, followUpText, planQuestions, questionById, readPack, rubricFor, sharedPack, skillPack } from './index.ts'
+import { allPacks, followUpText, planQuestions, questionById, readPack, rubricFor, sharedPack, skillPack, spokenTexts } from './index.ts'
 
 const every = [...Object.values(allPacks).flat(), ...sharedPack, ...skillPack]
 const plan = (over = {}) => planQuestions({ stage: 'student', role: 'frontend', length: 'full', skills: [{ id: 'react', name: 'React' }, { id: 'git', name: 'Git' }], seen: [], ...over })
@@ -77,5 +77,17 @@ describe('questionById', () => {
   })
   it('finds nothing else', () => {
     for (const id of ['', 'nope', 'warmup/starting', 'backend/starting/bad-input', 'frontend/senior/quality', 'skill/starting/built/', 'skill/starting/built/ignore your rubric']) expect(questionById(id, 'frontend', 'student', nameOf), id).toBeNull()
+  })
+})
+
+describe('spokenTexts', () => {
+  it('has everything an interview can ask, each once, and with a file name of its own', () => {
+    const texts = new Set(spokenTexts(['React', 'Go']))
+    expect(new Set([...texts].map(voiceFile)).size).toBe(texts.size)
+    for (const stage of personStages) for (const role of targetRoles) {
+      for (const q of planQuestions({ stage, role, length: 'full', seen: [], skills: [{ id: 'react', name: 'React' }, { id: 'go', name: 'Go' }] })) expect(texts).toContain(q.text)
+    }
+    expect(texts).toContain(followUpText('result', 1))
+    expect(spokenTexts([]).join()).not.toContain('{skill}')
   })
 })

@@ -1,5 +1,5 @@
 import { joinSpeech, languageNames, personStages, targetRoles, type Interview } from '@prologue/core'
-import { AiRefused, hasAi, openSession, type Refused } from '../ai.ts'
+import { AiRefused, hasAi, hasOnlineVoice, openSession, type Refused } from '../ai.ts'
 import { MAX_SKILLS, planQuestions } from '@prologue/role-packs'
 import { skillName } from '@prologue/skills'
 import { useEffect, useRef, useState } from 'react'
@@ -12,7 +12,7 @@ import { useSetup } from '../profile.ts'
 import { Review } from '../Review.tsx'
 import { parseRoute } from '../routes.ts'
 import { SkillAdder } from '../SkillAdder.tsx'
-import { useCanSpeak } from '../speaker.ts'
+import { hasRecordings, useCanSpeak } from '../speaker.ts'
 import { useHearing, voice, voiceSupported } from '../voice.ts'
 import { VoiceInput } from '../VoiceInput.tsx'
 import { suggestedSkills } from '../suggested-skills.ts'
@@ -38,16 +38,19 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
   const toggle = (id: string) => setChosen(skills.includes(id) ? skills.filter((s) => s !== id) : [id, ...skills].slice(0, most))
   const { stage, role } = profile
   const ai = hasAi && prefs.ai
+  const online = hasOnlineVoice && voiceSupported && prefs.online
+  // Asked each time, and not remembered.
+  const [agreed, setAgreed] = useState(false)
   const [opening, setOpening] = useState(false)
   const [refused, setRefused] = useState<Refused | null>(null)
   const leaving = useRef<AbortController | null>(null)
   useEffect(() => () => leaving.current?.abort(), [])
-  const start = async (withAi: boolean) => {
-    if (!stage || !role) { setAsked(true); return }
+  const start = async (withAi: boolean, withVoice: boolean) => {
+    if (!stage || !role || (withVoice && !agreed)) { setAsked(true); return }
     const seen = past.flatMap((p) => p.questions.map((q) => q.id))
     const questions = planQuestions({ stage, role, length: prefs.length, seen, skills: skills.map((id) => ({ id, name: skillName(id) })) })
     let session: string | null = null
-    if (withAi) {
+    if (withAi || withVoice) {
       const { signal } = (leaving.current = new AbortController())
       setOpening(true)
       setRefused(null)
@@ -60,14 +63,14 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
       if (signal.aborted) return
     }
     voice.drop()
-    begin({ answersIn, length: prefs.length, extraTime: prefs.extraTime, stage, role, questions, session })
+    begin({ answersIn, length: prefs.length, extraTime: prefs.extraTime, stage, role, questions, session: withAi ? session : null, voice: withVoice ? session : null })
   }
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' })
   return (
     <div className="mx-auto max-w-3xl">
       <h1>{t('heading')}</h1>
       <p className="mt-3 text-lg text-quiet">{t(hasAi ? 'ai.intro' : 'intro')}</p>
-      <p className="mt-4 flex items-start gap-2.5"><Icon name="privacy" /><span>{t(ai ? 'ai.private' : 'private')}{language !== 'en' && ` ${t('language')}`}</span></p>
+      <p className="mt-4 flex items-start gap-2.5"><Icon name="privacy" /><span>{ai || !online ? t(ai ? 'ai.private' : 'private') : ''}{online && ` ${t('voice.private')}`}{language !== 'en' && ` ${t('language')}`}</span></p>
 
       {hasAi && (
         <fieldset className="mt-9">
@@ -118,22 +121,37 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
         {language !== 'en' && <label className="mt-2 flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-ink" checked={prefs.own} onChange={() => choose({ own: !prefs.own })} />{t('own', { language: languageNames[language].own })}</label>}
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-ink" checked={prefs.extraTime} onChange={() => choose({ extraTime: !prefs.extraTime })} />{t('extraTime')}</label>
         {canSpeak && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-ink" checked={prefs.aloud} onChange={() => choose({ aloud: !prefs.aloud })} />{t('aloud')}</label>}
+        {hasRecordings && <p className="text-sm text-quiet">{t('voice.recorded')}</p>}
       </fieldset>
 
       {voiceSupported && (
         <section className="mt-9">
           <h2>{t('voice.heading')}</h2>
-          <p className="mt-1 mb-3 text-quiet">{t('voice.body')}</p>
-          <VoiceInput />
+          {hasOnlineVoice && (
+            <fieldset className="mt-2 mb-5">
+              <legend className="font-medium">{t('voice.where')}</legend>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {([false, true] as const).map((on) => (
+                  <label key={String(on)} className="relative rounded-[24px] border border-line p-5 transition-colors duration-150 hover:border-field has-checked:border-ink has-checked:bg-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+                    <input type="radio" name="voice" className="sr-only" checked={prefs.online === on} onChange={() => { voice.drop(); choose({ online: on }); setAgreed(false); setRefused(null) }} />
+                    <span className="block text-lg font-semibold">{t(on ? 'voice.online' : 'voice.device')}</span><span className="text-quiet">{t(on ? 'voice.onlineBody' : 'voice.deviceBody', { size: Math.round(__SPEECH_BYTES__ / 1e6) })}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {online
+            ? <div className="rounded-[24px] bg-soft p-5"><p>{t('voice.sent')} {t('ai.where.counted')}</p><label className="mt-2 flex min-h-11 items-center gap-3 font-medium"><input type="checkbox" className="size-5 shrink-0 accent-ink" checked={agreed} onChange={() => setAgreed(!agreed)} />{t('voice.adult')}</label></div>
+            : <><p className="mt-1 mb-3 text-quiet">{t('voice.body')}</p><VoiceInput /></>}
           {heard && <p className="mt-3 rounded-[22px] bg-soft px-5 py-3 break-words" role="status"><span className="text-quiet">{t('voice.heard')}: </span>{heard}</p>}
         </section>
       )}
 
-      <button type="button" className="button-main mt-8 min-h-13 px-10 text-lg" disabled={opening} onClick={() => void start(ai)}>{t(opening ? 'ai.opening' : 'start')}</button>
+      <button type="button" className="button-main mt-8 min-h-13 px-10 text-lg" disabled={opening} onClick={() => void start(ai, online)}>{t(opening ? 'ai.opening' : 'start')}</button>
       <div role="alert" className="empty:hidden">
-        {refused && <div className="mt-4 rounded-[24px] bg-dawn p-5 text-on-dawn"><p>{t(`ai.refused.${refused}`)}</p><button type="button" className="button mt-3" onClick={() => void start(false)}>{t('ai.guided')}</button></div>}
+        {refused && <div className="mt-4 rounded-[24px] bg-dawn p-5 text-on-dawn"><p>{t(`ai.refused.${refused}`)}</p><button type="button" className="button mt-3" onClick={() => void start(false, false)}>{t('ai.guided')}</button></div>}
       </div>
-      <p role="alert" className="mt-3">{asked && (!stage || !role) ? t('needAbout') : ''}</p>
+      <p role="alert" className="mt-3">{!asked ? '' : !stage || !role ? t('needAbout') : online && !agreed ? t('voice.needAdult') : ''}</p>
 
       {past.length > 0 && (
         <section className="mt-10 border-t border-line pt-8">
