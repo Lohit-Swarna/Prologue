@@ -1,0 +1,28 @@
+# Legal notes
+
+These are open questions, not legal advice. **The project does not claim to comply with any law.** Anyone who runs a copy should ask someone qualified where they live. Checked on 25 December 2026.
+
+## Job listings
+
+- Greenhouse, Lever, Ashby and SmartRecruiters publish these jobs through public addresses. Their documents neither allow nor forbid a site like this one to list them. See [what each says](job-sources.md).
+- *Open:* does showing a title, place, pay, skills and a short extract, with a link to the original, need permission from the employer?
+- What we do meanwhile: facts and a short extract only, a link to the original, few requests, and removal when a company asks.
+
+## Personal data
+
+Today nothing a person enters reaches us. Their profile, CV facts, answers and saved jobs are kept in their own browser. Speech becomes text on their device.
+
+GitHub hosts the site and sees visitors' internet addresses, as any host does. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+- **India.** The [Digital Personal Data Protection Rules, 2025](https://pib.gov.in/PressReleasePage.aspx?PRID=2190655) were notified in November 2025, with eighteen months for phased compliance, which would end around May 2027.
+  *Open:* who is responsible for data in a browser that the site's makers never receive? What does the law ask about people under 18, since students may use this?
+- **European Union.** [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj), above all Articles 2, 6 and 13.
+  *Open:* is GitHub's handling of visitor addresses also this project's responsibility?
+
+## Not built yet
+
+**Email.** Before it is switched on: consent by a separate, clear choice and a confirmation link, one-click leaving, and a sender's address.
+  *Open:* what India's rules ask of a free newsletter, and how [EU Directive 2002/58/EC](https://eur-lex.europa.eu/eli/dir/2002/58/oj), Article 13, applies to it.
+
+**AI interview.** Answers would be sent to an AI provider, after the person is told. Its report is practice for the person and must never reach an employer.
+  *Open:* whether the [EU AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) treats a practice tool that no employer sees differently from hiring tools.
