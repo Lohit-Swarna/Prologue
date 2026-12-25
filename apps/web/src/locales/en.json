@@ -164,7 +164,8 @@
     "stage_near": "It is one step from your career stage.",
     "stage_far": "It asks for a different career stage.",
     "stage_unknown": "It does not say what career stage it wants.",
-    "place": "It is not in a place you chose."
+    "place": "It is not in a place you chose.",
+    "practise": "Practise an interview"
   },
   "loadFailed": "This page did not load. Check your connection, then try again.",
   "practice": {

@@ -80,6 +80,12 @@ test('a student finishes a short interview and looks back on it', async ({ page 
   expect(sent.filter((s) => s.includes('MARKER-7141'))).toEqual([])
 })
 
+test('the home page leads to practice', async ({ page }) => {
+  await page.goto('./')
+  await main(page).getByRole('link', { name: 'Practise an interview' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Say it here first.')
+})
+
 test('nothing is lost by a refresh, a pause or leaving the page', async ({ page }) => {
   await begin(page)
   await answer(page).pressSequentially('Half of my ans')

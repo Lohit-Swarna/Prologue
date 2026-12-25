@@ -83,7 +83,7 @@ export function Home() {
                 <label key={String(byMatch)} className="chip"><input type="radio" name="sort" className="sr-only" checked={best === byMatch} onChange={() => show(filters, byMatch)} />{t(byMatch ? 'match.best' : 'match.latest')}</label>
               ))}
             </fieldset>
-          ) : <p className="px-4"><Link to={pathTo(language, 'profile')} className="link">{t('match.invite')}</Link></p>)}
+          ) : <p className="flex flex-wrap gap-x-6 px-4"><Link to={pathTo(language, 'profile')} className="link">{t('match.invite')}</Link><Link to={pathTo(language, 'practice')} className="link">{t('match.practise')}</Link></p>)}
           {view.newer && <p role="status" className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-mint py-2 pr-2 pl-4 text-on-mint">{t('jobs.newer')}<button type="button" className="button-main" onClick={view.refresh}>{t('jobs.showNewer')}</button></p>}
           {stale && <p className="mx-4 mt-3 rounded-2xl bg-dawn px-4 py-3 text-on-dawn">{t('jobs.stale')}</p>}
           {view.status === 'error' && (

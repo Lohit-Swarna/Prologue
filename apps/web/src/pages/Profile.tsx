@@ -79,6 +79,7 @@ function Ready({ state }: { state: Setup }) {
       <p className="mt-5 flex flex-wrap gap-2">
         {counts.good + counts.possible > 0 && <Link to={{ pathname: home, search: 'sort=match' }} className="button-main">{t('see')}</Link>}
         <Link to={home} className="button text-ink">{t('browse')}</Link>
+        <Link to={pathTo(language, 'practice')} className="button text-ink">{t('practise')}</Link>
       </p>
     </div>
   )

@@ -105,5 +105,6 @@
   "change": "Change this answer",
   "needStage": "Choose your career stage in the profile, so there is something to compare.",
   "counting": "Comparing jobs with your profile",
-  "jobsFailed": "The jobs did not load, so I can’t compare them yet. Your profile is saved."
+  "jobsFailed": "The jobs did not load, so I can’t compare them yet. Your profile is saved.",
+  "practise": "Practise an interview"
 }
