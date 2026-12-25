@@ -41,8 +41,9 @@ jobs:
         # One commit without history. Otherwise the repository would grow by megabytes every day.
         run: |
           cd state
-          # GitHub accepts only SHA-1 repositories, and newer versions of Git no longer default to it.
-          git init -q -b data --object-format=sha1
+          # A repository uses SHA-1 or SHA-256, and GitHub refuses a push in the other format. So use this one's.
+          format=$(git rev-parse --show-object-format)
+          git init -q -b data --object-format="$format"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add ./*.json
