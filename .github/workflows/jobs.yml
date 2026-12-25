@@ -1,0 +1,73 @@
+name: Collect jobs
+on:
+  schedule:
+    # Away from the start of the hour, when GitHub says scheduled runs are most often delayed or dropped.
+    - cron: '23 */6 * * *'
+  push:
+    branches: [main]
+    paths: [packages/jobs/**, packages/skills/**, packages/core/**, .github/workflows/jobs.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: { group: jobs-data, cancel-in-progress: false }
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Get the last collection
+        run: |
+          mkdir -p state
+          if [ -n "$(git ls-remote --heads "https://github.com/$REPO" refs/heads/data)" ]; then
+            git clone -q --depth 1 --branch data "https://github.com/$REPO" previous
+            cp previous/*.json state/
+          fi
+      - id: collect
+        run: node packages/jobs/src/collect.ts state
+      - name: Save to the data branch
+        # One commit without history. Otherwise the repository would grow by megabytes every day.
+        run: |
+          cd state
+          git init -q -b data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ./*.json
+          git commit -qm "Jobs collected $(date -u +%FT%RZ)"
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$REPO" data
+      - name: Open an issue for sources that have failed for three days
+        if: steps.collect.outputs.failing != ''
+        env:
+          FAILING: ${{ steps.collect.outputs.failing }}
+          TITLE: Job sources failing for three days
+        run: |
+          body="These job boards have failed for three days or more. Their last good jobs are still shown.
+
+          $(echo "$FAILING" | sed 's/ | /\n/g; s/^/- /; s/\n/\n- /g')
+
+          Check each board address, then correct or remove it in packages/jobs/sources.yaml."
+          number=$(gh issue list --repo "$REPO" --state open --limit 200 --json number,title --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ -n "$number" ]; then gh issue edit "$number" --repo "$REPO" --body "$body"
+          else gh issue create --repo "$REPO" --title "$TITLE" --body "$body"; fi
+      - name: Keep the schedule on
+        # GitHub turns off schedules in public repositories after 60 days without activity.
+        run: gh api -X PUT "repos/$REPO/actions/workflows/jobs.yml/enable"
+  publish:
+    needs: collect
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
