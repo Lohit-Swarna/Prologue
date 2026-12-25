@@ -45,6 +45,17 @@ help you create a job site", and "all job postings in the `published` state are 
 It advises sending applicants to Lever's own form, which this site does. `createdAt` is returned
 but not documented. Third-party listing is neither permitted nor forbidden, as above.
 
+**SmartRecruiters** ([docs](https://developers.smartrecruiters.com/docs/posting-api), checked 2026-12-25
+through a search engine's quotes, because that site could not be opened from the build machine).
+The Posting API gives access to jobs "previously made public", and is listed as public data that needs no
+authentication. Limits: 10 requests a second and 8 at once. No rule about third-party listing was
+found, for or against. Tested with 15 companies. Bosch was left out, because most of its engineering
+jobs are for vehicles and machines, and LinkedIn's own board to keep clear of LinkedIn altogether.
+
+**Workable** has a public list (`apply.workable.com/api/v1/widget/accounts/NAME`). It is not used:
+of 68 employers that answered, one had jobs in India and none were tech.
+**Recruitee** is not used: its documentation asks for a token from the employer.
+
 ## Companies with live jobs in India
 
 64 boards, 1561 jobs located in India, counting **all** roles, not only tech.

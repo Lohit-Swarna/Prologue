@@ -1,0 +1,95 @@
+{
+ "list": {
+  "offset": 0,
+  "limit": 100,
+  "totalFound": 4,
+  "content": [
+   {
+    "id": "744000168228870",
+    "name": "AI CoE Engineer",
+    "releasedDate": "2026-12-21T13:27:16.071Z",
+    "location": {
+     "city": "Bengaluru",
+     "region": "KA",
+     "country": "in",
+     "remote": false,
+     "hybrid": false,
+     "latitude": "12.9628957",
+     "longitude": "77.57754",
+     "fullLocation": "Bengaluru, KA, India"
+    }
+   },
+   {
+    "id": "744000168882449",
+    "name": "Technical Lead - Principal",
+    "releasedDate": "2026-12-24T10:50:27.019Z",
+    "location": {
+     "city": "Bengaluru",
+     "region": "KA",
+     "country": "in",
+     "remote": false,
+     "hybrid": true,
+     "hybridDescription": "3 days a week",
+     "latitude": "12.9628957",
+     "longitude": "77.57754",
+     "fullLocation": "Bengaluru, KA, India"
+    }
+   },
+   {
+    "id": "744000168854280",
+    "name": "Scrum Master",
+    "releasedDate": "2026-12-24T05:12:43.660Z",
+    "location": {
+     "city": "Bengaluru",
+     "region": "KA",
+     "country": "in",
+     "remote": false,
+     "hybrid": true,
+     "latitude": "12.9628957",
+     "longitude": "77.57754",
+     "fullLocation": "Bengaluru, KA, India"
+    }
+   },
+   {
+    "id": "744000168463974",
+    "name": "Senior Supply Chain Planning/Procurement Functional Consultant",
+    "releasedDate": "2026-12-22T07:41:41.253Z",
+    "location": {
+     "city": "Bengaluru",
+     "region": "KA",
+     "country": "in",
+     "remote": false,
+     "hybrid": true,
+     "hybridDescription": "3 days in a week",
+     "latitude": "12.9628957",
+     "longitude": "77.57754",
+     "fullLocation": "Bengaluru, KA, India"
+    }
+   }
+  ]
+ },
+ "detail": {
+  "id": "744000168228870",
+  "postingUrl": "https://jobs.smartrecruiters.com/Version1/744000168228870-ai-coe-engineer",
+  "jobAd": {
+   "sections": {
+    "companyDescription": {
+     "title": "Company Description",
+     "text": "<p>Version 1 has celebrated&#xa0;30 years&#xa0;in&#xa0;business&#xa0;and continues to be trusted by global brands to deliver&#xa0;technology and transformation&#xa0;solutions that drive customer success. Our&#xa0;deep&#xa0;expertise&#xa0;enables our customers to navigate the rapidly&#xa0;evolving technology landscape. We foster strong partnerships with&#xa0;global technology leaders&#xa0;including Microsoft, AWS, Oracle, Red Hat,&#xa0;OutSystems, Snowflake, ensuring that our customers are provided with the highest quality solutions and services.&#xa0;</p><p> We’re&#xa0;an award-winning employer reflecting how our employees are at the very heart&#xa0;of&#xa0; what&#xa0;we do:&#xa0;</p><ul><li>UK &amp; Ireland's premier AWS, Microsoft &amp; Oracle partner&#xa0;</li><li>3300+ strong, €350/£300m revenue business&#xa0;</li><li>10+ years as a Great Place to Work in Ireland &amp; UK&#xa0;</li><li>Best Workplace for Women in the UK &amp; Ireland by GPTW&#xa0;</li><li>Best Workplace for Wellbeing in the UK by GPTW&#xa0;</li></ul><p>We’re&#xa0;a core&#xa0;values driven&#xa0;company, we hire people who share our values, and we reward those who display and foster them,&#xa0;it’s&#xa0;deeply embedded within our DNA. Invest in us and&#xa0;we’ll&#xa0;invest in you!.&#xa0;</p>"
+    },
+    "jobDescription": {
+     "title": "Job Description",
+     "text": "<p>&#xa0;</p><p><strong>About the role</strong><br>\nVersion 1 has 98% AI adoption across the business, live agentic deployments, and a governance framework that routes each use case to self-service AI or CoE-led transformation. The AI Centre of Excellence (CoE) takes the complex, high-value use cases and turns them into production systems. Demand is growing and the CoE is taking on more production work. We are adding two AI CoE Engineers to give the team stable, senior hands-on capability.</p><p>You will work with business teams to understand their problems, then design, build and prove solutions. You will also set technical standards and help others in the CoE, including interns and early-career engineers, to build well. This is a hands-on role with an architecture element: you will shape solution designs and write the code that proves them.</p><p><strong>Key responsibilities</strong></p><ul><li><strong>Understand the problem.</strong> Work with business and delivery teams to turn challenges and requirements into clear, scoped AI use cases.</li><li><strong>Build proofs of concept.</strong> Design and build working prototypes quickly, test them with users, and take the strongest into production.</li><li><strong>Design solutions.</strong> Define the architecture for agentic and generative AI solutions, covering model choice, data, integration, security and cost.</li><li><strong>Engineer for production.</strong> Build reliable, observable and maintainable AI applications, and support them once live.</li><li><strong>Support and develop others.</strong> Coach CoE colleagues and interns, review code and designs, and run training sessions that raise AI skills across the business.</li><li><strong>Set standards.</strong> Contribute reusable patterns, tooling and guidance, and feed lessons back into the CoE's governance model.</li><li><strong>Stay current.</strong> Track new models, tools and techniques, test them, and bring forward those that earn a place in our work.</li></ul>"
+    },
+    "qualifications": {
+     "title": "Qualifications",
+     "text": "<p><strong>What we are looking for</strong><br>\n<br>\n<strong>Technical skills</strong></p><ul><li>Strong software engineering in Python or similar, with experience delivering working systems.</li><li>Hands-on experience building with large language models: prompt design, retrieval-augmented generation, tool use and agentic workflows.</li><li>Working knowledge of cloud platforms (AWS preferred) and of data and integration patterns.</li><li>Able to design a solution end to end and explain the trade-offs.</li></ul><p><strong>How you work</strong></p><ul><li>Hands on who takes a problem and runs with it. Startup or fast-moving product experience is a strong advantage.</li><li>Naturally curious and quick to learn as the technology changes.</li><li>Clear communicator with technical and non-technical audiences.</li><li>Patient, practical mentor who enjoys helping others improve.</li></ul><p><strong>Experience</strong></p><ul><li>Typically 5 to 8 years in software or data engineering, with recent hands-on AI work. Evidence of what you have built matters more than years served.</li></ul><p><strong>Helpful extras</strong></p><ul><li>Experience with AWS Bedrock, Anthropic, OpenAI or Azure OpenAI models.</li><li>Public work such as open-source contributions, published projects or talks.</li></ul>"
+    },
+    "additionalInformation": {
+     "title": "Additional Information",
+     "text": "<p>Why Version 1? &#xa0;</p><p> At Version 1, we believe in providing our employees with a comprehensive benefits package that prioritises their wellbeing, professional growth, and financial stability. &#xa0;</p><ul><li><p>Share in our success with our Quarterly Performance-Related Profit Share Scheme, where employees collectively benefit from a share of our company's profits &#xa0;</p></li></ul><ul><li><p>Strong Career Progression &amp; mentorship coaching through our Strength in Balance &amp; Leadership schemes with a dedicated quarterly Pathways Career Development programme &#xa0;</p></li></ul><ul><li><p>Flexible/remote working, Version 1 is tremendously understanding of life events and people’s individual circumstances and offer flexibility to help achieve a healthy work life balance &#xa0;</p></li></ul><ul><li><p>Financial Wellbeing initiatives including; Pension, Private Healthcare Cover, Life Assurance, Financial advice and an Employee Discount scheme &#xa0;</p></li></ul><ul><li><p>Employee Wellbeing schemes including Gym Discounts, Bike to Work, Fitness classes, Mindfulness Workshops, Employee Assistance Programme and much more. Generous holiday allowance, enhanced maternity/paternity leave, marriage/civil partnership leave and special leave policies &#xa0;</p></li></ul><ul><li><p>Educational assistance, incentivised certifications, and accreditations, including AWS, Microsoft, Oracle, and Red Hat &#xa0;</p></li></ul><ul><li><p>Reward schemes including Version 1’s Annual Excellence Awards &amp; ‘Call-Out’ platform. &#xa0;</p></li></ul><ul><li><p>Environment, Social and Community First initiatives allow you to get involved in local fundraising and development opportunities as part of fostering our diversity, inclusion and belonging schemes. &#xa0;</p></li></ul><p>And many more exciting benefits… drop us a note to find out more.    &#xa0;</p><p>Version 1 is an equal opportunities employer. &#xa0;</p><p>We are committed to building a diverse, inclusive and respectful workplace where everyone feels valued and able to thrive. We welcome applications from people of all backgrounds, identities and lived experiences, and we value the different perspectives people bring including those shaped by disability and neurodiversity. &#xa0;</p><p>We want every candidate to have a positive and accessible recruitment experience. If you need reasonable adjustments at any stage of the process, please contact your recruiter at Version 1. We will consider all requests carefully, respectfully and confidentially. &#xa0;</p><p>Video links: &#xa0;</p><p><a href=\"https://www.youtube.com/watch?v=F_d3ELTH5zo\" target=\"_blank\" rel=\"noopener noreferrer\">https://www.youtube.com/watch?v=F_d3ELTH5zo</a> &#xa0;</p>"
+    }
+   }
+  }
+ }
+}

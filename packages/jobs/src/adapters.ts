@@ -73,4 +73,40 @@ const ashby: JobSource = {
   }),
 }
 
-export const adapters: Record<Platform, JobSource> = { greenhouse, lever, ashby }
+const PAGE = 100
+const smartPage = z.object({
+  offset: z.number(), totalFound: z.number(),
+  content: z.array(z.object({
+    id: z.string().regex(/^[\w-]+$/), name: z.string(), releasedDate: z.string().nullish(),
+    location: z.object({ city: z.string().nullish(), remote: z.boolean().nullish() }).nullish(),
+  })),
+})
+const section = z.object({ title: z.string().nullish(), text: z.string().nullish() }).nullish()
+const smartDetail = z.object({
+  postingUrl: webUrl,
+  jobAd: z.object({ sections: z.object({ jobDescription: section, qualifications: section, additionalInformation: section }) }),
+})
+// Only jobs in India are asked for. These companies are large, and most of their other jobs are not for this site.
+const smartList = (board: string, offset: number) =>
+  `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(board)}/postings?country=in&limit=${PAGE}&offset=${offset}`
+const smartrecruiters: JobSource = {
+  url: (board) => smartList(board, 0),
+  next: (board, body) => {
+    const { offset, totalFound } = smartPage.parse(body)
+    return offset + PAGE < totalFound ? smartList(board, offset + PAGE) : null
+  },
+  parse: (body) => smartPage.parse(body).content.map((j): RawJob => ({
+    sourceId: j.id, title: j.name, locations: [present([j.location?.city, 'India']).join(', ')], remote: j.location?.remote === true,
+    text: '', url: '', postedAt: time(j.releasedDate), pay: null,
+  })),
+  detail: {
+    url: (board, id) => `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(board)}/postings/${encodeURIComponent(id)}`,
+    parse: (body) => {
+      const { postingUrl, jobAd: { sections: s } } = smartDetail.parse(body)
+      const text = [s.jobDescription, s.qualifications, s.additionalInformation].flatMap((x) => (x?.text ? [`${x.title ?? ''}\n${htmlToText(x.text)}`] : [])).join('\n').trim()
+      return { url: postingUrl, text }
+    },
+  },
+}
+
+export const adapters: Record<Platform, JobSource> = { greenhouse, lever, ashby, smartrecruiters }
