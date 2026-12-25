@@ -3,9 +3,10 @@ import { Link, useLocation } from 'react-router'
 import { Mascot } from '../icons.tsx'
 import { CompanyTile } from '../JobCard.tsx'
 import { parseRoute, pathTo, pathToJob } from '../routes.ts'
-import { track, trackerStates, useTracker, type TrackerState } from '../tracker.ts'
+import { trackerStates, type TrackerState } from '../tracked.ts'
+import { track, useTracker } from '../tracker.ts'
 
-export function Saved() {
+export default function Saved() {
   const { t } = useTranslation()
   const { language } = parseRoute(useLocation().pathname)
   const { entries, saving } = useTracker()

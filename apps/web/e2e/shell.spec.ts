@@ -17,7 +17,7 @@ for (const site of ['', 'staging/']) {
     })
 
     test('deep links and refresh keep the page', async ({ page, baseURL }) => {
-      for (const [path, heading] of [['settings/', 'Settings'], ['hi/settings/', 'सेटिंग'], ['privacy/', 'Privacy'], ['nope/', 'This page does not exist']] as const) {
+      for (const [path, heading] of [['settings/', 'Settings'], ['hi/settings/', 'सेटिंग'], ['privacy/', 'Privacy'], ['profile/', 'Let’s find what fits.'], ['nope/', 'This page does not exist']] as const) {
         await page.goto(`${site}${path}`)
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
         await page.reload()
@@ -53,7 +53,7 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`no accessibility violations or overflow, ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize({ width: 320, height: 700 })
-    for (const path of ['./', 'saved/', 'privacy/', 'settings/', 'hi/', 'nope/', 'staging/', './?q=zzz']) {
+    for (const path of ['./', 'profile/', 'saved/', 'privacy/', 'settings/', 'hi/', 'nope/', 'staging/', './?q=zzz']) {
       await page.goto(path)
       await page.getByRole('heading', { level: 1 }).waitFor()
       expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([])

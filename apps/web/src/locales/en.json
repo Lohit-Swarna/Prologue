@@ -6,7 +6,8 @@
     "saved": "Saved",
     "settings": "Settings",
     "privacy": "Privacy",
-    "source": "Source code"
+    "source": "Source code",
+    "profile": "Profile"
   },
   "staging": "Staging copy, for testing",
   "home": {
@@ -27,11 +28,13 @@
     "heading": "Privacy",
     "intro": "This version has no accounts, no trackers and no cookies.",
     "storesTitle": "What is stored",
-    "stores": "Your theme, the jobs you save or hide, and the time of your last visit are kept in this browser. None of it is sent to us. You can delete it all in Settings.",
+    "stores": "Your profile, theme, the jobs you save or hide, and the time of your last visit are kept in this browser. None of it is sent to us. You can download or delete it all in Settings.",
     "hostTitle": "Who hosts the site",
     "host": "GitHub Pages serves these pages. Like any web host, GitHub can see your IP address when you load one.",
     "noEmployerTitle": "Employers",
-    "noEmployer": "There is no company side. Nothing about you is shown to an employer."
+    "noEmployer": "There is no company side. Nothing about you is shown to an employer.",
+    "cvTitle": "Your CV",
+    "cv": "If you add a CV, your browser reads it on your device. The file is never uploaded, and it is not kept. Only its name and the facts in your profile stay, such as your skills."
   },
   "settings": {
     "title": "Settings on {{brand}}",
@@ -44,12 +47,17 @@
     "language": "Language",
     "notSaved": "This browser is blocking storage, so the theme will reset when you leave.",
     "data": "Your data",
-    "dataBody": "Saved and hidden jobs, your theme and your last visit. They are only in this browser.",
+    "dataBody": "Your profile, saved and hidden jobs, theme and last visit. They are only in this browser.",
     "delete": "Delete everything",
     "confirm": "Yes, delete it all",
     "cancel": "Keep it",
     "deleted": "Everything is deleted.",
-    "deleteFailed": "It could not be deleted. You can clear this site’s data in your browser settings."
+    "deleteFailed": "It could not be deleted. You can clear this site’s data in your browser settings.",
+    "download": "Download my data",
+    "load": "Load my data",
+    "loadNote": "Use these to change device. Loading a file replaces what is here.",
+    "loaded": "Your data is loaded.",
+    "notLoaded": "That is not a file from “Download my data”. Nothing was changed."
   },
   "missing": {
     "title": "Page not found on {{brand}}",
@@ -150,5 +158,30 @@
   "job": {
     "title": "Job on {{brand}}",
     "description": "Details of one job."
-  }
+  },
+  "loading": "Loading",
+  "profile": {
+    "title": "Your profile on {{brand}}",
+    "description": "Tell us your stage and skills, and see which jobs fit."
+  },
+  "match": {
+    "sort": "Order",
+    "latest": "Latest",
+    "best": "Best match",
+    "heading": "Your best matches",
+    "invite": "See which of these fit you",
+    "good": "Good fit",
+    "possible": "Possible fit",
+    "title_good": "A good fit for you",
+    "title_possible": "A possible fit",
+    "title_low": "Probably not a fit",
+    "matches": "Matches {{skills}}.",
+    "missing": "Missing {{skills}}.",
+    "stage_fits": "It suits your career stage.",
+    "stage_near": "It is one step from your career stage.",
+    "stage_far": "It asks for a different career stage.",
+    "stage_unknown": "It does not say what career stage it wants.",
+    "place": "It is not in a place you chose."
+  },
+  "loadFailed": "This page did not load. Check your connection, then try again."
 }

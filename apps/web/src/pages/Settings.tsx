@@ -1,20 +1,21 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { languages } from '../locales.ts'
 import { parseRoute, pathTo } from '../routes.ts'
-import { forgetAll } from '../tracker.ts'
+import { downloadData, loadData } from '../backup.ts'
+import { forgetAll } from '../stored.ts'
 import { currentTheme, setTheme, themes, type Theme } from '../theme.ts'
 
 const languageNames = { en: 'English', hi: 'हिन्दी' }
 
-export function Settings() {
+export default function Settings() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { language } = parseRoute(useLocation().pathname)
   const [theme, choose] = useState<Theme>(currentTheme)
   const [saved, setSaved] = useState(true)
-  const [step, setStep] = useState<'idle' | 'asking' | 'done' | 'failed'>('idle')
+  const [step, setStep] = useState<'idle' | 'asking' | 'done' | 'failed' | 'loaded' | 'notLoaded'>('idle')
   return (
     <div className="mx-auto max-w-2xl">
       <h1>{t('settings.heading')}</h1>
@@ -43,13 +44,25 @@ export function Settings() {
         <h2>{t('settings.data')}</h2>
         <p className="mt-1 text-quiet">{t('settings.dataBody')}</p>
         <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className="button" onClick={() => void downloadData()}>{t('settings.download')}</button>
+          <label className="button relative has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">{t('settings.load')}
+            <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (file) void loadData(file).then((found) => { if (found) choose(found); setStep(found ? 'loaded' : 'notLoaded') })
+            }} />
+          </label>
+        </div>
+        <p className="mt-2 text-sm text-quiet">{t('settings.loadNote')}</p>
+        <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-6">
           {step === 'asking' ? <>
             <button type="button" className="button-main" onClick={() => void forgetAll().then(() => { setTheme('system'); choose('system'); setStep('done') }, () => setStep('failed'))}>{t('settings.confirm')}</button>
             <button type="button" className="button" onClick={() => setStep('idle')}>{t('settings.cancel')}</button>
           </> : <button type="button" className="button" onClick={() => setStep('asking')}>{t('settings.delete')}</button>}
         </div>
-        <p role="status" className="mt-2">{step === 'done' ? t('settings.deleted') : step === 'failed' ? t('settings.deleteFailed') : ''}</p>
+        <p role="status" className="mt-2">{step === 'done' ? t('settings.deleted') : step === 'failed' ? t('settings.deleteFailed') : step === 'loaded' ? t('settings.loaded') : step === 'notLoaded' ? t('settings.notLoaded') : ''}</p>
       </section>
+      <p className="mt-6"><Link to={pathTo(language, 'privacy')} className="link">{t('nav.privacy')}</Link></p>
     </div>
   )
 }

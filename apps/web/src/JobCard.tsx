@@ -1,7 +1,9 @@
+import type { Match } from '@prologue/core'
 import type { JobSummary } from '@prologue/jobs/types'
 import { skillName } from '@prologue/skills/names'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { FitTag } from './Fit.tsx'
 import { Icon } from './icons.tsx'
 import type { Language } from './locales.ts'
 import { pathToJob } from './routes.ts'
@@ -30,12 +32,12 @@ export function SaveButton({ job, withLabel = false }: { job: JobSummary; withLa
   )
 }
 
-export function JobCard({ job, isNew, now, language, search, selected }: {
-  job: JobSummary; isNew: boolean; now: number | null; language: Language; search: string; selected: boolean
+export function JobCard({ job, isNew, now, language, search, selected, match }: {
+  job: JobSummary; match: Match | null; isNew: boolean; now: number | null; language: Language; search: string; selected: boolean
 }) {
   const { t } = useTranslation()
   const age = when(job.postedAt ?? job.firstSeen, now, language)
-  const shown = job.skills.slice(0, 4)
+  const shown = (match ? [...match.matching, ...match.missing] : job.skills).slice(0, 4)
   return (
     <li className={`relative flex gap-4 rounded-[20px] p-4 transition-colors duration-150 has-[a:focus-visible]:outline-2 ${selected ? 'bg-soft' : 'hover:bg-soft'}`}>
       <CompanyTile name={job.company} />
@@ -50,6 +52,7 @@ export function JobCard({ job, isNew, now, language, search, selected }: {
           {job.places.length > 2 && ` +${job.places.length - 2}`}
         </p>
         <p className="mt-2 flex flex-wrap gap-1.5">
+          {match && <FitTag match={match} />}
           <span className={job.stage ? 'stage' : 'tag'}>{job.stage ? t(`jobs.${job.stage}`) : t('jobs.noStage')}</span>
           {job.pay && <span className="tag">{job.pay}</span>}
           {shown.map((s) => <span key={s} className="tag">{skillName(s)}</span>)}

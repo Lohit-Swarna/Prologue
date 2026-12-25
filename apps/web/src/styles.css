@@ -46,6 +46,7 @@
 @utility chip {
   @apply relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-sheet px-4 text-[15px] transition-colors duration-150
     hover:border-field has-checked:border-ink has-checked:bg-ink has-checked:text-invert
+    aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-invert
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink;
 }
 @utility tag { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-sm text-quiet; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }

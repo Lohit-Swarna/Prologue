@@ -44,6 +44,11 @@ const sameCity: Record<string, string> = {
 const cityPattern = new RegExp(`\\b(?:${Object.keys(sameCity).join('|')})\\b`, 'g')
 const plain = (text: string) => text.toLowerCase().replace(cityPattern, (city) => sameCity[city] ?? city)
 
+const cityWords: Record<string, RegExp> = { 'delhi-ncr': /\b(?:delhi|ncr|gurugram|noida|faridabad|ghaziabad)\b/ }
+/** Whether any of the places is in a city, by any of its names. */
+export const inCity = (places: string[], city: string): boolean =>
+  places.some((p) => (cityWords[city] ?? new RegExp(`\\b${city}\\b`)).test(plain(p)))
+
 /** Keeps the order given. Several skills or stages mean any of them. */
 export function filterJobs<J extends FilterableJob>(jobs: J[], f: Filters, now: number, skillName: (id: string) => string): J[] {
   const words = plain(f.query).split(/[\s,]+/).filter(Boolean)

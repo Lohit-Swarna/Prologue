@@ -1,7 +1,7 @@
 import type { Language } from './locales.ts'
 
-export type PageName = 'home' | 'job' | 'saved' | 'privacy' | 'settings' | 'missing'
-const paths: Record<string, PageName> = { '': 'home', saved: 'saved', privacy: 'privacy', settings: 'settings' }
+export type PageName = 'home' | 'job' | 'profile' | 'saved' | 'privacy' | 'settings' | 'missing'
+const paths: Record<string, PageName> = { '': 'home', profile: 'profile', saved: 'saved', privacy: 'privacy', settings: 'settings' }
 
 /** Pages prerendered for search engines and first paint. Everything else uses the app shell. */
 export const publicPages = ['', 'privacy/', 'hi/', 'hi/privacy/']
@@ -16,7 +16,7 @@ export function parseRoute(pathname: string): { language: Language; page: PageNa
   return { language, page: paths[parts.join('/')] ?? 'missing', jobId: null }
 }
 
-export function pathTo(language: Language, page: 'home' | 'saved' | 'privacy' | 'settings'): string {
+export function pathTo(language: Language, page: 'home' | 'profile' | 'saved' | 'privacy' | 'settings'): string {
   return (language === 'hi' ? '/hi/' : '/') + (page === 'home' ? '' : `${page}/`)
 }
 export const pathToJob = (language: Language, id: string): string => `${pathTo(language, 'home')}jobs/${id}/`

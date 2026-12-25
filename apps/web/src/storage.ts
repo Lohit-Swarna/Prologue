@@ -2,7 +2,7 @@ import { storageKey } from '@prologue/core'
 import { brand } from '../../../brand.config.ts'
 
 const database = storageKey(brand.slug, __DEPLOY_ENV__, 'data')
-const unsavedKey = storageKey(brand.slug, __DEPLOY_ENV__, 'unsaved')
+const unsavedKey = (key: string) => storageKey(brand.slug, __DEPLOY_ENV__, `unsaved-${key}`)
 const visitKey = storageKey(brand.slug, __DEPLOY_ENV__, 'visit')
 
 // One connection stays open, so a change starts saving at once. Opening one for each change left a
@@ -39,14 +39,14 @@ export const saveValue = (key: string, value: unknown) => run('readwrite', (s) =
  * A refresh can cut a database write short, but never a localStorage write. So a change is noted
  * there first, and the note goes once the database has it.
  */
-export function noteUnsaved(value: unknown): void {
-  try { localStorage.setItem(unsavedKey, JSON.stringify(value)) } catch { /* Full or blocked. The database write still runs. */ }
+export function noteUnsaved(key: string, value: unknown): void {
+  try { localStorage.setItem(unsavedKey(key), JSON.stringify(value)) } catch { /* Full or blocked. The database write still runs. */ }
 }
-export function clearUnsaved(): void {
-  try { localStorage.removeItem(unsavedKey) } catch { /* Blocked, so nothing was noted. */ }
+export function clearUnsaved(key: string): void {
+  try { localStorage.removeItem(unsavedKey(key)) } catch { /* Blocked, so nothing was noted. */ }
 }
-export function readUnsaved(): unknown {
-  try { return JSON.parse(localStorage.getItem(unsavedKey) ?? 'null') } catch { return null }
+export function readUnsaved(key: string): unknown {
+  try { return JSON.parse(localStorage.getItem(unsavedKey(key)) ?? 'null') } catch { return null }
 }
 
 /** Deletes everything this site keeps in the browser, in this environment only. */

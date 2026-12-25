@@ -2,6 +2,7 @@ const paths = {
   search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4',
   jobs: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
   saved: 'M7 4h10v16l-5-4-5 4z',
+  profile: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20c.5-3.500 3.500-5 7-5s6.500 1.500 7 5',
   settings: 'M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4',
   privacy: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z',
   close: 'M6 6l12 12M18 6L6 18',

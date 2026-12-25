@@ -1,4 +1,4 @@
-import { filterJobs, filtersToRelax, noFilters, readFilters, relaxed, writeFilters, type Filters } from '@prologue/core'
+import { byBestMatch, filterJobs, filtersToRelax, noFilters, readFilters, relaxed, writeFilters, type Filters } from '@prologue/core'
 import { skillName } from '@prologue/skills/names'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import { Mascot } from '../icons.tsx'
 import { JobCard } from '../JobCard.tsx'
 import { JobDetails } from '../JobDetails.tsx'
 import { useJobs } from '../jobs-data.ts'
+import { useMatch } from '../profile.ts'
 import { parseRoute, pathTo } from '../routes.ts'
 import { Search } from '../Search.tsx'
 import { previousVisit } from '../storage.ts'
@@ -25,6 +26,8 @@ export function Home() {
   // The prerendered page has no filters, so the first render must not either.
   const started = now !== null
   const filters = useMemo(() => (started ? readFilters(new URLSearchParams(search)) : noFilters), [started, search])
+  const match = useMatch()
+  const best = started && match !== null && new URLSearchParams(search).get('sort') === 'match'
   const [attempt, setAttempt] = useState(0)
   const [visit, setVisit] = useState<string | null>(null)
   const [limit, setLimit] = useState({ search: '', count: STEP })
@@ -35,9 +38,17 @@ export function Home() {
   useEffect(() => { const timer = setTimeout(() => setVisit(previousVisit(Date.now()))); return () => clearTimeout(timer) }, [])
 
   const home = pathTo(language, 'home')
-  const change = (f: Filters) => void navigate({ pathname: home, search: writeFilters(f).toString() }, { replace: true, preventScrollReset: true })
+  const show = (f: Filters, byMatch: boolean) => {
+    const params = writeFilters(f)
+    if (byMatch) params.set('sort', 'match')
+    void navigate({ pathname: home, search: params.toString() }, { replace: true, preventScrollReset: true })
+  }
+  const change = (f: Filters) => show(f, best)
   const visible = useMemo(() => view.jobs.filter((j) => !entries[j.id]?.hidden), [view.jobs, entries])
-  const found = useMemo(() => filterJobs(visible, filters, now ?? 0, skillName), [visible, filters, now])
+  const found = useMemo(() => {
+    const jobs = filterJobs(visible, filters, now ?? 0, skillName)
+    return best && match ? byBestMatch(jobs, match) : jobs
+  }, [visible, filters, now, best, match])
   const count = limit.search === search ? limit.count : STEP
   const filtered = filters !== noFilters && writeFilters(filters).size > 0
   // Until every job has loaded, the total comes from the data itself.
@@ -62,9 +73,17 @@ export function Home() {
       <div className={`mx-auto grid gap-6 ${jobId ? 'lg:mt-8 lg:grid-cols-[1fr_1.05fr]' : 'mt-8 max-w-4xl sm:mt-10'}`}>
         <section aria-labelledby="list" className={jobId ? 'max-lg:hidden' : ''}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 px-4">
-            <h2 id="list">{t('jobs.heading')}</h2>
+            <h2 id="list">{t(best ? 'match.heading' : 'jobs.heading')}</h2>
             {view.meta && <p className="text-sm text-quiet"><span role="status">{t('jobs.count', { count: total })}</span>. <span suppressHydrationWarning>{t('jobs.updated', { when: when(view.meta.updatedAt, now, language) })}</span></p>}
           </div>
+          {started && (match ? (
+            <fieldset className="mx-4 mt-3 flex gap-2">
+              <legend className="sr-only">{t('match.sort')}</legend>
+              {([false, true]).map((byMatch) => (
+                <label key={String(byMatch)} className="chip"><input type="radio" name="sort" className="sr-only" checked={best === byMatch} onChange={() => show(filters, byMatch)} />{t(byMatch ? 'match.best' : 'match.latest')}</label>
+              ))}
+            </fieldset>
+          ) : <p className="px-4"><Link to={pathTo(language, 'profile')} className="link">{t('match.invite')}</Link></p>)}
           {stale && <p className="mx-4 mt-3 rounded-2xl bg-dawn px-4 py-3 text-on-dawn">{t('jobs.stale')}</p>}
           {view.status === 'error' && (
             <div role="alert" className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-soft p-4">
@@ -85,12 +104,12 @@ export function Home() {
           )}
           <ul className="mt-3">
             {found.slice(0, count).map((job) => (
-              <JobCard key={job.id} job={job} now={now} language={language} search={search} selected={job.id === jobId} isNew={visit !== null && job.firstSeen > visit} />
+              <JobCard key={job.id} job={job} match={match && match(job)} now={now} language={language} search={search} selected={job.id === jobId} isNew={visit !== null && job.firstSeen > visit} />
             ))}
           </ul>
           {found.length > count && <p className="mt-4 text-center"><button type="button" className="button" onClick={() => setLimit({ search, count: count + STEP })}>{t('jobs.more')}</button></p>}
         </section>
-        {jobId && (opened ? <div><JobDetails job={opened} now={now} language={language} back={{ pathname: home, search }} /></div> : (
+        {jobId && (opened ? <div><JobDetails job={opened} match={match && match(opened)} now={now} language={language} back={{ pathname: home, search }} /></div> : (
           <div className="rounded-[28px] bg-soft p-8" role="status">
             {wide.complete || wide.status !== 'ready' && wide.status !== 'loading'
               ? <><h1 className="text-3xl">{t('jobs.gone')}</h1><p className="mt-1 text-quiet">{t('jobs.goneBody')}</p><Link className="link mt-2" to={{ pathname: home, search }}>{t('jobs.back')}</Link></>
