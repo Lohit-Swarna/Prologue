@@ -45,6 +45,7 @@ Deno.serve(async (request) => {
     console.error(error instanceof Error ? error.message : 'Not set up')
     return new Response(null, { status: 503 })
   }
-  // Supabase sets this header itself, so a visitor cannot choose it. Without it, everyone shares one limit.
+  // Supabase should set this header itself, so that a visitor cannot choose it. Check that on a real project:
+  // docs/decisions/0010-security-review.md. Without the header, everyone shares one limit.
   return serve(request, request.headers.get(optional('VISITOR_HEADER') ?? 'cf-connecting-ip') ?? 'unknown', service)
 })

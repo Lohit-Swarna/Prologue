@@ -12,7 +12,7 @@ You need a GitHub account. No server, key or payment is needed. Most of the time
 
 | What | Where |
 |---|---|
-| Name and links | `brand.config.ts` |
+| Name and links. Set `repoUrl` to your copy: the licence asks you to offer visitors the source of the version you run | `brand.config.ts` |
 | Companies | `packages/jobs/sources.yaml` ([guide](add-a-company.md)) |
 | Interview questions | `packages/role-packs/src/packs` ([guide](add-a-role-pack.md)) |
 | Your own domain | **Settings > Pages > Custom domain**, then a repository variable `SITE_URL` such as `https://jobs.example.org/` |
