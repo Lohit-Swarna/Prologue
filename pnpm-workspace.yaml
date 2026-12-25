@@ -1,6 +1,8 @@
 packages:
   - apps/*
   - packages/*
+  - supabase
+  - evals
 # The speech library lists these for use outside a browser. The site never runs them, and they are large.
 overrides:
   '@huggingface/transformers>onnxruntime-node': '-'

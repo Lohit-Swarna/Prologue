@@ -1,0 +1,2 @@
+{ "name": "@prologue/backend", "version": "0.0.0", "private": true, "type": "module", "license": "AGPL-3.0-only",
+  "scripts": { "build": "vite build", "typecheck": "tsc -p ." }, "dependencies": { "@prologue/interviewer": "workspace:*" } }

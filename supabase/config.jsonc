@@ -1,0 +1,17 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "prologue",
+  "db": { "major_version": 17 },
+  // Nobody signs in to this site.
+  "auth": { "enabled": false },
+  "functions": {
+    "interview": {
+      "enabled": true,
+      // Visitors have no account. The function checks a puzzle, a signed session and its limits itself.
+      "verify_jwt": false,
+      // Made from index.ts and the shared packages by "pnpm build:backend".
+      "entrypoint": "./functions/interview/dist/index.js",
+      "import_map": "./functions/interview/deno.json"
+    }
+  }
+}
