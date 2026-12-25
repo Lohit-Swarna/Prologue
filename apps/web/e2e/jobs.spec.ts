@@ -68,6 +68,17 @@ test('open a job, save it, track it, and find it after a refresh', async ({ page
   await expect(page.getByLabel('Status of AI Product Engineer')).toHaveValue('interviewing')
 })
 
+test('a change survives a refresh that cuts the database write short', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Save: AI Product Engineer' }).click()
+  await expect(page.getByRole('button', { name: 'Saved: AI Product Engineer' })).toBeVisible()
+  await page.goto('saved/')
+  await page.evaluate(() => { IDBObjectStore.prototype.put = function () { this.transaction.abort(); return this.get('x') } })
+  await page.getByLabel('Status of AI Product Engineer').selectOption('interviewing')
+  await page.reload()
+  await expect(page.getByLabel('Status of AI Product Engineer')).toHaveValue('interviewing')
+})
+
 test('hidden jobs leave the list and can come back', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('link', { name: 'AI Product Engineer' }).click()

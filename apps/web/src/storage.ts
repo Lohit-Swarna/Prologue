@@ -2,31 +2,52 @@ import { storageKey } from '@prologue/core'
 import { brand } from '../../../brand.config.ts'
 
 const database = storageKey(brand.slug, __DEPLOY_ENV__, 'data')
+const unsavedKey = storageKey(brand.slug, __DEPLOY_ENV__, 'unsaved')
 const visitKey = storageKey(brand.slug, __DEPLOY_ENV__, 'visit')
 
+// One connection stays open, so a change starts saving at once. Opening one for each change left a
+// moment in which a refresh lost it.
+let connection: Promise<IDBDatabase> | null = null
 function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  connection ??= new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(database, 1)
     request.onupgradeneeded = () => request.result.createObjectStore('values')
-    request.onsuccess = () => resolve(request.result)
+    request.onsuccess = () => {
+      const db = request.result
+      const forget = () => { db.close(); connection = null }
+      db.onclose = forget
+      db.onversionchange = forget
+      resolve(db)
+    }
     request.onerror = () => reject(request.error ?? new Error('Storage is blocked'))
-  })
+  }).catch((error: unknown) => { connection = null; throw error })
+  return connection
 }
 async function run<T>(mode: IDBTransactionMode, use: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await open()
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      const transaction = db.transaction('values', mode)
-      const request = use(transaction.objectStore('values'))
-      transaction.oncomplete = () => resolve(request.result)
-      transaction.onabort = () => reject(transaction.error ?? new Error('Not saved'))
-    })
-  } finally {
-    db.close()
-  }
+  return new Promise<T>((resolve, reject) => {
+    const transaction = db.transaction('values', mode)
+    const request = use(transaction.objectStore('values'))
+    transaction.oncomplete = () => resolve(request.result)
+    transaction.onabort = () => reject(transaction.error ?? new Error('Not saved'))
+  })
 }
 export const readValue = (key: string) => run<unknown>('readonly', (s) => s.get(key))
 export const saveValue = (key: string, value: unknown) => run('readwrite', (s) => s.put(value, key))
+
+/**
+ * A refresh can cut a database write short, but never a localStorage write. So a change is noted
+ * there first, and the note goes once the database has it.
+ */
+export function noteUnsaved(value: unknown): void {
+  try { localStorage.setItem(unsavedKey, JSON.stringify(value)) } catch { /* Full or blocked. The database write still runs. */ }
+}
+export function clearUnsaved(): void {
+  try { localStorage.removeItem(unsavedKey) } catch { /* Blocked, so nothing was noted. */ }
+}
+export function readUnsaved(): unknown {
+  try { return JSON.parse(localStorage.getItem(unsavedKey) ?? 'null') } catch { return null }
+}
 
 /** Deletes everything this site keeps in the browser, in this environment only. */
 export async function deleteEverything(): Promise<void> {

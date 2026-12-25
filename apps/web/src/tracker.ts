@@ -1,6 +1,6 @@
 import type { JobSummary } from '@prologue/jobs/types'
 import { useSyncExternalStore } from 'react'
-import { deleteEverything, readValue, saveValue } from './storage.ts'
+import { clearUnsaved, deleteEverything, noteUnsaved, readUnsaved, readValue, saveValue } from './storage.ts'
 
 export const trackerStates = ['saved', 'applied', 'interviewing', 'offer', 'closed'] as const
 export type TrackerState = (typeof trackerStates)[number]
@@ -17,7 +17,12 @@ const set = (next: Snapshot) => { current = next; listeners.forEach((l) => l()) 
 
 function load() {
   loading ??= readValue('tracker')
-    .then((value) => { if (value) set({ ...current, entries: { ...(value as Tracker), ...current.entries } }) })
+    .then(async (value) => {
+      const unsaved = readUnsaved() as Tracker | null
+      const entries = unsaved ?? (value as Tracker | undefined)
+      if (entries) set({ ...current, entries })
+      if (unsaved) await saveValue('tracker', unsaved).then(clearUnsaved)
+    })
     .catch(() => set({ ...current, saving: 'failed' }))
 }
 export function useTracker(): Snapshot {
@@ -30,8 +35,9 @@ export async function track(job: JobSummary, change: Partial<Pick<Tracked, 'stat
   const next = { ...before, ...change, changed: new Date().toISOString() }
   const { [job.id]: _old, ...others } = current.entries
   const entries = next.state || next.hidden ? { ...others, [job.id]: next } : others
+  noteUnsaved(entries)
   set({ ...current, entries })
-  await saveValue('tracker', entries).then(() => set({ ...current, saving: 'ok' }), () => set({ ...current, saving: 'failed' }))
+  await saveValue('tracker', entries).then(() => { if (current.entries === entries) { clearUnsaved(); set({ entries, saving: 'ok' }) } }, () => set({ ...current, saving: 'failed' }))
 }
 export async function forgetAll(): Promise<void> {
   await deleteEverything()
