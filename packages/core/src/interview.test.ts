@@ -83,7 +83,9 @@ describe('interview', () => {
   it('does not count a pause, or the time a device was asleep', () => {
     const s = interview(start(), { type: 'pause', now: T0 + 5000 })
     expect(s).toMatchObject({ phase: 'paused', activeMs: 5000 })
-    expect(run(s, { type: 'tick', now: T0 + 9000 }, { type: 'draft', text: 'x' })).toBe(s)
+    expect(run(s, { type: 'tick', now: T0 + 9000 })).toBe(s)
+    // Spoken words can arrive just after the pause.
+    expect(interview(s, { type: 'draft', text: 'x' })).toEqual({ ...s, draft: 'x' })
     const back = interview(s, { type: 'resume', now: T0 + 3_600_000 })
     expect(back).toMatchObject({ phase: 'answering', activeMs: 5000 })
     expect(interview(back, { type: 'resume', now: T0 })).toBe(back)

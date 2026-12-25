@@ -149,9 +149,10 @@ export function interview(state: Interview, event: InterviewEvent): Interview {
   if (event.type === 'note') return state.phase === 'review' ? { ...state, note: event.text.slice(0, MAX_NOTE) } : state
   if (state.phase === 'review') return state
   if (event.type === 'stop') return finish(count(state, event.now), 'stopped')
+  // Spoken words can arrive just after a pause.
+  if (event.type === 'draft') return { ...state, draft: event.text.slice(0, MAX_ANSWER) }
   if (state.phase === 'paused') return event.type === 'resume' ? { ...state, phase: 'answering', countedAt: event.now } : state
   switch (event.type) {
-    case 'draft': return { ...state, draft: event.text.slice(0, MAX_ANSWER) }
     case 'pause': return { ...count(state, event.now), phase: 'paused', countedAt: null }
     case 'resume': return state
     case 'tick': {

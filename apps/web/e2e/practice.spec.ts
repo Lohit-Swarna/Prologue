@@ -125,7 +125,7 @@ test('works with the keyboard alone, and in Hindi', async ({ page, isMobile }) =
   await page.keyboard.press('Tab')
   while (!(await answer(page).evaluate((e) => e === document.activeElement))) await page.keyboard.press('Tab')
   await page.keyboard.type('Hello, I am learning.')
-  await page.keyboard.press('Tab')
+  while (!(await button(page, 'Send answer').evaluate((e) => e === document.activeElement))) await page.keyboard.press('Tab')
   await page.keyboard.press('Enter')
   await expect(page.getByText('Question 2 of')).toBeVisible()
   await page.goto('hi/practice/')

@@ -2,7 +2,7 @@
   "heading": "Say it here first.",
   "intro": "A practice interview with prepared questions for your stage and role. No AI judges you. You read your answers back and check them yourself.",
   "private": "Your answers stay in this browser. No employer ever sees them.",
-  "language": "",
+  "language": "The questions are in English.",
   "about": "About you",
   "length": "How long?",
   "short": "About 7 minutes",
@@ -58,5 +58,25 @@
   "again": "Practise again",
   "back": "Back to practice",
   "past": "Earlier interviews",
-  "pastItem": "{{role}}, {{date}}"
+  "pastItem": "{{role}}, {{date}}",
+  "timeStart": "about {{target}} minutes in all",
+  "voice": {
+    "heading": "Want to answer out loud?",
+    "body": "Say a sentence to try your microphone. Your words become text that you can change. This works best in English.",
+    "speak": "Speak",
+    "stop": "Stop speaking",
+    "level": "Microphone level",
+    "starting": "Waiting for the microphone",
+    "listening": "Listening",
+    "writing": "Writing down your words",
+    "loading": "Getting ready: {{size}} MB, only this once. You can already talk.",
+    "size": "The first time, this downloads {{size}} MB. Your voice becomes text on this device. The sound is never sent or kept.",
+    "slow": "This device is slow at turning speech into text. Typing may feel easier.",
+    "heard": "I heard",
+    "denied": "The browser is not letting this site use the microphone. You can allow it in the site settings, or type instead.",
+    "missing": "No microphone could be started. Check that one is connected and free, or type instead.",
+    "lost": "The microphone stopped. What you had said is kept.",
+    "model": "The speech part did not work. What you said is still here, so you can try again, or type instead.",
+    "retry": "Try again"
+  }
 }

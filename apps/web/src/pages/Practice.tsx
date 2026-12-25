@@ -1,7 +1,7 @@
-import { personStages, targetRoles, type Interview } from '@prologue/core'
+import { joinSpeech, personStages, targetRoles, type Interview } from '@prologue/core'
 import { MAX_SKILLS, planQuestions } from '@prologue/role-packs'
 import { skillName } from '@prologue/skills'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { InterviewRoom } from '../InterviewRoom.tsx'
@@ -16,16 +16,21 @@ import { Review } from '../Review.tsx'
 import { parseRoute } from '../routes.ts'
 import { SkillAdder } from '../SkillAdder.tsx'
 import { useCanSpeak } from '../speaker.ts'
+import { useHearing, voice, voiceSupported } from '../voice.ts'
+import { VoiceInput } from '../VoiceInput.tsx'
 import { suggestedSkills } from '../suggested-skills.ts'
 import { Icon } from '../icons.tsx'
 
 function Start({ past, open }: { past: Interview[]; open: (id: string) => void }) {
   const { t, i18n } = useTranslation('practice')
+  const { language } = parseRoute(useLocation().pathname)
   const { profile } = useSetup().value
   const { prefs } = practiceStore.use().value
   const canSpeak = useCanSpeak()
   const [chosen, setChosen] = useState<string[] | null>(null)
   const [asked, setAsked] = useState(false)
+  const [heard, setHeard] = useState('')
+  useHearing((text) => setHeard((before) => joinSpeech(before, text)))
   const most = MAX_SKILLS[prefs.length]
   // Skills that suit the role come first, so the ones chosen for the person make sense.
   const usual = suggestedSkills[profile.role ?? 'any']
@@ -37,6 +42,7 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
     if (!stage || !role) { setAsked(true); return }
     const seen = past.flatMap((p) => p.questions.map((q) => q.id))
     const questions = planQuestions({ stage, role, length: prefs.length, seen, skills: skills.map((id) => ({ id, name: skillName(id) })) })
+    voice.drop()
     begin({ length: prefs.length, extraTime: prefs.extraTime, stage, role, questions })
   }
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' })
@@ -44,7 +50,7 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
     <div className="mx-auto max-w-3xl">
       <h1>{t('heading')}</h1>
       <p className="mt-3 text-lg text-quiet">{t('intro')}</p>
-      <p className="mt-4 flex items-start gap-2.5"><Icon name="privacy" /><span>{t('private')} {t('language')}</span></p>
+      <p className="mt-4 flex items-start gap-2.5"><Icon name="privacy" /><span>{t('private')}{language !== 'en' && ` ${t('language')}`}</span></p>
 
       <fieldset className="mt-9">
         <legend className="font-display text-2xl">{t('length')}</legend>
@@ -81,6 +87,15 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
         {canSpeak && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-ink" checked={prefs.aloud} onChange={() => choose({ aloud: !prefs.aloud })} />{t('aloud')}</label>}
       </fieldset>
 
+      {voiceSupported && (
+        <section className="mt-9">
+          <h2>{t('voice.heading')}</h2>
+          <p className="mt-1 mb-3 text-quiet">{t('voice.body')}</p>
+          <VoiceInput />
+          {heard && <p className="mt-3 rounded-[22px] bg-soft px-5 py-3 break-words" role="status"><span className="text-quiet">{t('voice.heard')}: </span>{heard}</p>}
+        </section>
+      )}
+
       <button type="button" className="button-main mt-8 min-h-13 px-10 text-lg" onClick={start}>{t('start')}</button>
       <p role="alert" className="mt-3">{asked && (!stage || !role) ? t('needAbout') : ''}</p>
 
@@ -112,6 +127,7 @@ export default function Practice() {
   const past = pastStore.use()
   const profile = useSetup()
   const [opened, open] = useState<string | null>(null)
+  useEffect(() => () => void voice.release(), [])
   if (!practice.ready || !past.ready || !profile.ready) return null
   const { current } = practice.value
   const earlier = past.value.find((p) => p.id === opened)

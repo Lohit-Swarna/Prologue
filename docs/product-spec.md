@@ -57,19 +57,17 @@ Every transition is saved, so a refresh returns to the same state.
 
 | State | Event | Next |
 |---|---|---|
-| disclosure | accept | inputCheck |
-| inputCheck | microphone works, or typing chosen | asking |
-| asking | question delivered | answering |
-| answering | answer submitted (saved first) | deciding |
-| deciding | evidence missing, fewer than 2 follow-ups, time left | asking (follow-up) |
-| deciding | topics remain and time left | asking (next topic) |
-| deciding | all covered, or time limit reached | closing |
-| closing | closing shown | complete |
-| asking, answering | pause, hidden too long, or microphone lost | paused |
-| paused | resume | the state before the pause |
+| answering | answer sent, evidence missing, fewer than 2 follow-ups, time left | answering (follow-up) |
+| answering | answer sent or skipped, questions and time left | answering (next question) |
+| answering | last question done, "Finish now", or hard stop | review |
+| answering | pause, another page opened, or nothing heard from the page for 45 seconds | paused |
+| paused | continue | answering |
+| paused | "Finish now" | review |
 
-- The machine owns time, coverage and transitions. A model may only phrase a question.
-- A failed, late or invalid model response is replaced by the prepared question.
+- The set-up page comes before the interview. It says where answers stay and offers a microphone test.
+- The machine owns time, coverage and transitions. In the AI version, a model may only phrase a question.
+- In the AI version, a failed, late or invalid response is replaced by the prepared question.
+- The short version asks at most one follow-up for each question.
 - Paused time does not count towards the target or the 30-minute hard stop. **[A1]**
 - Extra time multiplies the target and the hard stop by 1.5. **[A2]**
 
@@ -111,6 +109,6 @@ unsubscribe, hard bounce or complaint deletes the row and keeps a hashed suppres
 - **A7.** "New since your last visit" compares first-seen time with the previous visit.
   On a first visit nothing is marked.
 - **A8.** Hindi covers the interface. Job posts stay in their original language, and the
-  first interview questions are in English unless a role pack supplies Hindi.
+  interview questions are in English. The page says so in Hindi.
 - **A9.** With no backend configured, the newsletter is absent and only the guided
   interview is offered.

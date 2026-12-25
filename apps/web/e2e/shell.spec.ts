@@ -53,7 +53,7 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`no accessibility violations or overflow, ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize({ width: 320, height: 700 })
-    for (const path of ['./', 'profile/', 'saved/', 'privacy/', 'settings/', 'hi/', 'nope/', 'staging/', './?q=zzz']) {
+    for (const path of ['./', 'profile/', 'saved/', 'practice/', 'privacy/', 'settings/', 'hi/', 'nope/', 'staging/', './?q=zzz']) {
       await page.goto(path)
       await page.getByRole('heading', { level: 1 }).waitFor()
       expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([])

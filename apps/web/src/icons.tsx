@@ -4,6 +4,8 @@ const paths = {
   saved: 'M7 4h10v16l-5-4-5 4z',
   profile: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20c.5-3.500 3.500-5 7-5s6.500 1.500 7 5',
   practice: 'M5 5h14v11h-7l-4 4v-4H5zM9 9h6M9 12h4',
+  microphone: 'M12 4a2.500 2.500 0 0 1 2.500 2.500v5a2.500 2.500 0 0 1-5 0v-5A2.500 2.500 0 0 1 12 4zM6 11a6 6 0 0 0 12 0M12 17v3',
+  stop: 'M7 7h10v10H7z',
   settings: 'M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4',
   privacy: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z',
   close: 'M6 6l12 12M18 6L6 18',

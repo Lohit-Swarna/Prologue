@@ -1,3 +1,7 @@
 packages:
   - apps/*
   - packages/*
+# The speech library lists these for use outside a browser. The site never runs them, and they are large.
+overrides:
+  '@huggingface/transformers>onnxruntime-node': '-'
+  '@huggingface/transformers>sharp': '-'
