@@ -4,7 +4,7 @@ if (!site) throw new Error('Usage: node scripts/check-live.mjs <site URL>')
 
 async function problems() {
   const found = []
-  for (const [page, status] of [['', 200], ['privacy/', 200], ['hi/', 200], ['staging/', 200], ['settings/', 404]]) {
+  for (const [page, status] of [['', 200], ['privacy/', 200], ['hi/', 200], ['staging/', 200], ['practice/', 200], ['hi/settings/', 200], ['nope/', 404]]) {
     const url = new URL(page, site)
     const response = await fetch(url)
     const html = await response.text()

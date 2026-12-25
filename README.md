@@ -32,10 +32,30 @@ JOBS_STATE=$PWD/state pnpm build
 
 `pnpm run site && pnpm serve` builds production and staging together and serves them as Pages would.
 
+## How it works
+
+```mermaid
+flowchart LR
+  boards[Company job boards] -->|every 30 minutes| collect[Collect jobs<br>GitHub Actions]
+  collect --> data[(data branch)]
+  data --> build[Build and test<br>GitHub Actions]
+  packs[Interview questions] --> build
+  model[Speech model] --> build
+  build --> pages[GitHub Pages]
+  pages --> browser[Your browser]
+  browser --- private[(CV facts, answers,<br>saved jobs: only here)]
+```
+
+There is no server. Reasons for each choice are in [`docs/decisions`](docs/decisions).
+
 ## Deploy
 
 In the repository, set **Settings > Pages > Source** to **GitHub Actions**. A push to `main` or
-`staging` then publishes both.
+`staging` then publishes both. To run your own copy, see [self-hosting](docs/self-hosting.md).
+
+## Help
+
+[Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [security](SECURITY.md), [changelog](CHANGELOG.md) and [legal notes](docs/legal-notes.md).
 
 ## Licence
 

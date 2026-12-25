@@ -3,8 +3,10 @@ import type { Language } from './locales.ts'
 export type PageName = 'home' | 'job' | 'profile' | 'practice' | 'saved' | 'privacy' | 'settings' | 'missing'
 const paths: Record<string, PageName> = { '': 'home', profile: 'profile', practice: 'practice', saved: 'saved', privacy: 'privacy', settings: 'settings' }
 
-/** Pages prerendered for search engines and first paint. Everything else uses the app shell. */
+/** Pages prerendered for search engines and first paint. */
 export const publicPages = ['', 'privacy/', 'hi/', 'hi/privacy/']
+/** Pages drawn in the browser. Each still has its own file, or the server would answer "not found". */
+export const appPages = ['practice/', 'profile/', 'saved/', 'settings/'].flatMap((p) => [p, `hi/${p}`])
 
 /** `pathname` is relative to the site's base and starts with "/". */
 export function parseRoute(pathname: string): { language: Language; page: PageName; jobId: string | null } {
