@@ -10,7 +10,7 @@ These are open questions, not legal advice. **The project does not claim to comp
 
 ## Personal data
 
-Today nothing a person enters reaches us. Their profile, CV facts, answers and saved jobs are kept in their own browser. Speech becomes text on their device.
+On the live site, nothing a person enters reaches us. Their profile, CV facts, answers and saved jobs are kept in their own browser. Speech becomes text on their device.
 
 GitHub hosts the site and sees visitors' internet addresses, as any host does. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
@@ -24,5 +24,9 @@ GitHub hosts the site and sees visitors' internet addresses, as any host does. S
 **Email.** Before it is switched on: consent by a separate, clear choice and a confirmation link, one-click leaving, and a sender's address.
   *Open:* what India's rules ask of a free newsletter, and how [EU Directive 2002/58/EC](https://eur-lex.europa.eu/eli/dir/2002/58/oj), Article 13, applies to it.
 
-**AI interview.** Answers would be sent to an AI provider, after the person is told. Its report is practice for the person and must never reach an employer.
+**AI interview.** Built, and off on the live site. Where it is on, answers go through a Supabase function to Anthropic, after the person is told and chooses it. Anthropic may keep them for up to 30 days. Our database keeps a daily count under a keyed hash of the internet address, and no answers. A count is removed when the next interview starts after it is a day old. The report is practice for the person and never reaches an employer.
+  *Open:* what consent and which contracts with Supabase and Anthropic a person running it needs, above all for people under 18.
   *Open:* whether the [EU AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) treats a practice tool that no employer sees differently from hiring tools.
+
+**Online voice.** Built, and off on the live site. Where it is on, a person who chooses it sends their voice through a Supabase function to ElevenLabs, which may keep it, and may train on it unless the account's owner has turned that off. Its [terms](https://elevenlabs.io/terms-of-use) allow only adults, and free accounts only non-commercial use. People confirm that they are 18 or older, and nobody checks.
+  *Open:* whether confirming an age by ticking a box is enough, and whether a voice sent this way counts as biometric data anywhere.

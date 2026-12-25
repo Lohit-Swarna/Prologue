@@ -5,8 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { Icon, Mascot } from '../icons.tsx'
 import { useJobs } from '../jobs-data.ts'
-import en from '../locales/profile.en.json'
-import hi from '../locales/profile.hi.json'
 import { edit, PlaceChips, ProfilePanel } from '../ProfilePanel.tsx'
 import { send, useMatch, useSetup } from '../profile.ts'
 import { parseRoute, pathTo } from '../routes.ts'
@@ -167,9 +165,7 @@ function Conversation({ state }: { state: Setup }) {
 }
 
 export default function Profile() {
-  const { t, i18n } = useTranslation('profile')
-  const { language } = parseRoute(useLocation().pathname)
-  if (!i18n.hasResourceBundle(language, 'profile')) i18n.addResourceBundle(language, 'profile', language === 'hi' ? hi : en)
+  const { t } = useTranslation('profile')
   const { value: state, ready, saving } = useSetup()
   const sheet = useRef<HTMLDialogElement>(null)
   return (

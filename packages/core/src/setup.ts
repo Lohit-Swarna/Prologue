@@ -1,4 +1,4 @@
-import { cvSections, type CvFacts } from './cv.ts'
+import { cvSections, type CvFacts } from './cv-facts.ts'
 import { cities, emptyProfile, personStages, targetRoles, type Profile } from './matching.ts'
 
 export const cvProblems = ['type', 'size', 'encrypted', 'scanned', 'empty', 'broken', 'load'] as const

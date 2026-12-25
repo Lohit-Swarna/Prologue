@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { cleanSpeech, cutAt, isSilent, joinSpeech, loudness, SPEECH_RATE } from './index.ts'
+import { cleanSpeech, cutAt, isSilent, joinSpeech, loudness, SPEECH_RATE, toPcm, voiceFile } from './index.ts'
 
 const sound = (seconds: number, level = 0.1) => Float32Array.from({ length: seconds * SPEECH_RATE }, (_, i) => level * Math.sin(i / 5))
 const join = (...parts: Float32Array[]) => {
@@ -28,4 +28,13 @@ it('drops sound marks and runaway repetition, but keeps ordinary words', () => {
 })
 it('adds speech after what is written', () => {
   expect([joinSpeech('', 'Hi.'), joinSpeech('A', 'b'), joinSpeech('A\n', 'b'), joinSpeech('A', '')]).toEqual(['Hi.', 'A b', 'A\nb', 'A'])
+})
+
+it('makes sound half the size, and never louder than it can be', () => {
+  expect([...new Int16Array(toPcm(new Float32Array([0, 0.5, 1, -1, 2])).buffer)]).toEqual([0, 16384, 32767, -32767, 32767])
+})
+it('gives each text its own file name, always the same', () => {
+  expect(voiceFile('What happened in the end?')).toMatch(/^[0-9a-f]{16}$/)
+  expect(voiceFile('What happened in the end?')).toBe(voiceFile('What happened in the end?'))
+  expect(voiceFile('What happened in the end?')).not.toBe(voiceFile('What happened in the end'))
 })

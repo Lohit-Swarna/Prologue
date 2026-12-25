@@ -29,6 +29,13 @@ describe('missingFrom', () => {
     expect(missingFrom(`${long}, and I’m the one who made the basket`, all, [])).toBe('reason')
     expect(missingFrom(`${long}, and I made the basket because it was needed`, all, [])).toBe('result')
   })
+  it('only looks at the length of an answer in another language', () => {
+    const spanish = 'Hice la página de la tienda con dos amigos '.repeat(4)
+    expect(missingFrom(spanish, all, [], 'es')).toBeNull()
+    expect(missingFrom(spanish, all, [])).not.toBeNull()
+    expect(missingFrom('ページを作りました。', all, [], 'ja')).toBe('example')
+    expect(missingFrom('友だち二人と小さな店のページを作りました。'.repeat(4), all, [], 'ja')).toBeNull()
+  })
   it('only looks at the length of an answer in Hindi', () => {
     expect(missingFrom('मैंने एक वेबसाइट बनाई', all, [])).toBe('example')
     expect(missingFrom('मैंने कॉलेज के लिए एक वेबसाइट बनाई '.repeat(5), all, [])).toBeNull()
@@ -106,6 +113,13 @@ describe('interview', () => {
   it('pitches questions at the stage', () => expect([levelOf('student'), levelOf('returning'), levelOf('senior'), levelOf('lead')]).toEqual(['starting', 'working', 'senior', 'lead']))
 })
 
+describe('speech written down online', () => {
+  it('can move to the device in the middle of an interview', () => {
+    const online = startInterview({ id: 'a', now: 0, length: 'short', extraTime: false, stage: 'student', role: 'frontend', questions: [], voice: 'token' })
+    expect([online.voice, online.session, interview(online, { type: 'voiceHere' }).voice]).toEqual(['token', null, null])
+  })
+})
+
 describe('saving', () => {
   it('comes back paused after a refresh, with everything written so far', () => {
     const s = run(start(), ...say('Hi'), ...say('A page.'), { type: 'draft', text: 'Half' })
@@ -122,7 +136,7 @@ describe('saving', () => {
     expect(restorePast([start()])).toEqual([])
   })
   it('keeps the choices made last time', () => {
-    const prefs = { length: 'full', extraTime: true, aloud: true }
+    const prefs = { ai: true, own: true, online: true, length: 'full', extraTime: true, aloud: true }
     expect(restorePractice({ prefs })).toEqual({ current: null, prefs })
   })
   it('accepts nothing that is not an interview', () => {
@@ -136,5 +150,42 @@ describe('saving', () => {
       phase: 'review', ended: 'covered', length: 'short', activeMs: 0, note: '', covered: { x: [1] }, turns: [{ question: 'x', text: 'ok', follow: null }],
       questions: [{ kind: 'core', skill: 'react', points: ['a', 'c'], follow: ['part'] }],
     })
+  })
+})
+
+describe('with an AI', () => {
+  const quote = 'I made the basket part'
+  const judgement = { score: 4 as const, quote, worked: 'w', missing: 'm', stronger: 's', practise: 'p' }
+  const asked = () => run(start({ session: 'signed' }), ...say('Hi'), ...say('A page.'))
+  it('waits for the words of a follow-up that the state machine chose', () => {
+    expect(asked()).toMatchObject({ follow: 'example', wording: { is: 'waiting' } })
+    const s = run(asked(), { type: 'worded', text: 'Which page?', turn: 2 })
+    expect(s.wording).toEqual({ is: 'ready', text: 'Which page?' })
+    expect(run(s, ...say(complete)).turns.at(-1)).toMatchObject({ follow: 'example', asked: 'Which page?' })
+  })
+  it('asks the prepared follow-up when none come, or they come late', () => {
+    expect(run(asked(), { type: 'worded', text: null, turn: 2 })).toMatchObject({ follow: 'example', wording: null })
+    const next = run(asked(), ...say('A shop.'))
+    expect(run(next, { type: 'worded', text: 'Which page?', turn: 2 })).toBe(next)
+    expect(run(start(), ...say('Hi'), ...say('A page.')).wording).toBeNull()
+  })
+  it('does not wait after a refresh', () => expect(restorePractice(JSON.parse(JSON.stringify({ current: asked() }))).current).toMatchObject({ follow: 'example', wording: null, session: 'signed' }))
+  const done = () => run(start({ session: 'signed' }), ...say('Hi'), ...say(complete), ...say(complete))
+  it('shows a level only with the person\'s own words', () => {
+    expect(run(done(), { type: 'judged', question: 'x', judgement }).judged).toEqual({ x: judgement })
+    expect(run(done(), { type: 'judged', question: 'x', judgement: { ...judgement, quote: 'I am the very best' } }).judged.x?.score).toBeNull()
+    expect(run(done(), { type: 'judged', question: 'nope', judgement }).judged).toEqual({})
+    const early = asked()
+    expect(run(early, { type: 'judged', question: 'x', judgement })).toBe(early)
+  })
+  it('lets someone mark feedback as wrong, and take that back', () => {
+    const s = run(done(), { type: 'judged', question: 'x', judgement }, { type: 'dispute', question: 'x' }, { type: 'dispute', question: 'y' })
+    expect(s.disputed).toEqual(['x'])
+    expect(run(s, { type: 'dispute', question: 'x' }).disputed).toEqual([])
+    expect(restorePast(JSON.parse(JSON.stringify([s])))).toEqual([s])
+  })
+  it('does not trust a level in a file', () => {
+    const s = { ...done(), judged: { x: { ...judgement, quote: 'made up by someone' }, y: { score: 9 } } }
+    expect(restorePast([s])[0]?.judged).toMatchObject({ x: { score: null }, y: { score: null } })
   })
 })

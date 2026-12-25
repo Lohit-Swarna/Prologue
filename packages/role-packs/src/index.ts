@@ -7,6 +7,7 @@ import { frontend } from './packs/frontend.ts'
 import { fullStack } from './packs/full-stack.ts'
 import { mobile } from './packs/mobile.ts'
 import { qa } from './packs/qa.ts'
+import { rubrics } from './packs/rubrics.ts'
 import { shared } from './packs/shared.ts'
 import { skillQuestions } from './packs/skills.ts'
 
@@ -55,6 +56,10 @@ export const MAX_SKILLS: Record<InterviewLength, number> = { full: 4, short: 1 }
 const coreCount: Record<InterviewLength, number> = { full: 3, short: 1 }
 
 export interface Plan { stage: PersonStage; role: TargetRole; length: InterviewLength; skills: { id: string; name: string }[]; seen: string[] }
+function aboutSkill(q: PackQuestion, skill: { id: string; name: string }): Question {
+  const named = (text: string) => text.replaceAll('{skill}', () => skill.name)
+  return { id: `${q.id}/${skill.id}`, kind: 'skill', skill: skill.id, text: named(q.text), points: q.points.map(named), follow: q.follow }
+}
 /** The questions for one interview. Those not asked in earlier interviews come first. */
 export function planQuestions({ stage, role, length, skills, seen }: Plan): Question[] {
   const level = levelOf(stage)
@@ -70,12 +75,42 @@ export function planQuestions({ stage, role, length, skills, seen }: Plan): Ques
     const q = choices.find((c) => !used.has(c.id)) ?? choices[0]
     if (!q) return []
     used.add(q.id)
-    const named = (text: string) => text.replaceAll('{skill}', () => skill.name)
-    return [{ id: id(q), kind: 'skill', skill: skill.id, text: named(q.text), points: q.points.map(named), follow: q.follow }]
+    return [aboutSkill(q, skill)]
   })
   return [
     { id: `warmup/${level}`, kind: 'warmup', skill: null, text: warmups[level], points: [], follow: [] },
     ...core.map(({ id, text, points, follow }): Question => ({ id, text, points, follow, kind: 'core', skill: null })),
     ...bySkill,
   ]
+}
+
+const rubricLines = /* @__PURE__ */ new Map(rubrics.trim().split(/\n(?=# )/).map((block): [string, string[]] => {
+  const [heading = '', ...rest] = block.trim().split('\n')
+  return [heading.slice(2), rest]
+}))
+/** What levels 1 to 5 look like for a role at a career stage. */
+export function rubricFor(role: TargetRole, stage: PersonStage): string[] {
+  const lines = rubricLines.get(`${role}/${levelOf(stage)}`)
+  if (lines?.length !== 5) throw new Error(`The rubric for ${role}, ${stage} is not complete`)
+  return lines
+}
+
+/**
+ * The prepared question with this id, or null. The backend uses it so that a visitor sends the id of a
+ * question and never its words. A skill counts only when `nameOf` knows it.
+ */
+export function questionById(id: string, role: TargetRole, stage: PersonStage, nameOf: (skill: string) => string | null): Question | null {
+  const level = levelOf(stage)
+  const core = [...allPacks[role], ...sharedPack].find((q) => q.id === id && q.level === level)
+  if (core) return { id, kind: 'core', skill: null, text: core.text, points: core.points, follow: core.follow }
+  const skill = skillPack.find((q) => q.level === level && id.startsWith(`${q.id}/`))
+  const name = skill && nameOf(id.slice(skill.id.length + 1))
+  return skill && name ? aboutSkill(skill, { id: id.slice(skill.id.length + 1), name }) : null
+}
+
+/** Every text the site reads aloud, so that it can be recorded ahead of time. With skills, also each question about each of them. */
+export function spokenTexts(skills: readonly string[]): string[] {
+  const packs = [...Object.values(allPacks).flat(), ...sharedPack].map((q) => q.text)
+  const about = skills.flatMap((name) => skillPack.map((q) => aboutSkill(q, { id: name, name }).text))
+  return [...new Set([...Object.values(warmups), ...Object.values(followText).flat(), ...packs, ...about])]
 }

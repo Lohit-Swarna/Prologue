@@ -8,8 +8,10 @@ boards, newest first, and keeps everything personal in your browser. There is no
 **Live:** [production](https://lohit-swarna.github.io/Prologue/) and [staging](https://lohit-swarna.github.io/Prologue/staging/)
 
 **Works now:** jobs, search and filters, CV reading in your browser, matching with reasons,
-practice interviews by typing or voice, a private tracker, light and dark themes, English and Hindi.
-**Not built yet:** AI interviews and email. See the [roadmap](docs/ROADMAP.md),
+practice interviews by typing or voice, a private tracker, light and dark themes, and seven languages:
+English, Hindi, Spanish, Portuguese, French, German and Japanese.
+**Built, but off on the live site:** an AI interviewer with feedback, for people who [add their own key](docs/self-hosting.md). Its judgement is [not measured yet](docs/evals.md).
+**Not built yet:** email. See the [roadmap](docs/ROADMAP.md),
 [product spec](docs/product-spec.md), [design](docs/design.md), [job sources](docs/job-sources.md) and
 [how to add a company](docs/add-a-company.md) or [interview questions](docs/add-a-role-pack.md).
 
@@ -46,7 +48,7 @@ flowchart LR
   browser --- private[(CV facts, answers,<br>saved jobs: only here)]
 ```
 
-There is no server. Reasons for each choice are in [`docs/decisions`](docs/decisions).
+The live site has no server. The optional AI interview adds one function and a small database at Supabase. Reasons for each choice are in [`docs/decisions`](docs/decisions).
 
 ## Deploy
 

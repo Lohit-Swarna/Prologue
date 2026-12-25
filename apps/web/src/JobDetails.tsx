@@ -8,7 +8,7 @@ import { FitReasons } from './Fit.tsx'
 import { Icon } from './icons.tsx'
 import { CompanyTile, SaveButton } from './JobCard.tsx'
 import { useDetail } from './jobs-data.ts'
-import type { Language } from './locales.ts'
+import type { Language } from '@prologue/core'
 import { track, useTracker } from './tracker.ts'
 import { when } from './when.ts'
 

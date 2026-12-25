@@ -1,8 +1,10 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { languageIn, languageNames } from '@prologue/core'
+import { Suspense, useEffect, useRef, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { brand } from '../../../brand.config.ts'
 import { Icon, Mascot } from './icons.tsx'
+import { withTexts } from './with-texts.ts'
 import { LoadGuard } from './LoadGuard.tsx'
 import { Home } from './pages/Home.tsx'
 import { Missing } from './pages/Missing.tsx'
@@ -10,17 +12,22 @@ import { Privacy } from './pages/Privacy.tsx'
 import { parseRoute, pathTo } from './routes.ts'
 
 // Loaded when opened, to keep the first page small.
-const Profile = lazy(() => import('./pages/Profile.tsx'))
-const Practice = lazy(() => import('./pages/Practice.tsx'))
-const Saved = lazy(() => import('./pages/Saved.tsx'))
-const Settings = lazy(() => import('./pages/Settings.tsx'))
+const Profile = withTexts(() => import('./pages/Profile.tsx'))
+const Practice = withTexts(() => import('./pages/Practice.tsx'))
+const Saved = withTexts(() => import('./pages/Saved.tsx'))
+const Settings = withTexts(() => import('./pages/Settings.tsx'))
 const pages = { home: Home, job: Home, profile: Profile, practice: Practice, saved: Saved, privacy: Privacy, settings: Settings, missing: Missing }
 const links = [['home', 'jobs'], ['profile', 'profile'], ['practice', 'practice'], ['saved', 'saved'], ['settings', 'settings']] as const
+
+const never = () => () => undefined
+/** The first language the browser asks for that we have. Null while the page is still the prerendered one. */
+const wanted = () => navigator.languages.map((l) => languageIn(l.slice(0, 2))).find(Boolean) ?? null
 
 export function App() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const { language, page, jobId } = parseRoute(pathname)
+  const theirs = useSyncExternalStore(never, wanted, () => null)
   const main = useRef<HTMLElement>(null)
   const shown = useRef(page)
   const Page = pages[page]
@@ -43,6 +50,7 @@ export function App() {
         <div className="flex items-center justify-between gap-2 px-4 py-2 lg:block lg:px-2">
           <Link to={pathTo(language, 'home')} className="tap gap-2.5 font-display text-[1.6rem] tracking-[-0.03em]"><Mascot size={34} />{brand.name}</Link>
           {__DEPLOY_ENV__ === 'staging' && <p className="rounded-full bg-dawn px-3 py-1 text-sm text-on-dawn lg:mt-2 lg:inline-block">{t('staging')}</p>}
+          {theirs && theirs !== language && language === 'en' && page !== 'settings' && <a href={import.meta.env.BASE_URL + pathTo(theirs, page === 'job' || page === 'missing' ? 'home' : page).slice(1)} lang={theirs} className="link lg:mt-2">{languageNames[theirs].own}</a>}
         </div>
         <nav aria-label={t('nav.label')} className="max-lg:fixed max-lg:inset-x-3 max-lg:bottom-3 max-lg:z-20 max-lg:rounded-[24px] max-lg:border max-lg:border-line max-lg:bg-sheet max-lg:p-1.5 max-lg:shadow-float lg:mt-4">
           <ul className="flex lg:flex-col lg:gap-1">

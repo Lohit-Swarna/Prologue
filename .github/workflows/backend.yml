@@ -1,0 +1,37 @@
+name: Deploy backend
+# The AI interview's database and function. Runs only where a Supabase project is set. See docs/self-hosting.md.
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**', 'packages/core/**', 'packages/interviewer/**', 'packages/role-packs/**', 'packages/skills/**', 'pnpm-lock.yaml', .github/workflows/backend.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: backend
+  cancel-in-progress: false
+jobs:
+  ci:
+    if: ${{ vars.SUPABASE_PROJECT != '' }}
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:backend
+      - run: npm install --prefix "$RUNNER_TEMP/supabase" --no-save supabase@3.8.0
+      - name: Update the database, then the function
+        env:
+          PROJECT: ${{ vars.SUPABASE_PROJECT }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          cli="$RUNNER_TEMP/supabase/node_modules/.bin/supabase"
+          "$cli" db push --remote="$PROJECT" --yes
+          "$cli" functions deploy interview --remote="$PROJECT" --use-api --yes

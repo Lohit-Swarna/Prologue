@@ -16,7 +16,11 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run --coverage",
     "e2e": "pnpm --filter @prologue/web e2e",
-    "size": "node scripts/check-size.mjs"
+    "size": "node scripts/check-size.mjs",
+    "build:backend": "pnpm --filter @prologue/backend build",
+    "test:database": "scripts/test-database.sh",
+    "record": "node scripts/record-questions.mjs",
+    "eval": "pnpm --silent --filter @prologue/evals eval"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -18,6 +18,29 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+  backend:
+    # The AI interview's limits in a real database, and the function in Deno, as Supabase runs it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:backend
+      - name: Start PostgreSQL
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends postgresql-16 postgresql-16-pgtap
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "alter user postgres password 'postgres'"
+      - run: pnpm test:database
+      - run: npm install --prefix "$RUNNER_TEMP/deno" --no-save deno@2.9.10
+      - run: node scripts/test-backend.mjs
+        env: { DENO: "${{ runner.temp }}/deno/node_modules/.bin/deno" }
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -39,6 +62,9 @@ jobs:
       - run: pnpm run site
         env:
           JOBS_STATE: ${{ github.workspace }}/state
+          # Staging gets an AI interviewer and production does not, so that both kinds of site are tested.
+          STAGING_INTERVIEW_URL: https://interviewer.example/interview
+          ONLINE_VOICE: 'true'
           SPEECH_MIRROR: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - run: pnpm run size
       - run: pnpm --filter @prologue/web exec playwright install --with-deps ${{ matrix.browser }}

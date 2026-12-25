@@ -3,6 +3,7 @@ import { followUpText } from '@prologue/role-packs'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Mascot } from './icons.tsx'
+import { wordsFor } from './ai.ts'
 import { act } from './practice.ts'
 import { parseRoute } from './routes.ts'
 import { speaker, useCanSpeak } from './speaker.ts'
@@ -34,7 +35,7 @@ function Asking({ interview, aloud }: { interview: Interview; aloud: boolean }) 
   const { t } = useTranslation('practice')
   const { id, follow, turns, at, questions } = interview
   const question = questions[at]
-  const text = follow ? followUpText(follow, turns.length) : (question?.text ?? '')
+  const text = follow ? (interview.wording?.is === 'ready' ? interview.wording.text : followUpText(follow, turns.length)) : (question?.text ?? '')
   const [draft, setDraft] = useState(interview.draft)
   const [empty, setEmpty] = useState(false)
   const [speaking, setSpeaking] = useState(false)
@@ -81,13 +82,28 @@ function Asking({ interview, aloud }: { interview: Interview; aloud: boolean }) 
       <textarea id="answer" ref={box} value={draft} onChange={(e) => write(e.target.value)} rows={5} maxLength={8000} placeholder={t('placeholder')} aria-describedby="answer-help"
         className="mt-2 block w-full resize-y rounded-[24px] border border-field bg-sheet p-5 text-lg/relaxed placeholder:text-quiet" />
       <p id="answer-help" role="alert" className="mt-2 empty:hidden">{empty ? t('needAnswer') : ''}</p>
-      {voiceSupported && <div className="mt-3"><VoiceInput /></div>}
+      {voiceSupported && <div className="mt-3"><VoiceInput online={interview.voice !== null} toDevice={() => { voice.expect(interview.answersIn); act(id, { type: 'voiceHere' }) }} /></div>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" className="button-main px-8" onClick={() => void send()}>{t('send')}</button>
         <button type="button" className="button" onClick={() => { voice.drop(); act(id, { type: 'skip', now: Date.now() }) }}>{t('skip')}</button>
       </div>
     </>
   )
+}
+
+/** While the AI puts a follow-up into words. If that takes too long, the prepared one is asked. */
+function Thinking({ interview }: { interview: Interview }) {
+  const { t } = useTranslation('practice')
+  const ask = useEffectEvent((signal: AbortSignal) => {
+    const { id, follow, turns } = interview
+    if (follow) void wordsFor(interview, follow, signal).then((text) => { if (!signal.aborted) act(id, { type: 'worded', text, turn: turns.length }) })
+  })
+  useEffect(() => {
+    const stop = new AbortController()
+    ask(stop.signal)
+    return () => stop.abort()
+  }, [])
+  return <div className="mt-6 flex items-center gap-4 sm:mt-12 sm:gap-6"><Mascot size={56} mood="thinking" /><p role="status" className="text-lg text-quiet">{t('ai.thinking')}</p></div>
 }
 
 export function InterviewRoom({ interview, aloud }: { interview: Interview; aloud: boolean }) {
@@ -106,6 +122,7 @@ export function InterviewRoom({ interview, aloud }: { interview: Interview; alou
     // However the answering ends, the microphone does not stay on.
     return () => { clearInterval(timer); void voice.stop() }
   }, [id, answering])
+  useEffect(() => voice.expect(interview.answersIn, interview.voice), [interview.answersIn, interview.voice])
   // Going to another page of the site pauses. The clock would otherwise run with nobody there.
   useEffect(() => () => {
     if (parseRoute(location.pathname.slice(import.meta.env.BASE_URL.length - 1)).page !== 'practice') act(id, { type: 'pause', now: Date.now() })
@@ -120,7 +137,7 @@ export function InterviewRoom({ interview, aloud }: { interview: Interview; alou
         </div>
         <button type="button" className="button" onClick={() => act(id, { type: 'pause', now: Date.now() })}>{t('pause')}</button>
       </div>
-      <Asking key={`${at}-${turns.length}-${follow}`} interview={interview} aloud={aloud} />
+      {interview.wording?.is === 'waiting' ? <Thinking key={turns.length} interview={interview} /> : <Asking key={`${at}-${turns.length}-${follow}`} interview={interview} aloud={aloud} />}
     </div>
   )
 }
