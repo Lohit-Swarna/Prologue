@@ -5,7 +5,7 @@ Each source was called for real, without a key. Counts are from that day and wil
 | Source | Tested with | Result | Date field | Decision |
 |---|---|---|---|---|
 | Greenhouse job board API | `groww` | 200, 8 jobs, all in India | `first_published` (also `updated_at`, which is not a posting date) | Use, carefully |
-| Lever postings API | `cred` | 200, 15 jobs, 14 in India | `createdAt`, in milliseconds. Creation is not proven to be publication | Use, once its terms are read |
+| Lever postings API | `cred` | 200, 15 jobs, 14 in India | `createdAt`, in milliseconds. Creation is not proven to be publication | Use, carefully |
 | Ashby job posting API | `openai` | 200, 878 jobs, 11 in India. Pay ranges where published. 15 MB response | `publishedAt` | Use, carefully |
 | Remotive API | whole feed | 200, only 12 jobs, none mentioning India | `publication_date` | Allowed with conditions. Low value: optional |
 | Arbeitnow API | page 1 | 200, 300 jobs, 1 mentioning India, mostly Germany | `created_at`, in seconds | **Do not use** |
@@ -35,13 +35,15 @@ application needs authentication. "Requests may be rate limited for security and
 page". `publishedAt` is when the job was **last** published, so a republished job looks new.
 First-seen time is kept as a check on that.
 
-**Open question for both.** These docs are written for employers building their own careers page.
+**Open question.** These docs are written for employers building their own careers page.
 They neither permit nor forbid a third party listing the jobs. That is not the same as permission.
 To stay careful, the site will store only facts and a short extract, link to the original job,
 name the source, keep requests low, and remove a company on request.
 
-**Lever** ([postings-api](https://github.com/lever/postings-api)). The endpoint was tested but its
-documentation has **not been read**, so no Lever adapter should go live yet.
+**Lever** ([postings-api](https://github.com/lever/postings-api), read 2026-12-25). "This API is designed to
+help you create a job site", and "all job postings in the `published` state are publicly viewable".
+It advises sending applicants to Lever's own form, which this site does. `createdAt` is returned
+but not documented. Third-party listing is neither permitted nor forbidden, as above.
 
 ## Companies with live jobs in India
 

@@ -1,10 +1,16 @@
 # Prologue
 
-A free, open-source site for people looking for work in tech. The plan: real jobs, latest
-first, matched to your stack in your browser, with a practice interview. There is no company side.
+A free, open-source site for people looking for work in tech. It shows real jobs from company job
+boards, newest first, and keeps everything personal in your browser. There is no company side.
 
-**Status:** early. The site shell, themes, English and Hindi work. It does not collect jobs yet.
-See the [product spec](docs/product-spec.md) and [design](docs/design.md).
+![Home page](docs/design/home.png)
+
+**Live:** [production](https://lohit-swarna.github.io/Prologue/) and [staging](https://lohit-swarna.github.io/Prologue/staging/)
+
+**Works now:** jobs, search and filters, a private tracker, light and dark themes, English and Hindi.
+**Not built yet:** CV reading, matching, practice interviews and email. See the
+[product spec](docs/product-spec.md), [design](docs/design.md), [job sources](docs/job-sources.md) and
+[how to add a company](docs/add-a-company.md).
 
 ## Run it
 
@@ -14,6 +20,13 @@ Needs Node 22.22 or later, and pnpm 10.
 git clone https://github.com/lohit-swarna/prologue && cd prologue
 pnpm install
 pnpm dev
+```
+
+A fresh copy has no jobs. To collect them (about a minute), and use them in any build:
+
+```sh
+node packages/jobs/src/collect.ts state
+JOBS_STATE=$PWD/state pnpm build
 ```
 
 `pnpm run site && pnpm serve` builds production and staging together and serves them as Pages would.
