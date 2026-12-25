@@ -7,8 +7,9 @@ boards, newest first, and keeps everything personal in your browser. There is no
 
 **Live:** [production](https://lohit-swarna.github.io/Prologue/) and [staging](https://lohit-swarna.github.io/Prologue/staging/)
 
-**Works now:** jobs, search and filters, a private tracker, light and dark themes, English and Hindi.
-**Not built yet:** CV reading, matching, practice interviews and email. See the
+**Works now:** jobs, search and filters, CV reading in your browser, matching with reasons, a private
+tracker, light and dark themes, English and Hindi.
+**Not built yet:** practice interviews and email. See the
 [product spec](docs/product-spec.md), [design](docs/design.md), [job sources](docs/job-sources.md) and
 [how to add a company](docs/add-a-company.md).
 

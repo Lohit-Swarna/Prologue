@@ -11,7 +11,7 @@ const siteUrl = process.env.SITE_URL ?? defaultSiteUrl
 const template = await readFile(path.join(dist, 'index.html'), 'utf8')
 
 const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; " +
-  "connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"
+  "connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"
 const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 const noindex = '<meta name="robots" content="noindex" />'
 const withCsp = template.replace('<!--csp-->', `<meta http-equiv="Content-Security-Policy" content="${csp}" />`)

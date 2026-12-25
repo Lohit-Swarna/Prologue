@@ -1,0 +1,28 @@
+Meera Example
+Computer Science student, Pune
+meera@example.com | github.com/example
+
+EDUCATION
+B.Tech in Computer Science, Example Institute of Technology, Pune
+Aug 2023 - May 2027
+Coursework: Data Structures, Operating Systems, Database Systems (SQL)
+
+PROJECTS
+Mess Menu App (React, Node.js, MongoDB)
+Built a web app that 300 hostel students use to see and rate meals.
+Bus Tracker (Python, Flask)
+Shows live bus positions on a map. Deployed with Docker.
+
+INTERNSHIP
+Web Development Intern, Example Labs
+May 2026 - Jul 2026
+Fixed bugs in a React dashboard and wrote Jest tests.
+
+OPEN SOURCE
+Merged 4 pull requests into a TypeScript charting library.
+
+TECHNICAL SKILLS
+JavaScript, TypeScript, React, Node.js, Python, SQL, Git
+
+ACHIEVEMENTS
+Finalist, Example Hackathon 2025

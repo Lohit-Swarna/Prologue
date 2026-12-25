@@ -1,8 +1,10 @@
+import type { Match } from '@prologue/core'
 import type { JobSummary } from '@prologue/jobs/types'
 import { skillName } from '@prologue/skills/names'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { FitReasons } from './Fit.tsx'
 import { Icon } from './icons.tsx'
 import { CompanyTile, SaveButton } from './JobCard.tsx'
 import { useDetail } from './jobs-data.ts'
@@ -12,7 +14,7 @@ import { when } from './when.ts'
 
 const platforms = { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby' }
 
-export function JobDetails({ job, now, language, back }: { job: JobSummary; now: number | null; language: Language; back: { pathname: string; search: string } }) {
+export function JobDetails({ job, now, language, back, match }: { match: Match | null; job: JobSummary; now: number | null; language: Language; back: { pathname: string; search: string } }) {
   const { t } = useTranslation()
   const { status, detail } = useDetail(job.id)
   const saved = useTracker().entries[job.id]
@@ -40,6 +42,7 @@ export function JobDetails({ job, now, language, back }: { job: JobSummary; now:
         <button type="button" className="button" onClick={() => void track(job, { hidden: !saved?.hidden })}><Icon name="hide" />{saved?.hidden ? t('jobs.undo') : t('jobs.hide')}</button>
       </div>
       <p role="status" className="mt-2 text-quiet empty:hidden">{saved?.hidden ? t('jobs.hiddenNote') : ''}</p>
+      {match && <FitReasons match={match} />}
       <h2 className="mt-8 font-sans text-base font-semibold tracking-normal">{t('jobs.skills')}</h2>
       {job.skills.length ? (
         <ul className="mt-2 flex flex-wrap gap-1.5">{job.skills.map((s) => <li key={s} className="tag text-base">{skillName(s)}</li>)}</ul>

@@ -1,0 +1,24 @@
+Arjun Example
+Senior Backend Engineer
+Bengaluru, India | arjun@example.com
+
+SUMMARY
+Backend engineer who builds payment systems that stay up.
+
+PROFESSIONAL EXPERIENCE
+Senior Backend Engineer, Example Payments
+Mar 2021 - Present
+Designed Go services on Kubernetes that settle 2 million payments a day.
+Moved batch jobs to Kafka and cut settlement time from hours to minutes.
+Backend Engineer, Example Retail
+Jun 2017 - Feb 2021
+Built Java and Spring Boot microservices with PostgreSQL and Redis.
+Software Engineering Intern, Example Startup
+Jan 2017 - May 2017
+Wrote Python scripts.
+
+EDUCATION
+B.E. in Information Science, Example College, 2013 - 2017
+
+SKILLS
+Go, Java, Kafka, Kubernetes, PostgreSQL, Redis, AWS, Terraform, gRPC

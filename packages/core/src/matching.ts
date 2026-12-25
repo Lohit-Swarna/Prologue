@@ -1,0 +1,84 @@
+import { inCity } from './filters.ts'
+import { jobPlace, type JobRole, type JobStage } from './job-facts.ts'
+
+export const personStages = ['student', 'intern', 'fresher', 'early', 'mid', 'senior', 'lead', 'switching', 'returning'] as const
+export type PersonStage = (typeof personStages)[number]
+export type TargetRole = Exclude<JobRole, 'other'>
+export const targetRoles = ['frontend', 'backend', 'full-stack', 'mobile', 'data', 'ai-ml', 'devops', 'qa'] as const satisfies readonly TargetRole[]
+/** "india" means anywhere in India. */
+export const cities = ['india', 'bengaluru', 'hyderabad', 'pune', 'mumbai', 'delhi-ncr', 'chennai', 'kolkata'] as const
+export type City = (typeof cities)[number]
+
+export interface Profile { stage: PersonStage | null; role: TargetRole | null; skills: string[]; cities: City[]; remote: boolean }
+export const emptyProfile: Profile = { stage: null, role: null, skills: [], cities: [], remote: false }
+
+/** Job stages that suit a person, and those one step away. Anything else does not fit. */
+const suits: Record<PersonStage, { fit: JobStage[]; near: JobStage[] }> = {
+  student: { fit: ['intern'], near: ['fresher'] },
+  intern: { fit: ['intern', 'fresher'], near: ['early'] },
+  fresher: { fit: ['fresher', 'intern'], near: ['early'] },
+  early: { fit: ['early'], near: ['fresher', 'mid'] },
+  mid: { fit: ['mid'], near: ['early', 'senior'] },
+  senior: { fit: ['senior'], near: ['mid', 'lead'] },
+  lead: { fit: ['lead', 'senior'], near: [] },
+  switching: { fit: ['fresher', 'early'], near: ['intern', 'mid'] },
+  returning: { fit: ['early', 'mid'], near: ['fresher', 'senior'] },
+}
+/** People new to the field. A job that names no stage usually wants experience they do not have. */
+const starting: PersonStage[] = ['student', 'intern', 'fresher']
+
+const related: Record<TargetRole, JobRole[]> = {
+  frontend: ['full-stack'], backend: ['full-stack', 'devops'], 'full-stack': ['frontend', 'backend'], mobile: ['frontend'],
+  data: ['ai-ml', 'backend'], 'ai-ml': ['data'], devops: ['backend'], qa: [],
+}
+
+export interface MatchableJob { places: string[]; india: boolean; remote: boolean; stage: JobStage | null; role: JobRole; skills: string[]; postedAt: string | null; firstSeen: string }
+export type Fit = 'good' | 'possible' | 'low'
+export interface Match {
+  fit: Fit
+  matching: string[]
+  missing: string[]
+  stage: 'fits' | 'near' | 'far' | 'unknown'
+  place: boolean
+  /** Only for sorting. It is never shown, because it means nothing by itself. */
+  score: number
+}
+
+function placeSuits(profile: Profile, job: MatchableJob): boolean {
+  if (profile.remote && job.remote && (job.india || jobPlace(job.places).openRemote)) return true
+  if (!profile.cities.length) return !profile.remote && (job.india || job.remote)
+  return profile.cities.some((city) => (city === 'india' ? job.india : inCity(job.places, city)))
+}
+
+/**
+ * How well a job suits a person, and why. The same profile and job always give the same answer.
+ * `implied` adds skills that others include, so someone who knows React is not told they lack JavaScript.
+ */
+export function matchJob(profile: Profile, job: MatchableJob, implied: (ids: string[]) => string[]): Match {
+  const known = new Set(implied(profile.skills))
+  const matching = job.skills.filter((s) => known.has(s))
+  const missing = job.skills.filter((s) => !known.has(s))
+  const share = job.skills.length ? matching.length / job.skills.length : 0
+  const suit = profile.stage && suits[profile.stage]
+  const stage = !job.stage || !suit ? 'unknown' : suit.fit.includes(job.stage) ? 'fits' : suit.near.includes(job.stage) ? 'near' : 'far'
+  const place = placeSuits(profile, job)
+  const sameRole = !profile.role || job.role === profile.role
+  const roleSuits = sameRole || job.role === 'other' || (profile.role !== null && related[profile.role].includes(job.role))
+
+  const enoughSkills = matching.length >= 3 || (matching.length >= 1 && share >= 0.4)
+  const someSkills = matching.length > 0 || (!job.skills.length && sameRole && profile.role !== null)
+  const unknownIsRisky = stage === 'unknown' && profile.stage !== null && starting.includes(profile.stage)
+  let fit: Fit = 'low'
+  if (place && roleSuits && stage !== 'far' && someSkills && !unknownIsRisky) fit = stage === 'fits' && enoughSkills ? 'good' : 'possible'
+  const rank = { good: 2, possible: 1, low: 0 }[fit]
+  const score = rank * 1000 + (stage === 'fits' ? 60 : stage === 'near' ? 20 : 0) + (sameRole ? 40 : 0) + Math.round(share * 60) + Math.min(matching.length, 8) * 5
+  return { fit, matching, missing, stage, place, score }
+}
+
+/** Best match first, then newest. Used only when a person chooses this order. */
+export function byBestMatch<J extends MatchableJob>(jobs: J[], match: (job: J) => Match): J[] {
+  const time = (j: J) => j.postedAt ?? j.firstSeen
+  return jobs.map((job) => ({ job, score: match(job).score }))
+    .sort((a, b) => b.score - a.score || time(b.job).localeCompare(time(a.job)))
+    .map(({ job }) => job)
+}

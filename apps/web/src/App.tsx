@@ -1,17 +1,20 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { brand } from '../../../brand.config.ts'
 import { Icon, Mascot } from './icons.tsx'
+import { LoadGuard } from './LoadGuard.tsx'
 import { Home } from './pages/Home.tsx'
 import { Missing } from './pages/Missing.tsx'
 import { Privacy } from './pages/Privacy.tsx'
-import { Saved } from './pages/Saved.tsx'
-import { Settings } from './pages/Settings.tsx'
 import { parseRoute, pathTo } from './routes.ts'
 
-const pages = { home: Home, job: Home, saved: Saved, privacy: Privacy, settings: Settings, missing: Missing }
-const links = [['home', 'jobs'], ['saved', 'saved'], ['settings', 'settings'], ['privacy', 'privacy']] as const
+// Loaded when opened, to keep the first page small.
+const Profile = lazy(() => import('./pages/Profile.tsx'))
+const Saved = lazy(() => import('./pages/Saved.tsx'))
+const Settings = lazy(() => import('./pages/Settings.tsx'))
+const pages = { home: Home, job: Home, profile: Profile, saved: Saved, privacy: Privacy, settings: Settings, missing: Missing }
+const links = [['home', 'jobs'], ['profile', 'profile'], ['saved', 'saved'], ['settings', 'settings']] as const
 
 export function App() {
   const { t } = useTranslation()
@@ -55,10 +58,11 @@ export function App() {
             })}
           </ul>
         </nav>
-        <a href={brand.repoUrl} className="mt-auto flex min-h-12 items-center gap-3 rounded-[18px] px-4 text-quiet hover:text-ink max-lg:hidden"><Icon name="code" />{t('nav.source')}</a>
+        <Link to={pathTo(language, 'privacy')} aria-current={page === 'privacy' ? 'page' : undefined} className="mt-auto flex min-h-12 items-center gap-3 rounded-[18px] px-4 text-quiet hover:text-ink aria-[current]:bg-soft aria-[current]:font-medium aria-[current]:text-ink max-lg:hidden"><Icon name="privacy" />{t('nav.privacy')}</Link>
+        <a href={brand.repoUrl} className="flex min-h-12 items-center gap-3 rounded-[18px] px-4 text-quiet hover:text-ink max-lg:hidden"><Icon name="code" />{t('nav.source')}</a>
       </header>
       <main id="main" ref={main} tabIndex={-1} className="min-h-dvh rounded-t-[28px] bg-sheet px-2 pt-8 pb-32 outline-none sm:px-6 lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[28px] lg:p-8 [&>div]:px-0">
-        <Page />
+        <LoadGuard key={page === 'job' ? 'home' : page} message={t('loadFailed')} retry={t('jobs.retry')}><Suspense fallback={<p role="status" className="p-8 text-quiet">{t('loading')}</p>}><Page /></Suspense></LoadGuard>
       </main>
     </div>
   )
