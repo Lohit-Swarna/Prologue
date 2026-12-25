@@ -1,6 +1,6 @@
 import { byBestMatch, filterJobs, filtersToRelax, noFilters, readFilters, relaxed, writeFilters, type Filters } from '@prologue/core'
 import { skillName } from '@prologue/skills/names'
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Mascot } from '../icons.tsx'
@@ -13,7 +13,9 @@ import { Search } from '../Search.tsx'
 import { previousVisit } from '../storage.ts'
 import { useTracker } from '../tracker.ts'
 import { useNow, when } from '../when.ts'
+import { withTexts } from '../with-texts.ts'
 
+const EmailCard = __NEWSLETTER_URL__ ? withTexts(() => import('../EmailCard.tsx')) : null
 const STEP = 25
 const STALE = 3 * 60 * 60 * 1000
 
@@ -103,6 +105,7 @@ export function Home() {
               </button>
             </div>
           )}
+          {EmailCard && started && <Suspense fallback={null}><EmailCard /></Suspense>}
           <ul className="mt-3">
             {found.slice(0, count).map((job) => (
               <JobCard key={job.id} job={job} match={match && match(job)} now={now} language={language} search={search} selected={job.id === jobId} isNew={visit !== null && job.firstSeen > visit} />

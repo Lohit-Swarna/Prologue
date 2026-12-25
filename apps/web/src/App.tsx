@@ -16,7 +16,8 @@ const Profile = withTexts(() => import('./pages/Profile.tsx'))
 const Practice = withTexts(() => import('./pages/Practice.tsx'))
 const Saved = withTexts(() => import('./pages/Saved.tsx'))
 const Settings = withTexts(() => import('./pages/Settings.tsx'))
-const pages = { home: Home, job: Home, profile: Profile, practice: Practice, saved: Saved, privacy: Privacy, settings: Settings, missing: Missing }
+const Email = __NEWSLETTER_URL__ ? withTexts(() => import('./pages/Email.tsx')) : Missing
+const pages = { email: Email, home: Home, job: Home, profile: Profile, practice: Practice, saved: Saved, privacy: Privacy, settings: Settings, missing: Missing }
 const links = [['home', 'jobs'], ['profile', 'profile'], ['practice', 'practice'], ['saved', 'saved'], ['settings', 'settings']] as const
 
 const never = () => () => undefined
@@ -68,6 +69,7 @@ export function App() {
           </ul>
         </nav>
         <Link to={pathTo(language, 'privacy')} aria-current={page === 'privacy' ? 'page' : undefined} className="mt-auto flex min-h-12 items-center gap-3 rounded-[18px] px-4 text-quiet hover:text-ink aria-[current]:bg-soft aria-[current]:font-medium aria-[current]:text-ink max-lg:hidden"><Icon name="privacy" />{t('nav.privacy')}</Link>
+        {__NEWSLETTER_URL__ && <Link to={pathTo(language, 'email')} aria-current={page === 'email' ? 'page' : undefined} className="flex min-h-12 items-center gap-3 rounded-[18px] px-4 text-quiet hover:text-ink aria-[current]:bg-soft aria-[current]:font-medium aria-[current]:text-ink max-lg:hidden"><Icon name="mail" />{t('nav.email')}</Link>}
         <a href={brand.repoUrl} className="flex min-h-12 items-center gap-3 rounded-[18px] px-4 text-quiet hover:text-ink max-lg:hidden"><Icon name="code" />{t('nav.source')}</a>
       </header>
       <main id="main" ref={main} tabIndex={-1} className="min-h-dvh rounded-t-[28px] bg-sheet px-2 pt-8 pb-32 outline-none sm:px-6 lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[28px] lg:p-8 [&>div]:px-0">

@@ -5,7 +5,7 @@ Nothing here is done. The site does not show or promise any of it.
 ## Next
 
 1. Measure the AI interviewer with a real model, publish the result, and only then turn it on.
-2. Email when new jobs fit.
+2. Try jobs by email with a real sending domain, and only then turn it on.
 3. Security review and a test of running your own copy, then version 1.0.
 
 ## Ideas

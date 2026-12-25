@@ -1,43 +1,30 @@
-import { PUZZLE_BITS, serve, type Service } from '@prologue/interviewer'
+import { PUZZLE_BITS } from '@prologue/core'
+import { serve, type Service } from '@prologue/interviewer'
 import { claude } from '@prologue/interviewer/anthropic'
 import { elevenLabs } from '@prologue/interviewer/elevenlabs'
+import { amount, optional, secretKey, setting } from '../settings.ts'
 import { ledgerAt } from './ledger.ts'
 
-declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (request: Request) => Response | Promise<Response>): void }
+declare const Deno: { serve(handler: (request: Request) => Response | Promise<Response>): void }
 
-const setting = (name: string): string => {
-  const value = Deno.env.get(name)
-  if (!value) throw new Error(`${name} is not set. See docs/self-hosting.md.`)
-  return value
-}
-const amount = (name: string, usual: number): number => {
-  const value = Number(Deno.env.get(name) ?? usual)
-  if (!(value > 0)) throw new Error(`${name} must be a number above zero.`)
-  return value
-}
-function secretKey(): string {
-  const key = (JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>).default ?? Deno.env.get('SUPABASE_SECRET_KEY')
-  if (!key) throw new Error('The project has no secret key.')
-  return key
-}
 /** Each provider needs one line here and one adapter next to packages/interviewer/src/anthropic.ts. */
 const providers: Record<string, () => Service['model']> = {
   anthropic: () => {
-    const model = Deno.env.get('LLM_MODEL')
-    const baseURL = Deno.env.get('LLM_BASE_URL')
+    const model = optional('LLM_MODEL')
+    const baseURL = optional('LLM_BASE_URL')
     return claude({ apiKey: setting('ANTHROPIC_API_KEY'), ...(model && { model }), ...(baseURL && { baseURL }) })
   },
 }
 
 /** Without this key, speech becomes text only on visitors' own devices. */
 function speechWriter(): Service['writer'] {
-  const apiKey = Deno.env.get('ELEVENLABS_API_KEY')
-  const baseURL = Deno.env.get('ELEVENLABS_BASE_URL')
-  return apiKey ? elevenLabs({ apiKey, keepNothing: Deno.env.get('ELEVENLABS_ZERO_RETENTION') === 'true', ...(baseURL && { baseURL }) }) : null
+  const apiKey = optional('ELEVENLABS_API_KEY')
+  const baseURL = optional('ELEVENLABS_BASE_URL')
+  return apiKey ? elevenLabs({ apiKey, keepNothing: optional('ELEVENLABS_ZERO_RETENTION') === 'true', ...(baseURL && { baseURL }) }) : null
 }
 
 function prepare(): Service {
-  const provider = Deno.env.get('LLM_PROVIDER') ?? 'anthropic'
+  const provider = optional('LLM_PROVIDER') ?? 'anthropic'
   const model = providers[provider]?.()
   if (!model) throw new Error(`LLM_PROVIDER is ${provider}, which has no adapter.`)
   const key = secretKey()
@@ -59,5 +46,5 @@ Deno.serve(async (request) => {
     return new Response(null, { status: 503 })
   }
   // Supabase sets this header itself, so a visitor cannot choose it. Without it, everyone shares one limit.
-  return serve(request, request.headers.get(Deno.env.get('VISITOR_HEADER') ?? 'cf-connecting-ip') ?? 'unknown', service)
+  return serve(request, request.headers.get(optional('VISITOR_HEADER') ?? 'cf-connecting-ip') ?? 'unknown', service)
 })

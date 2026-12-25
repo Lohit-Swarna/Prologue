@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap;
-select plan(33);
+select plan(38);
 
 -- Who may do what.
 select ok(not has_schema_privilege(r, 'private', 'usage'), r || ' cannot enter the private schema') from unnest(array['anon', 'authenticated']) r;

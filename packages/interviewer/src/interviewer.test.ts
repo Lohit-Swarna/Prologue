@@ -1,11 +1,11 @@
-import { proves, solve } from '@prologue/core'
+import { proves, solve, visitorId } from '@prologue/core'
 import { questionById } from '@prologue/role-packs'
 import { describe, expect, it } from 'vitest'
 import { claude } from './anthropic.ts'
 import { elevenLabs } from './elevenlabs.ts'
 import { fakeLedger, fakeModel, fakeWriter } from './fakes.ts'
 import { judge, phraseAsk, usablePhrase, type About } from './prompts.ts'
-import { serve, visitorId, type Service } from './service.ts'
+import { serve, type Service } from './service.ts'
 
 const said = 'My name is Priya Sharma. I built a React page for my hostel at Delhi University and fixed the menu on small phones.'
 const good = { evidence: 'enough', quote: 'fixed the menu on small phones', level: 4, worked: 'You named a real page.', missing: 'Say how you checked it.', stronger: 'I built a React page for my hostel.', practise: 'Practise ending with the result.' }

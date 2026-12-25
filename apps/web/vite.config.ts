@@ -19,12 +19,13 @@ const speechBytes = existsSync(speech)
 
 export default defineConfig({
   base,
-  define: { __ONLINE_VOICE__: process.env.ONLINE_VOICE === 'true', __RECORDINGS__: existsSync('public/voice/list.json'), __INTERVIEW_URL__: JSON.stringify(process.env.INTERVIEW_URL ?? ''), __DEPLOY_ENV__: JSON.stringify(environment), __SPEECH_BYTES__: speechBytes, __SPEECH_PATH__: JSON.stringify(process.env.SPEECH_PATH ?? `${base}speech/`), __SPEECH_MODEL__: JSON.stringify(model.name) },
+  define: { __NEWSLETTER_URL__: JSON.stringify(process.env.NEWSLETTER_URL ?? ''), __ONLINE_VOICE__: process.env.ONLINE_VOICE === 'true', __RECORDINGS__: existsSync('public/voice/list.json'), __INTERVIEW_URL__: JSON.stringify(process.env.INTERVIEW_URL ?? ''), __DEPLOY_ENV__: JSON.stringify(environment), __SPEECH_BYTES__: speechBytes, __SPEECH_PATH__: JSON.stringify(process.env.SPEECH_PATH ?? `${base}speech/`), __SPEECH_MODEL__: JSON.stringify(model.name) },
   worker: { format: 'es' },
   // The speech library asks for a build with graphics support. This one is half the size, and all the model needs.
   resolve: { alias: { 'onnxruntime-web/webgpu': 'onnxruntime-web/wasm' } },
   // Inlined fonts would need `data:` in the content security policy.
-  build: { assetsInlineLimit: 0 },
+  // What the first page needs stays in one shared file. Split into a dozen, it compresses worse.
+  build: { assetsInlineLimit: 0, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'shared', test: /node_modules\/(react|react-dom|react-router|scheduler|i18next|react-i18next)\/|apps\/web\/src\/(icons|tracker|tracked|stored|storage|speech-cache|jobs-data|profile|JobCard|when|routes|i18n|locales|with-texts)\.tsx?$|packages\/core\/src\/(matching|languages|filters|job-facts|setup|storage-key)\.ts$|packages\/skills\/src\/(names|taxonomy)\.ts$/ }] } } } },
   plugins: [
     react(),
     tailwindcss(),

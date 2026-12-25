@@ -7,7 +7,8 @@ const LIMIT = 120 * 1024
 const site = path.resolve(import.meta.dirname, '../site')
 const base = process.env.SITE_BASE ?? '/prologue/'
 let failed = false
-for (const language of ['', 'hi/', 'es/', 'pt/', 'fr/', 'de/', 'ja/']) {
+// In the tests, staging has every optional part turned on, so it is the larger one.
+for (const language of ['', 'staging/'].flatMap((site) => ['', 'hi/', 'es/', 'pt/', 'fr/', 'de/', 'ja/'].map((l) => site + l))) {
   const html = readFileSync(path.join(site, language, 'index.html'), 'utf8')
   const files = [...html.matchAll(/(?:src|href)="([^"]+\.js)"/g)].map((m) => m[1].slice(base.length))
   let total = 0

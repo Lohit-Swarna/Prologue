@@ -1,6 +1,8 @@
 declare const __DEPLOY_ENV__: string
 /** Where the AI interviewer answers. Empty when the site has none. */
 declare const __INTERVIEW_URL__: string
+/** Where the newsletter answers. Empty when the site has none. */
+declare const __NEWSLETTER_URL__: string
 /** Whether that service can also turn speech into text. */
 declare const __ONLINE_VOICE__: boolean
 /** Whether the questions were recorded with `pnpm record`. */

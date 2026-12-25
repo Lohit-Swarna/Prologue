@@ -1,9 +1,9 @@
 name: Deploy backend
-# The AI interview's database and function. Runs only where a Supabase project is set. See docs/self-hosting.md.
+# The database, and the functions for the AI interview and jobs by email. Runs only where a Supabase project is set. See docs/self-hosting.md.
 on:
   push:
     branches: [main]
-    paths: ['supabase/**', 'packages/core/**', 'packages/interviewer/**', 'packages/role-packs/**', 'packages/skills/**', 'pnpm-lock.yaml', .github/workflows/backend.yml]
+    paths: ['supabase/**', 'packages/core/**', 'packages/interviewer/**', 'packages/newsletter/**', 'packages/jobs/src/types.ts', brand.config.ts, 'packages/role-packs/**', 'packages/skills/**', 'pnpm-lock.yaml', .github/workflows/backend.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,11 +27,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:backend
       - run: npm install --prefix "$RUNNER_TEMP/supabase" --no-save supabase@3.8.0
-      - name: Update the database, then the function
+      - name: Update the database, then the functions
         env:
           PROJECT: ${{ vars.SUPABASE_PROJECT }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           cli="$RUNNER_TEMP/supabase/node_modules/.bin/supabase"
           "$cli" db push --remote="$PROJECT" --yes
-          "$cli" functions deploy interview --remote="$PROJECT" --use-api --yes
+          "$cli" functions deploy interview newsletter --remote="$PROJECT" --use-api --yes

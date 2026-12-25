@@ -277,5 +277,49 @@
       "checklist": "Confira você: uma resposta forte costuma ter isto"
     },
     "own": "Vou responder em {{language}}"
+  },
+  "emails": {
+    "week": "Quer receber vagas novas de {{skills}} por e-mail, uma vez por semana?",
+    "weekAny": "Quer receber vagas novas por e-mail, uma vez por semana?",
+    "day": "Quer receber vagas novas de {{skills}} por e-mail, todos os dias?",
+    "dayAny": "Quer receber vagas novas por e-mail, todos os dias?",
+    "address": "Seu e-mail",
+    "choices": "Escolha habilidades, etapa, lugar e frequência",
+    "often": "Frequência",
+    "every": {
+      "week": "Uma vez por semana",
+      "day": "Todos os dias"
+    },
+    "send": "Quero receber vagas",
+    "notNow": "Agora não",
+    "sending": "Um momento…",
+    "agree": {
+      "week": "Ao escolher “Quero receber vagas”, você aceita receber um e-mail por semana quando houver vagas novas que combinem. Guardamos seu endereço, estas escolhas, quando você aceitou e quais vagas enviamos. Um clique cancela.",
+      "day": "Ao escolher “Quero receber vagas”, você aceita receber um e-mail por dia quando houver vagas novas que combinem. Guardamos seu endereço, estas escolhas, quando você aceitou e quais vagas enviamos. Um clique cancela."
+    },
+    "check": "Veja sua caixa de entrada",
+    "checkBody": "Enviamos um e-mail para {{email}}. Nenhuma vaga chega até você dizer sim nele. Se não aparecer em alguns minutos, olhe na pasta de spam.",
+    "needSkill": "Adicione pelo menos uma habilidade.",
+    "needEmail": "Digite um e-mail, como name@example.com.",
+    "refused": {
+      "visitor": "Por hoje chega desta conexão. Tente amanhã.",
+      "busy": "Já enviamos todos os e-mails possíveis hoje. Tente amanhã.",
+      "failed": "Não funcionou. Verifique sua conexão e tente de novo.",
+      "link": "Este link é antigo demais ou está incompleto. Abra-o de novo no e-mail ou peça outro.",
+      "gone": "Este endereço não recebe vagas nossas."
+    },
+    "confirmTitle": "Receber vagas novas por e-mail?",
+    "confirmBody": "Aperte o botão e enviaremos vagas que combinam com você.",
+    "yes": "Sim, quero receber vagas",
+    "confirmed": "Você vai receber vagas novas por e-mail",
+    "confirmedBody": "O primeiro e-mail chega em breve, se houver vagas que combinem.",
+    "changeTitle": "Seus e-mails de vagas",
+    "changeBody": "Eles vão para {{email}}.",
+    "save": "Salvar mudanças",
+    "saved": "Salvo.",
+    "stop": "Parar estes e-mails",
+    "leftTitle": "Você não receberá mais e-mails",
+    "leftBody": "Seu endereço e suas escolhas foram apagados. Guardamos só um código feito a partir do endereço, para saber que você saiu.",
+    "privacy": "Se você pede vagas por e-mail, nosso banco de dados na Supabase guarda seu endereço, suas escolhas, quando e o que você aceitou, e quais vagas enviamos. O serviço Resend entrega os e-mails. Eles não têm pixels de rastreamento. Quando você sai, tudo é apagado, menos um código feito a partir do seu endereço. Um endereço não confirmado é apagado após 7 dias. Seu currículo, suas entrevistas e seus relatórios nunca fazem parte disso."
   }
 }

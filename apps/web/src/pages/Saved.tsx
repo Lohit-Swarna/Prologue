@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { Mascot } from '../icons.tsx'
@@ -5,6 +6,9 @@ import { CompanyTile } from '../JobCard.tsx'
 import { parseRoute, pathTo, pathToJob } from '../routes.ts'
 import { trackerStates, type TrackerState } from '../tracked.ts'
 import { track, useTracker } from '../tracker.ts'
+import { withTexts } from '../with-texts.ts'
+
+const EmailCard = __NEWSLETTER_URL__ ? withTexts(() => import('../EmailCard.tsx')) : null
 
 export default function Saved() {
   const { t } = useTranslation()
@@ -39,6 +43,7 @@ export default function Saved() {
           </li>
         ))}
       </ul>
+      {EmailCard && <Suspense fallback={null}><EmailCard /></Suspense>}
       {hidden.length > 0 && (
         <details className="mt-10"><summary className="tap font-semibold">{t('saved.hidden')} ({hidden.length})</summary>
           <ul>{hidden.map(({ job }) => <li key={job.id} className="flex items-center justify-between gap-4 border-t border-line py-1"><span>{job.title}, {job.company}</span>

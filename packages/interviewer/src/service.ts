@@ -1,4 +1,4 @@
-import { followUps, languages, MAX_ANSWER, personStages, proves, SPEECH_RATE, targetRoles, type InterviewLength, type Question } from '@prologue/core'
+import { followUps, languages, MAX_ANSWER, personStages, proves, seal, SPEECH_RATE, targetRoles, unseal, visitorId, type InterviewLength, type Question } from '@prologue/core'
 import { questionById } from '@prologue/role-packs'
 import { skillName, skills } from '@prologue/skills/names'
 import { z } from 'zod'
@@ -34,8 +34,6 @@ export interface Service {
 /** Long enough for the longest interview with extra time, a break and the report. */
 const SESSION_SECONDS = 2 * 60 * 60
 const PUZZLE_SECONDS = 10 * 60
-/** About a quarter of a second on a laptop, and one or two on a cheap phone. */
-export const PUZZLE_BITS = 13
 /** Three of the longest answers in Devanagari, which takes three bytes a letter. */
 const MAX_BODY = 90_000
 /** Half a minute of sound, two bytes for each sample, and the line before it. */
@@ -64,31 +62,6 @@ const sessionShape = z.object({
   kind: z.literal('session'), id: z.string(), until: z.number(), stage: z.enum(personStages), role: z.enum(targetRoles), questions: z.array(z.string()),
 })
 
-const base64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
-const fromBase64 = (s: string) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0))
-const encode = (s: string) => new TextEncoder().encode(s)
-const keyFor = (secret: string) => crypto.subtle.importKey('raw', encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'])
-
-async function seal(secret: string, content: object): Promise<string> {
-  const body = base64(encode(JSON.stringify(content)))
-  return `${body}.${base64(new Uint8Array(await crypto.subtle.sign('HMAC', await keyFor(secret), encode(body))))}`
-}
-/** Reads something this service signed, unless it was changed or is too old. */
-async function unseal<T extends { until: number }>(secret: string, shape: z.ZodType<T>, sealed: string, now: number): Promise<T | null> {
-  try {
-    const [body = '', signature = ''] = sealed.split('.')
-    if (!(await crypto.subtle.verify('HMAC', await keyFor(secret), fromBase64(signature), encode(body)))) return null
-    const read = shape.safeParse(JSON.parse(new TextDecoder().decode(fromBase64(body))))
-    return read.success && read.data.until > now ? read.data : null
-  } catch {
-    return null
-  }
-}
-/** Tells visitors apart for one day without keeping their address. The next day the same address gives another value. */
-export async function visitorId(secret: string, address: string, now: number): Promise<string> {
-  const day = new Date(now).toISOString().slice(0, 10)
-  return base64(new Uint8Array(await crypto.subtle.sign('HMAC', await keyFor(secret), encode(`visitor ${day} ${address}`)))).slice(0, 22)
-}
 const nameOf = (id: string) => (skills.some((s) => s.id === id) ? skillName(id) : null)
 
 /** Reads a body, but never more than the limit, whatever its headers say. */

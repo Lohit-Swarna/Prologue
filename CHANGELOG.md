@@ -4,6 +4,7 @@ The site is published from `main`, so everything here is live once it is merged.
 
 ## Unreleased
 
+- Optional jobs by email, weekly or daily, for people who confirm. Off until its owner adds a sending domain and a key.
 - Optional AI interviewer with feedback, checked quotes and spending limits. Off until its owner adds a key.
 - Optional ElevenLabs voices: recorded questions, and speech to text for adults who choose it. Off until its owner adds a key.
 - Save an interview as PDF.

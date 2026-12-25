@@ -277,5 +277,49 @@
       "checklist": "Prüfe selbst: Eine starke Antwort enthält meist das"
     },
     "own": "Ich antworte auf {{language}}"
+  },
+  "emails": {
+    "week": "Möchtest du neue Jobs mit {{skills}} per E-Mail, einmal pro Woche?",
+    "weekAny": "Möchtest du neue Jobs per E-Mail, einmal pro Woche?",
+    "day": "Möchtest du neue Jobs mit {{skills}} per E-Mail, jeden Tag?",
+    "dayAny": "Möchtest du neue Jobs per E-Mail, jeden Tag?",
+    "address": "Deine E-Mail-Adresse",
+    "choices": "Fähigkeiten, Stufe, Ort und Häufigkeit wählen",
+    "often": "Wie oft",
+    "every": {
+      "week": "Einmal pro Woche",
+      "day": "Jeden Tag"
+    },
+    "send": "Schickt mir Jobs",
+    "notNow": "Jetzt nicht",
+    "sending": "Einen Moment…",
+    "agree": {
+      "week": "Mit „Schickt mir Jobs“ stimmst du zu, einmal pro Woche eine E-Mail zu bekommen, wenn neue Jobs passen. Wir speichern deine Adresse, diese Auswahl, wann du zugestimmt hast und welche Jobs wir geschickt haben. Ein Klick beendet es.",
+      "day": "Mit „Schickt mir Jobs“ stimmst du zu, jeden Tag eine E-Mail zu bekommen, wenn neue Jobs passen. Wir speichern deine Adresse, diese Auswahl, wann du zugestimmt hast und welche Jobs wir geschickt haben. Ein Klick beendet es."
+    },
+    "check": "Schau in dein Postfach",
+    "checkBody": "Wir haben eine E-Mail an {{email}} geschickt. Es kommen keine Jobs, bis du darin Ja sagst. Wenn sie in ein paar Minuten nicht da ist, sieh im Spam-Ordner nach.",
+    "needSkill": "Füge mindestens eine Fähigkeit hinzu.",
+    "needEmail": "Gib eine E-Mail-Adresse ein, zum Beispiel name@example.com.",
+    "refused": {
+      "visitor": "Das reicht für heute von diesem Anschluss. Versuch es morgen wieder.",
+      "busy": "Heute sind alle E-Mails verschickt, die möglich sind. Versuch es morgen wieder.",
+      "failed": "Das hat nicht geklappt. Prüfe deine Verbindung und versuch es noch einmal.",
+      "link": "Dieser Link ist zu alt oder unvollständig. Öffne ihn noch einmal aus der E-Mail oder fordere einen neuen an.",
+      "gone": "Diese Adresse bekommt keine Jobs von uns."
+    },
+    "confirmTitle": "Neue Jobs per E-Mail bekommen?",
+    "confirmBody": "Drück auf den Knopf, und wir schicken dir passende Jobs.",
+    "yes": "Ja, schickt mir Jobs",
+    "confirmed": "Du bekommst neue Jobs per E-Mail",
+    "confirmedBody": "Die erste E-Mail kommt bald, wenn Jobs passen.",
+    "changeTitle": "Deine Job-E-Mails",
+    "changeBody": "Sie gehen an {{email}}.",
+    "save": "Änderungen speichern",
+    "saved": "Gespeichert.",
+    "stop": "Diese E-Mails beenden",
+    "leftTitle": "Du bekommst keine E-Mails mehr",
+    "leftBody": "Deine Adresse und Auswahl sind gelöscht. Wir behalten nur einen Code aus der Adresse, um zu wissen, dass du dich abgemeldet hast.",
+    "privacy": "Wenn du Jobs per E-Mail möchtest, speichert unsere Datenbank bei Supabase deine Adresse, deine Auswahl, wann und wozu du zugestimmt hast und welche Jobs wir geschickt haben. Der Dienst Resend stellt die E-Mails zu. Sie enthalten keine Tracking-Pixel. Wenn du sie beendest, wird alles gelöscht, außer einem Code aus deiner Adresse. Eine nicht bestätigte Adresse wird nach 7 Tagen gelöscht. Dein Lebenslauf, deine Interviews und Berichte gehören nie dazu."
   }
 }

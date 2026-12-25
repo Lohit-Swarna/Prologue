@@ -4,6 +4,7 @@ import { withTexts } from '../with-texts.ts'
 
 // Only in a site that has an AI interviewer, and loaded apart, to keep the first page small.
 const AiPrivacy = __INTERVIEW_URL__ ? withTexts(() => import('../AiPrivacy.tsx')) : null
+const EmailPrivacy = __NEWSLETTER_URL__ ? withTexts(() => import('../EmailPrivacy.tsx')) : null
 const never = () => () => undefined
 
 export function Privacy() {
@@ -21,6 +22,7 @@ export function Privacy() {
         </section>
       ))}
       {AiPrivacy && open && <Suspense fallback={null}><AiPrivacy /></Suspense>}
+      {EmailPrivacy && open && <Suspense fallback={null}><EmailPrivacy /></Suspense>}
     </div>
   )
 }

@@ -12,6 +12,13 @@
       // Made from index.ts and the shared packages by "pnpm build:backend".
       "entrypoint": "./functions/interview/dist/index.js",
       "import_map": "./functions/interview/deno.json"
+    },
+    "newsletter": {
+      "enabled": true,
+      // Links in emails work without signing in. The function checks their signature, and the timer's and Resend's, itself.
+      "verify_jwt": false,
+      "entrypoint": "./functions/newsletter/dist/index.js",
+      "import_map": "./functions/newsletter/deno.json"
     }
   }
 }

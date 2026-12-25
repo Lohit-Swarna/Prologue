@@ -8,7 +8,8 @@
     "privacy": "Confidentialité",
     "source": "Code source",
     "profile": "Profil",
-    "practice": "Entraînement"
+    "practice": "Entraînement",
+    "email": "Offres par e-mail"
   },
   "staging": "Copie de test",
   "home": {
@@ -170,5 +171,8 @@
   "loadFailed": "Cette page ne s’est pas chargée. Vérifiez votre connexion, puis réessayez.",
   "practice": {
     "title": "Entraînez-vous à un entretien sur {{brand}}"
+  },
+  "email": {
+    "title": "Offres par e-mail de {{brand}}"
   }
 }

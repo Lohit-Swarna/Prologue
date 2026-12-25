@@ -17,6 +17,7 @@
     "@huggingface/transformers": "4.3.2",
     "@prologue/core": "workspace:*",
     "@prologue/jobs": "workspace:*",
+    "@prologue/newsletter": "workspace:*",
     "@prologue/role-packs": "workspace:*",
     "@prologue/skills": "workspace:*",
     "fflate": "0.8.4",

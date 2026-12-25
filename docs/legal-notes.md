@@ -21,7 +21,7 @@ GitHub hosts the site and sees visitors' internet addresses, as any host does. S
 
 ## Not built yet
 
-**Email.** Before it is switched on: consent by a separate, clear choice and a confirmation link, one-click leaving, and a sender's address.
+**Email.** Built, and switched off. Consent is a separate, clear choice with a confirmation link. The time and the version of the words are kept. Leaving takes one click and deletes the row, except a keyed hash of the address. Before it is switched on, whoever runs it has to decide whether to give a postal address (`MAIL_POSTAL_ADDRESS`), and accept Supabase's and Resend's data processing terms.
   *Open:* what India's rules ask of a free newsletter, and how [EU Directive 2002/58/EC](https://eur-lex.europa.eu/eli/dir/2002/58/oj), Article 13, applies to it.
 
 **AI interview.** Built, and off on the live site. Where it is on, answers go through a Supabase function to Anthropic, after the person is told and chooses it. Anthropic may keep them for up to 30 days. Our database keeps a daily count under a keyed hash of the internet address, and no answers. A count is removed when the next interview starts after it is a day old. The report is practice for the person and never reaches an employer.
