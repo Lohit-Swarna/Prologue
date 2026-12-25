@@ -71,7 +71,7 @@
     "count_one": "{{count}} job",
     "count_other": "{{count}} jobs",
     "updated": "Updated {{when}}",
-    "stale": "This list is more than a day old. Some jobs may have closed.",
+    "stale": "This list is more than 3 hours old. Some jobs may have closed.",
     "loading": "Loading jobs",
     "more": "Show more",
     "new": "New",
@@ -132,7 +132,9 @@
     "saved": "Saved",
     "hide": "Hide",
     "hiddenNote": "Hidden. You can bring it back from Saved.",
-    "undo": "Undo"
+    "undo": "Undo",
+    "newer": "Newer jobs have arrived.",
+    "showNewer": "Show them"
   },
   "saved": {
     "title": "Saved jobs on {{brand}}",

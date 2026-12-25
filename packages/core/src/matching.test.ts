@@ -50,6 +50,13 @@ describe('place', () => {
 it('puts the best match first, then the newest, and leaves the original alone', () => {
   const old = job({ postedAt: null, firstSeen: '2026-12-01T00:00:00.000Z' })
   const jobs = [job({ stage: 'intern' }), old, job()]
-  expect(byBestMatch(jobs, (j) => matchJob(person(), j, withIncluded))).toEqual([jobs[2], old, jobs[0]])
+  expect(byBestMatch(jobs, (j) => matchJob(person(), j, withIncluded), Date.parse('2026-12-25'))).toEqual([jobs[2], old, jobs[0]])
   expect(jobs[1]).toBe(old)
+})
+
+it('puts a recent good fit above a stronger one from months ago, but never a poor fit above a good one', () => {
+  const months = job({ postedAt: '2026-05-01T00:00:00.000Z', skills: ['java', 'sql'] })
+  const recent = job()
+  const poor = job({ stage: 'intern' })
+  expect(byBestMatch([poor, months, recent], (j) => matchJob(person(), j, withIncluded), Date.parse('2026-12-25'))).toEqual([recent, months, poor])
 })

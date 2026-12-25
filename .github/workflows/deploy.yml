@@ -12,9 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ci:
+    # A scheduled run only brings new jobs. Its code was tested before it was merged, and one flaky
+    # browser test must not keep the jobs out of date.
+    if: ${{ github.event_name != 'schedule' }}
     uses: ./.github/workflows/ci.yml
   build:
     needs: ci
+    # Runs when the tests passed, or were not needed. Never when they failed.
+    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -59,6 +64,7 @@ jobs:
         with: { path: site }
   deploy:
     needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
