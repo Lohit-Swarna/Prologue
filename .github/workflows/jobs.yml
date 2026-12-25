@@ -8,6 +8,11 @@ on:
     branches: [main]
     paths: [packages/jobs/**, packages/skills/**, packages/core/**, .github/workflows/jobs.yml]
   workflow_dispatch:
+    inputs:
+      refresh:
+        description: Only bring new jobs, without testing the code again
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -75,3 +80,33 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/deploy.yml
+    with:
+      refresh: ${{ github.event_name == 'schedule' || inputs.refresh == true }}
+  next:
+    # GitHub may start scheduled runs late or never. So each run also starts the next one, after the wait
+    # timer of the "job-timer" environment (docs/self-hosting.md). Waiting there uses no machine.
+    needs: collect
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: job-timer
+    # Only the newest run waits. Otherwise every push would add another chain.
+    concurrency: { group: next-collection, cancel-in-progress: true }
+    permissions:
+      actions: write
+    steps:
+      - name: Start the next collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # Without a wait timer this job starts at once, and would collect again and again without a pause.
+          started=$(gh api "repos/$REPO/actions/runs/$RUN" --jq .run_started_at)
+          minutes=$(( ($(date +%s) - $(date -d "$started" +%s)) / 60 ))
+          if [ "$minutes" -lt 20 ]; then
+            echo "::notice::The job-timer environment has no wait timer of 20 minutes or more, so the next collection is left to GitHub's schedule."
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/actions/workflows/jobs.yml/dispatches" -f ref="$BRANCH" -f 'inputs[refresh]=true'

@@ -5,8 +5,9 @@ You need a GitHub account. No server, key or payment is needed. Most of the time
 1. **Fork** the [repository](https://github.com/lohit-swarna/prologue) with the Fork button. A public fork can use GitHub Pages for free.
 2. **Turn on Actions.** Open the **Actions** tab and accept. GitHub turns workflows off in new forks. Then open **Collect jobs** and choose **Enable workflow**, because scheduled ones need it separately.
 3. **Turn on Pages.** In **Settings > Pages**, set **Source** to **GitHub Actions**.
-4. **Collect jobs.** In **Actions > Collect jobs**, choose **Run workflow**. This also publishes the site.
-5. **Open it** at `https://YOUR-NAME.github.io/prologue/`. Use the same capital letters as the repository's name.
+4. **Set the timer.** In **Settings > Environments**, make an environment named `job-timer`, tick **Wait timer**, enter `30` and save. Each collection then starts the next one 30 minutes later. Without it, you depend on GitHub's schedule, which may start late or never. To stop collecting, disable the **Collect jobs** workflow.
+5. **Collect jobs.** In **Actions > Collect jobs**, choose **Run workflow**. This also publishes the site.
+6. **Open it** at `https://YOUR-NAME.github.io/prologue/`. Use the same capital letters as the repository's name.
 
 **Make it yours**
 
