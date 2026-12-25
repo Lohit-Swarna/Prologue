@@ -33,7 +33,7 @@ scala|Scala|=Scala
 go|Go|golang, go lang
 rust|Rust|=Rust, rustlang
 c|C|c programming, c language, embedded c
-cpp|C++|c++, cpp, c/c++
+cpp|C++|c++, cpp
 csharp|C#|c#, c sharp, csharp
 dotnet|.NET|.net, dotnet, asp.net, .net core
 php|PHP|
@@ -61,7 +61,7 @@ elasticsearch|Elasticsearch|elastic search, opensearch
 kafka|Kafka|apache kafka
 rabbitmq|RabbitMQ|rabbit mq
 grpc|gRPC|
-rest|REST APIs|rest api, rest apis, restful, restful apis
+rest|REST APIs|=REST, rest api, rest apis, restful, restful apis
 microservices|Microservices|micro-services, microservice, micro services
 aws|AWS|amazon web services
 azure|Azure|microsoft azure
@@ -97,7 +97,7 @@ numpy|NumPy|
 scikit-learn|scikit-learn|sklearn, scikit learn
 pytorch|PyTorch|
 tensorflow|TensorFlow|tensor flow
-machine-learning|Machine learning|machine-learning
+machine-learning|Machine learning|machine-learning, =ML
 deep-learning|Deep learning|deep-learning
 nlp|NLP|natural language processing
 computer-vision|Computer vision|computer-vision

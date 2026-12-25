@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { findSkills, skillName, skills } from './index.ts'
+import { findJobSkills, findSkills, skillName, skills } from './index.ts'
 
 it.each([
   ['ReactJS, React.js and React', ['react']],
@@ -32,4 +32,14 @@ it('has unique ids, and finds every skill by its own name', () => {
   for (const s of skills) expect(findSkills(`Python, ${s.name}, Java`), s.name).toContain(s.id)
   expect(skillName('react')).toBe('React')
   expect(skillName('unknown')).toBe('unknown')
+})
+
+it('reads compounds, shared names and short forms', () => {
+  expect(findSkills('LLM-based agents, Git-based work, AI/ML, REST, gRPC and C/C++')).toEqual(['c', 'cpp', 'git', 'grpc', 'llm', 'machine-learning', 'rest'])
+  expect(findSkills('React Native, react-native')).toEqual(['react-native'])
+})
+
+it('does not count the company name as a skill', () => {
+  expect(findJobSkills('Engineer', 'Databricks is hiring for Python.', 'Databricks')).toEqual(['python'])
+  expect(findJobSkills('Engineer', 'Databricks and Python.', 'Acme')).toEqual(['databricks', 'python'])
 })
