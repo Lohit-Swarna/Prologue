@@ -86,7 +86,7 @@ describe('links', () => {
     const s = setUp()
     const token = await s.join()
     const [body = '', signature = ''] = token.split('.')
-    const other = btoa(atob(body.replaceAll('-', '+').replaceAll('_', '/')).replace(/"id":"."?/, '"id":"0')).replaceAll('=', '')
+    const other = btoa(atob(body.replaceAll('-', '+').replaceAll('_', '/')).replace(/"id":"."?/, '"id":"x')).replaceAll('=', '')
     for (const bad of [`${other}.${signature}`, `${body}.${signature.slice(0, -2)}AA`, body, '', s.tokenIn(s.mails[0], 'confirm')]) expect((await s.post({ step: 'read', token: bad })).refused).toBe('link')
     expect((await s.post({ step: 'confirm', token })).refused).toBe('link')
     s.wait(8 * 86_400_000)
