@@ -128,7 +128,9 @@ test('mail is read only after signing in, and never next to a server', async ({ 
   const asked = await claude(page, [[{ use: 'search_mail', input: { words: 'Kite' } }], [{ text: 'Kite wrote on Monday.' }], [{ text: 'Your issues.' }]])
   await context.route('https://accounts.google.com/**', async (route) => {
     const query = new URL(route.request().url()).searchParams
-    await route.fulfill({ status: 302, headers: { location: `${query.get('redirect_uri')}#state=${query.get('state')}&access_token=mail-token&expires_in=3600` } })
+    const back = `${query.get('redirect_uri')}#state=${query.get('state')}&access_token=mail-token&expires_in=3600`
+    // A page that goes on by itself, because redirects cannot be faked in WebKit.
+    await route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(back)})</script>` })
   })
   await page.route('https://gmail.googleapis.com/**', (route) => route.request().method() === 'OPTIONS' ? route.fulfill({ status: 204, headers: cors }) : route.fulfill({ headers: cors, json: route.request().url().includes('maxResults') ? { messages: [{ id: '1' }] } : { id: '1', snippet: 'We would like to talk', internalDate: '1766000000000' } }))
   await connect(page, 'staging/')
