@@ -165,7 +165,7 @@ test('skills can be added, switched off and removed', async ({ page }) => {
   await expect(page.getByText('There is no skill or remote server in this file')).toBeVisible()
   await add('SKILL.md', '---\nname: salary-talk\ndescription: Prepares a talk about pay\n---\nAsk for the range first.')
   await expect(page.getByText('Added: salary-talk')).toBeVisible()
-  await page.getByRole('switch', { name: 'salary-talk' }).uncheck({ force: true })
+  await page.getByRole('switch', { name: 'salary-talk' }).uncheck()
   await page.reload()
   await expect(page.getByRole('switch', { name: 'salary-talk' })).not.toBeChecked()
   await button(page, 'Remove: salary-talk').click()

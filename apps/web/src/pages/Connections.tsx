@@ -131,7 +131,7 @@ function GitHub({ user }: { user: string | null }) {
 }
 
 function Switch({ name, on, change }: { name: string; on: boolean; change: () => void }) {
-  return <label className="relative inline-flex min-h-11 items-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"><input type="checkbox" role="switch" className="peer sr-only" checked={on} onChange={change} aria-label={name} /><span aria-hidden="true" className="h-7 w-12 rounded-full bg-field p-1 transition-colors duration-150 peer-checked:bg-ink after:block after:size-5 after:rounded-full after:bg-sheet after:transition-transform after:duration-150 peer-checked:after:translate-x-5" /></label>
+  return <label className="relative inline-flex min-h-11 items-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"><input type="checkbox" role="switch" className="peer absolute inset-0 z-10 cursor-pointer opacity-0" checked={on} onChange={change} aria-label={name} /><span aria-hidden="true" className="h-7 w-12 rounded-full bg-field p-1 transition-colors duration-150 peer-checked:bg-ink after:block after:size-5 after:rounded-full after:bg-sheet after:transition-transform after:duration-150 peer-checked:after:translate-x-5" /></label>
 }
 const toggleOff = (name: string) => changeExtras((e) => ({ off: e.off.includes(name) ? e.off.filter((o) => o !== name) : [...e.off, name] }))
 
