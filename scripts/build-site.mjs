@@ -11,14 +11,15 @@ const out = path.resolve(process.env.SITE_OUT ?? path.join(root, 'site'))
 
 rmSync(out, { recursive: true, force: true })
 // INTERVIEW_URL turns the AI interviewer on. STAGING_INTERVIEW_URL gives staging another one.
-// NEWSLETTER_URL and STAGING_NEWSLETTER_URL do the same for jobs by email.
-const { INTERVIEW_URL = '', STAGING_INTERVIEW_URL = INTERVIEW_URL, NEWSLETTER_URL = '', STAGING_NEWSLETTER_URL = NEWSLETTER_URL } = process.env
-for (const [environment, dir, sub, interviewUrl, newsletterUrl] of [
-  ['production', process.env.PROD_DIR ?? root, '', INTERVIEW_URL, NEWSLETTER_URL],
-  ['staging', process.env.STAGING_DIR ?? root, 'staging/', STAGING_INTERVIEW_URL, STAGING_NEWSLETTER_URL],
+// NEWSLETTER_URL and STAGING_NEWSLETTER_URL do the same for jobs by email. GOOGLE_CLIENT_ID and MICROSOFT_CLIENT_ID,
+// with the same prefix for staging, let people allow the assistant to read their mail.
+const { INTERVIEW_URL = '', STAGING_INTERVIEW_URL = INTERVIEW_URL, NEWSLETTER_URL = '', STAGING_NEWSLETTER_URL = NEWSLETTER_URL, GOOGLE_CLIENT_ID = '', STAGING_GOOGLE_CLIENT_ID = GOOGLE_CLIENT_ID, MICROSOFT_CLIENT_ID = '', STAGING_MICROSOFT_CLIENT_ID = MICROSOFT_CLIENT_ID } = process.env
+for (const [environment, dir, sub, interviewUrl, newsletterUrl, google, microsoft] of [
+  ['production', process.env.PROD_DIR ?? root, '', INTERVIEW_URL, NEWSLETTER_URL, GOOGLE_CLIENT_ID, MICROSOFT_CLIENT_ID],
+  ['staging', process.env.STAGING_DIR ?? root, 'staging/', STAGING_INTERVIEW_URL, STAGING_NEWSLETTER_URL, STAGING_GOOGLE_CLIENT_ID, STAGING_MICROSOFT_CLIENT_ID],
 ]) {
   execFileSync('pnpm', ['build'], {
-    cwd: dir, stdio: 'inherit', env: { ...process.env, DEPLOY_ENV: environment, INTERVIEW_URL: interviewUrl, NEWSLETTER_URL: newsletterUrl, BASE_PATH: base + sub, SPEECH_PATH: `${base}speech/` },
+    cwd: dir, stdio: 'inherit', env: { ...process.env, DEPLOY_ENV: environment, INTERVIEW_URL: interviewUrl, NEWSLETTER_URL: newsletterUrl, GOOGLE_CLIENT_ID: google, MICROSOFT_CLIENT_ID: microsoft, BASE_PATH: base + sub, SPEECH_PATH: `${base}speech/` },
   })
   cpSync(path.join(dir, 'apps/web/dist'), path.join(out, sub), { recursive: true })
   // The speech model is large, so both sites share one folder. Each version has its own name in it.

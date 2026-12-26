@@ -11,10 +11,13 @@ await loadTexts()
 const siteUrl = process.env.SITE_URL ?? defaultSiteUrl
 const template = await readFile(path.join(dist, 'index.html'), 'utf8')
 
-// Only a site with an AI interviewer or job emails may talk to another address, and only to theirs.
+// The only other addresses a page may talk to: Claude and GitHub, on the visitor's own key or name, mail if the
+// site's owner has set up signing in, and the site's own services.
+const own = ['https://api.anthropic.com', 'https://api.github.com', ...(process.env.GOOGLE_CLIENT_ID ? ['https://gmail.googleapis.com'] : []),
+  ...(process.env.MICROSOFT_CLIENT_ID ? ['https://graph.microsoft.com', 'https://login.microsoftonline.com'] : [])].map((o) => ` ${o}`).join('')
 const services = [...new Set([process.env.INTERVIEW_URL, process.env.NEWSLETTER_URL].filter(Boolean).map((url) => ` ${new URL(url).origin}`))].join('')
 const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; " +
-  `connect-src 'self'${services}; media-src 'self'; ` + "worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"
+  `connect-src 'self'${own}${services}; media-src 'self'; ` + "worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"
 const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 const noindex = '<meta name="robots" content="noindex" />'
 const withCsp = template.replace('<!--csp-->', `<meta http-equiv="Content-Security-Policy" content="${csp}" />`)

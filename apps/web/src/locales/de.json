@@ -9,7 +9,9 @@
     "source": "Quellcode",
     "profile": "Profil",
     "practice": "Üben",
-    "email": "Jobs per E-Mail"
+    "email": "Jobs per E-Mail",
+    "assistant": "Assistent",
+    "connections": "Verbindungen"
   },
   "staging": "Testkopie",
   "home": {
@@ -179,5 +181,11 @@
   },
   "email": {
     "title": "Jobs per E-Mail von {{brand}}"
+  },
+  "assistant": {
+    "title": "Assistent auf {{brand}}"
+  },
+  "connections": {
+    "title": "Verbindungen auf {{brand}}"
   }
 }

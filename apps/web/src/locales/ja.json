@@ -9,7 +9,9 @@
     "source": "ソースコード",
     "profile": "経歴",
     "practice": "面接練習",
-    "email": "求人メール"
+    "email": "求人メール",
+    "assistant": "アシスタント",
+    "connections": "連携"
   },
   "staging": "テスト用のコピー",
   "home": {
@@ -179,5 +181,11 @@
   },
   "email": {
     "title": "{{brand}}の求人メール"
+  },
+  "assistant": {
+    "title": "アシスタント | {{brand}}"
+  },
+  "connections": {
+    "title": "連携 | {{brand}}"
   }
 }

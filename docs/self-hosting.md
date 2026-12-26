@@ -5,14 +5,15 @@ You need a GitHub account. No server, key or payment is needed. Most of the time
 1. **Fork** the [repository](https://github.com/lohit-swarna/prologue) with the Fork button. A public fork can use GitHub Pages for free.
 2. **Turn on Actions.** Open the **Actions** tab and accept. GitHub turns workflows off in new forks. Then open **Collect jobs** and choose **Enable workflow**, because scheduled ones need it separately.
 3. **Turn on Pages.** In **Settings > Pages**, set **Source** to **GitHub Actions**.
-4. **Collect jobs.** In **Actions > Collect jobs**, choose **Run workflow**. This also publishes the site.
-5. **Open it** at `https://YOUR-NAME.github.io/prologue/`. Use the same capital letters as the repository's name.
+4. **Set the timer.** In **Settings > Environments**, make an environment named `job-timer`, tick **Wait timer**, enter `30` and save. Each collection then starts the next one 30 minutes later. Without it, you depend on GitHub's schedule, which may start late or never. To stop collecting, disable the **Collect jobs** workflow.
+5. **Collect jobs.** In **Actions > Collect jobs**, choose **Run workflow**. This also publishes the site.
+6. **Open it** at `https://YOUR-NAME.github.io/prologue/`. Use the same capital letters as the repository's name.
 
 **Make it yours**
 
 | What | Where |
 |---|---|
-| Name and links | `brand.config.ts` |
+| Name and links. Set `repoUrl` to your copy: the licence asks you to offer visitors the source of the version you run | `brand.config.ts` |
 | Companies | `packages/jobs/sources.yaml` ([guide](add-a-company.md)) |
 | Interview questions | `packages/role-packs/src/packs` ([guide](add-a-role-pack.md)) |
 | Your own domain | **Settings > Pages > Custom domain**, then a repository variable `SITE_URL` such as `https://jobs.example.org/` |
@@ -94,6 +95,18 @@ This needs the Supabase project above (steps 1, 3 and 4, without the Claude key)
 8. **Turn it on.** In GitHub, add the variable `NEWSLETTER_URL` with `https://YOUR-REFERENCE.supabase.co/functions/v1/newsletter`, and run **Deploy**. Join with your own address, and check that the email arrives, that it is not in spam, and that leaving works.
 
 To turn it off, delete the variable and run **Deploy**, and run `select cron.unschedule('send-emails');`. Until then people still get emails.
+
+## Let people allow the assistant to read their mail (optional)
+
+The assistant, drafts and calendar links work without this. It is needed only for searching and reading mail, which people must also allow themselves. The two ids are public, so they are *variables*, not secrets.
+
+The return address is your site's address followed by `signed-in.html`, for example `https://you.github.io/Prologue/signed-in.html`. Add `staging/signed-in.html` too if you want it there.
+
+**Gmail.** In Google Cloud, make a project, enable the **Gmail API**, and set up the consent screen with the scope `gmail.readonly`. Make an OAuth client of the type **Web application**, with the return address as an *authorised redirect URI*. Add its id as the variable `GOOGLE_CLIENT_ID`. Google calls this scope restricted: until it has verified your app, only test users you name can use it, and others are warned or stopped. Verification can take weeks.
+
+**Outlook.** In the Microsoft Entra admin center, register an app for work, school and personal accounts. Add the return address under the platform **Single-page application**, and the delegated permission `Mail.Read`. Add its id as the variable `MICROSOFT_CLIENT_ID`.
+
+Then run **Deploy**. To turn it off, delete the variables and run **Deploy** again. This has been tested with stand-ins for Google and Microsoft, not with real ones.
 
 **Good to know**
 - GitHub pauses scheduled runs in a repository that has had no activity for 60 days. Open **Actions** and enable them again.

@@ -10,6 +10,8 @@ Nothing here is done. The site does not show or promise any of it.
 
 ## Ideas
 
+- Signing in to MCP servers, instead of pasting a token.
+- Other AI makers for the assistant, besides Claude.
 - More places to read internships and first jobs from. This is the weakest part of the job list.
 - Interview questions in the other six languages.
 - A native speaker's review of each translation. Nobody has done one yet.

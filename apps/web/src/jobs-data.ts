@@ -25,6 +25,10 @@ async function loadList(meta: JobsMeta, where: Where): Promise<JobSummary[]> {
   return (await Promise.all(Array.from({ length: meta.lists[name]?.files ?? 0 }, (_, i) => load<JobSummary[]>(`${name}-${i}`)))).flat()
 }
 
+/** For the assistant: a list, and one job with its details. */
+export const listJobs = async (where: Where): Promise<JobSummary[]> => loadList((await load<FirstPage>('first')).meta, where)
+export const detailOf = async (id: string): Promise<JobDetail | null> => (await load<Record<string, JobDetail>>(`detail-${shardOf(id)}`))[id] ?? null
+
 /** How often an open page asks whether a newer list has been published. */
 const CHECK_EVERY = 5 * 60 * 1000
 

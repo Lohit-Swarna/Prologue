@@ -9,7 +9,9 @@
     "source": "सोर्स कोड",
     "profile": "प्रोफ़ाइल",
     "practice": "अभ्यास",
-    "email": "ईमेल पर नौकरियाँ"
+    "email": "ईमेल पर नौकरियाँ",
+    "assistant": "सहायक",
+    "connections": "कनेक्शन"
   },
   "staging": "परीक्षण के लिए स्टेजिंग कॉपी",
   "home": {
@@ -179,5 +181,11 @@
   },
   "email": {
     "title": "{{brand}} से ईमेल पर नौकरियाँ"
+  },
+  "assistant": {
+    "title": "{{brand}} पर सहायक"
+  },
+  "connections": {
+    "title": "{{brand}} पर कनेक्शन"
   }
 }

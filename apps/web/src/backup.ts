@@ -1,5 +1,7 @@
 import { homeIn, newSetup, restorePast, restorePractice, restoreSetup } from '@prologue/core'
 import { brand } from '../../../brand.config.ts'
+import { readExtras } from '@prologue/assistant'
+import { extrasStore } from './extras.ts'
 import { currentHome, setHome } from './country.ts'
 import { pastStore, practiceStore } from './practice.ts'
 import { setupStore } from './profile.ts'
@@ -11,7 +13,7 @@ const MAX_SIZE = 20 * 1024 * 1024
 
 /** Everything a person would want on another device, as a file. */
 export async function downloadData(): Promise<void> {
-  const data = { app: brand.slug, version: 1, saved: new Date().toISOString(), theme: currentTheme(), country: currentHome(), setup: await setupStore.read(), tracker: await trackerStore.read(), practice: await practiceStore.read(), interviews: await pastStore.read() }
+  const data = { app: brand.slug, version: 1, saved: new Date().toISOString(), theme: currentTheme(), country: currentHome(), setup: await setupStore.read(), extras: await extrasStore.read(), tracker: await trackerStore.read(), practice: await practiceStore.read(), interviews: await pastStore.read() }
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
   link.download = `${brand.slug}-data.json`
@@ -34,6 +36,7 @@ export async function loadData(file: File): Promise<Theme | null> {
   const home = homeIn(data.country)
   if (home) setHome(home)
   await setupStore.update(() => ({ ...newSetup, ...restoreSetup(data.setup) }))
+  await extrasStore.update(() => readExtras(data.extras))
   await trackerStore.update(() => readTracker(data.tracker))
   await practiceStore.update(() => restorePractice(data.practice))
   await pastStore.update(() => restorePast(data.interviews))

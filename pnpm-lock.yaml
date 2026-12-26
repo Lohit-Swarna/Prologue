@@ -57,6 +57,9 @@ importers:
       '@huggingface/transformers':
         specifier: 4.3.2
         version: 4.3.2
+      '@prologue/assistant':
+        specifier: workspace:*
+        version: link:../../packages/assistant
       '@prologue/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -139,6 +142,27 @@ importers:
       '@prologue/skills':
         specifier: workspace:*
         version: link:../packages/skills
+
+  packages/assistant:
+    dependencies:
+      '@anthropic-ai/sdk':
+        specifier: 1.25.0
+        version: 1.25.0(zod@4.6.7)
+      '@prologue/core':
+        specifier: workspace:*
+        version: link:../core
+      '@prologue/jobs':
+        specifier: workspace:*
+        version: link:../jobs
+      '@prologue/skills':
+        specifier: workspace:*
+        version: link:../skills
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/core:
     devDependencies:

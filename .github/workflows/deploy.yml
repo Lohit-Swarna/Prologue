@@ -5,6 +5,8 @@ on:
     branches: [main, staging]
   workflow_dispatch:
   workflow_call:
+    inputs:
+      refresh: { type: boolean, default: false }
 permissions:
   contents: read
 concurrency:
@@ -12,9 +14,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ci:
-    # A scheduled run only brings new jobs. Its code was tested before it was merged, and one flaky
+    # A scheduled run, or one started by the run before it, only brings new jobs. Its code was tested before it was merged, and one flaky
     # browser test must not keep the jobs out of date.
-    if: ${{ github.event_name != 'schedule' }}
+    if: ${{ !inputs.refresh }}
     uses: ./.github/workflows/ci.yml
   build:
     needs: ci
@@ -63,6 +65,8 @@ jobs:
           INTERVIEW_URL: ${{ vars.INTERVIEW_URL }}
           # Empty until jobs by email are set up. The site then shows nothing about them.
           NEWSLETTER_URL: ${{ vars.NEWSLETTER_URL }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          MICROSOFT_CLIENT_ID: ${{ vars.MICROSOFT_CLIENT_ID }}
           # 'true' once the backend has an ElevenLabs key.
           ONLINE_VOICE: ${{ vars.ONLINE_VOICE }}
           SPEECH_MIRROR: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
