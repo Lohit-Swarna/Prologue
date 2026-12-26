@@ -4,6 +4,8 @@ The site is published from `main`, so everything here is live once it is merged.
 
 ## Unreleased
 
+- An assistant on the visitor's own Claude key. It searches the real jobs, reads the profile, drafts and plans, and asks before it changes anything.
+- A Connections page: Claude, Gmail, Outlook, Google Calendar, GitHub, skills, plugins and MCP servers. Reading mail is off until the site's owner registers with Google or Microsoft.
 - A [security review](docs/decisions/0010-security-review.md) by the project itself, with the weak spots it found.
 - Jobs by country. The site guesses the country from the device's clock, and anyone can change it. Jobs there come first, then remote jobs open to people anywhere. The profile, matching and job emails follow it.
 - Optional jobs by email, weekly or daily, for people who confirm. Off until its owner adds a sending domain and a key.

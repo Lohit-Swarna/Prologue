@@ -8,7 +8,7 @@ The project reviewed itself by reading the code and running the checks named her
 
 | What could go wrong | What stops it | Checked by |
 |---|---|---|
-| A CV or answer leaves the browser | The page may only connect to its own address, and to the backend if its owner sets one | Reading the content security policy of a built site |
+| A CV or answer leaves the browser | The page may only connect to its own address, to Claude and GitHub, and to what its owner sets: a backend, or mail sign-in. Nothing goes to Claude or GitHub before someone connects them, see [11](0011-assistant.md) | Reading the content security policy of a built site |
 | A job post or loaded file runs code | Text is shown as text. No raw HTML and no `eval`. Scripts from the site only. Links to jobs must be `https` | Search of the code, tests |
 | Someone changes what gets published | Actions are fixed to exact commits. Each job gets only the permissions it needs. Pull requests get no secrets | Reading the workflows |
 | A package with a known hole | `pnpm audit`, clean on this date | Run on this date |
@@ -21,7 +21,8 @@ The project reviewed itself by reading the code and running the checks named her
 ## Weak spots that remain
 
 - **Shared address.** Every GitHub Pages site of one account shares one origin, so another site of the same owner could
-  read what Prologue keeps in the browser. A custom domain for this site alone solves it.
+  read what Prologue keeps in the browser. Keys are kept for one tab only, but a page of the same owner that is open
+  during a mail sign-in could also hear its answer. A custom domain for this site alone solves it.
 - **Framing.** GitHub Pages cannot send the header that stops other sites from showing this one inside theirs. There is
   no account to misuse, but someone could be tricked into a click, such as on "Delete everything", which asks twice.
 - **Visitor limits** trust the `cf-connecting-ip` header. This has not been tried on a real Supabase project. If a visitor can

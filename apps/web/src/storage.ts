@@ -55,7 +55,7 @@ export async function deleteEverything(): Promise<void> {
   await run('readwrite', (s) => s.clear())
   if ('caches' in window) await caches.delete(speechCache)
   const prefix = storageKey(brand.slug, __DEPLOY_ENV__, 'x').slice(0, -1)
-  for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) localStorage.removeItem(key)
+  for (const store of [localStorage, sessionStorage]) for (const key of Object.keys(store)) if (key.startsWith(prefix)) store.removeItem(key)
 }
 
 const VISIT_GAP = 30 * 60 * 1000

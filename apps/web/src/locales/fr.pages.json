@@ -110,7 +110,7 @@
     "language": "Langue",
     "notSaved": "Ce navigateur bloque le stockage : le thème sera réinitialisé quand vous partirez.",
     "data": "Vos données",
-    "dataBody": "Votre profil, vos entretiens d’entraînement, les offres gardées et masquées, le thème et la dernière visite. Elles sont seulement dans ce navigateur.",
+    "dataBody": "Votre profil, vos entretiens d’entraînement, les offres gardées et masquées, les connexions, le thème et la dernière visite. Elles sont seulement dans ce navigateur.",
     "delete": "Tout supprimer",
     "confirm": "Oui, tout supprimer",
     "cancel": "Garder",
@@ -313,5 +313,163 @@
     "leftTitle": "Vous ne recevrez plus d’e-mails",
     "leftBody": "Votre adresse et vos choix sont supprimés. Nous gardons seulement un code tiré de l’adresse, pour savoir que vous êtes parti(e).",
     "privacy": "Si vous demandez des offres par e-mail, notre base de données chez Supabase garde votre adresse, vos choix, la date et le texte de votre accord, et les offres envoyées. Le service Resend achemine les e-mails. Ils n’ont pas de pixel de suivi. Quand vous arrêtez, tout est supprimé, sauf un code tiré de votre adresse. Une adresse non confirmée est supprimée après 7 jours. Votre CV, vos entretiens et vos bilans n’en font jamais partie."
+  },
+  "connect": {
+    "heading": "Connectez ce que vous utilisez déjà.",
+    "intro": "Tout est facultatif. Les offres, votre profil et l’entraînement marchent sans.",
+    "on": "Connecté",
+    "connect": "Connecter",
+    "disconnect": "Déconnecter",
+    "checking": "Vérification…",
+    "forget": "Oublier la clé",
+    "remove": "Retirer",
+    "claude": {
+      "body": "Fait fonctionner l’assistant, avec votre propre clé API. Ce que vous écrivez, et les parties utiles de votre profil et de vos offres gardées, vont directement de ce navigateur à Anthropic, qui crée Claude. Nous ne les voyons jamais.",
+      "key": "Votre clé API Claude",
+      "kept": "La clé reste dans cet onglet et est oubliée quand vous le fermez. Elle n’est jamais dans un téléchargement.",
+      "costs": "Anthropic vous facture l’usage, en plus d’un éventuel abonnement Claude. Fixez-y d’abord une limite de dépenses.",
+      "get": "Obtenir une clé chez Anthropic",
+      "wrong": "Claude a refusé cette clé. Vérifiez qu’elle est copiée en entier.",
+      "unchecked": "La clé n’a pas pu être vérifiée. Réessayez dans une minute.",
+      "model": "Modèle des nouvelles discussions",
+      "open": "Ouvrir l’assistant",
+      "models": {
+        "claude-opus-5-6": "Opus 5.6 : le plus soigneux",
+        "claude-sonnet-5-6": "Sonnet 5.6 : moitié prix",
+        "claude-haiku-5-5": "Haiku 5.5 : le moins cher"
+      }
+    },
+    "apps": {
+      "title": "Mail, agenda et code",
+      "intro": "Ils marchent sans clé Claude.",
+      "gmail": {
+        "name": "Gmail",
+        "body": "Ouvre dans Gmail des brouillons de relance déjà remplis. Vous les lisez et les envoyez."
+      },
+      "outlook": {
+        "name": "Outlook",
+        "body": "Ouvre dans Outlook des brouillons de relance déjà remplis. Vous les lisez et les envoyez."
+      },
+      "calendar": {
+        "name": "Google Calendar",
+        "body": "Ouvre entretiens et rappels dans votre agenda, déjà remplis. Vous choisissez l’heure et enregistrez."
+      },
+      "noRead": "Ce site ne peut pas lire vos mails.",
+      "canRead": "Si vous l’autorisez, l’assistant peut aussi chercher et lire vos mails, par exemple pour trouver des réponses. Il ne peut jamais envoyer, modifier ni supprimer.",
+      "reads": "L’assistant peut lire cette boîte jusqu’à la fin de la connexion, environ une heure. Les mails qu’il lit vont à Claude.",
+      "allow": "Autoriser la lecture",
+      "waiting": "En attente de la fenêtre de connexion…",
+      "failed": "La connexion n’a pas abouti. Autorisez la fenêtre et réessayez."
+    },
+    "github": {
+      "body": "Propose des compétences d’après les langages et sujets de vos projets publics. GitHub voit le nom que vous tapez.",
+      "user": "Nom d’utilisateur GitHub",
+      "unknown": "Cet utilisateur n’existe pas sur GitHub.",
+      "busy": "GitHub a reçu trop de demandes depuis votre connexion. Réessayez dans une heure.",
+      "failed": "GitHub n’a pas répondu. Réessayez.",
+      "looking": "Lecture de vos projets…",
+      "found": "Pas encore dans votre profil. N’ajoutez que ce que vous maîtrisez.",
+      "nothing": "Rien de nouveau à ajouter à votre profil.",
+      "look": "Proposer des compétences"
+    },
+    "skills": {
+      "title": "Skills",
+      "body": "Des consignes que l’assistant suit pour un type de tâche. Désactivez ce dont vous ne voulez pas.",
+      "own": {
+        "why-this-job": "Compare une offre à votre profil et dit quoi apprendre d’abord.",
+        "application-note": "Écrit un mot court et honnête pour une offre. N’invente jamais d’expérience.",
+        "follow-up": "Écrit une relance après une candidature ou un entretien, et dit quand l’envoyer.",
+        "mock-interview": "Vous fait passer un entretien pour une offre, une question à la fois, puis cite vos réponses avec des conseils.",
+        "week-plan": "Planifie une semaine de recherche selon votre temps."
+      }
+    },
+    "plugins": {
+      "title": "Plugins",
+      "body": "Un plugin est un lot de skills et de serveurs MCP créé par quelqu’un d’autre. Vous pouvez en ajouter un conçu pour Claude Code, ou un seul skill.",
+      "add": "Ajouter un skill ou un plugin",
+      "note": "Choisissez un fichier SKILL.md ou un .zip. L’assistant suit son contenu : n’ajoutez que ce qui est fiable. Les programmes qu’il contient ne sont jamais lancés.",
+      "failed": "Ce fichier ne contient ni skill ni serveur distant utilisable ici.",
+      "added": "Ajouté : {{name}}"
+    },
+    "servers": {
+      "title": "Serveurs MCP",
+      "body": "Permet à l’assistant d’utiliser un autre service via son serveur MCP. Claude s’y connecte pour vous avec le jeton fourni.",
+      "name": "Nom",
+      "url": "Adresse (https)",
+      "token": "Jeton d’accès, si nécessaire",
+      "noToken": "Pas de jeton dans cet onglet. Ils sont oubliés à la fermeture.",
+      "change": "Saisir le jeton",
+      "careful": "L’assistant peut y faire tout ce que le jeton autorise, sans vous demander à chaque fois. Donnez un jeton en lecture seule, pour un service fiable. Vous choisissez dans chaque discussion si un serveur est utilisé.",
+      "add": "Ajouter le serveur",
+      "wrong": "Utilisez une adresse en https://, sans « ? » ni mot de passe."
+    },
+    "privacyTitle": "L’assistant et les connexions",
+    "privacy": "Rien n’est actif tant que vous ne le connectez pas. Les discussions, et ce que l’assistant consulte pour elles, vont de votre navigateur à Anthropic, sous votre propre compte et ses conditions. Si vous l’autorisez, votre navigateur lit vos mails, et seuls ceux que l’assistant trouve ou ouvre vont à Anthropic. Un serveur ajouté reçoit ce que l’assistant lui envoie. GitHub reçoit le nom que vous tapez. Nous ne recevons rien de tout cela. Clés, jetons et discussions disparaissent à la fermeture de l’onglet."
+  },
+  "chat": {
+    "heading": "Assistant",
+    "intro": "Une IA qui cherche dans les vraies offres, connaît votre profil et prépare la suite. Vous validez chaque changement.",
+    "ideas": {
+      "one": "Trouve des offres pour moi et garde les trois meilleures",
+      "two": "D’après les offres ici, quelle compétence apprendre ensuite ?",
+      "three": "Fais-moi passer un entretien pour une offre gardée, puis donne ton avis",
+      "four": "Planifie ma recherche cette semaine"
+    },
+    "needKey": "Il utilise votre propre clé API Claude : rien à nous payer, pas de compte ici.",
+    "connect": "Connecter Claude",
+    "private": "Les discussions vont de ce navigateur à Anthropic, pas à nous, et disparaissent d’ici à la fermeture de l’onglet.",
+    "start": "Posez vos questions sur votre recherche, ou commencez ici :",
+    "new": "Nouvelle discussion",
+    "log": "Conversation",
+    "you": "Vous",
+    "message": "Votre message",
+    "send": "Envoyer",
+    "stop": "Arrêter",
+    "working": "En cours…",
+    "note": "L’IA peut se tromper. Vérifiez l’offre avant de décider.",
+    "cost": "Cette discussion : environ {{cost}} sur votre clé.",
+    "openIn": "Ouvrir dans {{app}}",
+    "addTo": "Ajouter à {{app}}",
+    "copy": "Copier",
+    "copied": "Copié",
+    "draft": "Brouillon de mail",
+    "event": "Événement",
+    "steps": {
+      "search_jobs": "A cherché dans les offres",
+      "read_job": "A lu une offre",
+      "read_profile": "A regardé votre profil",
+      "list_saved_jobs": "A regardé vos offres gardées",
+      "use_skill": "A utilisé un skill",
+      "search_mail": "A cherché dans vos mails",
+      "read_mail": "A lu un mail"
+    },
+    "usedServer": "A utilisé {{name}} : {{tool}}",
+    "ask": "Un changement à valider",
+    "askState": "Passer à « {{state}} » ?",
+    "askRemove": "Retirer de vos offres gardées ?",
+    "yes": "Oui, allez-y",
+    "no": "Non",
+    "saidYes": "Vous avez dit oui.",
+    "saidNo": "Vous avez dit non. Rien n’a changé.",
+    "sources": "Cette discussion peut aussi utiliser :",
+    "sourcesFixed": "Fixé pour cette discussion. Commencez-en une autre pour changer.",
+    "notBoth": "Les mails et les serveurs ne servent jamais dans la même discussion, pour que rien d’un mail n’atteigne un serveur.",
+    "interviewAt": "Entretien chez {{company}}",
+    "followUp": {
+      "subject": "Ma candidature pour {{title}}",
+      "body": "Bonjour,\n\nJ’ai postulé au poste {{title}} chez {{company}} et ce poste m’intéresse toujours beaucoup. Avez-vous des nouvelles de la suite, ou besoin d’un complément ?\n\nMerci,\n"
+    },
+    "problems": {
+      "key": "Claude n’accepte plus votre clé. Reconnectez-la.",
+      "credit": "Votre compte Anthropic n’a plus de crédit.",
+      "limit": "Votre clé a atteint sa limite. Attendez une minute et renvoyez.",
+      "busy": "Claude est très occupé. Renvoyez dans un instant.",
+      "offline": "Claude est injoignable. Vérifiez votre connexion et renvoyez.",
+      "refused": "Claude a refusé de répondre. Essayez autrement.",
+      "long": "C’est devenu trop long. Demandez moins, ou commencez une autre discussion.",
+      "server": "Un serveur MCP n’a pas marché. Vérifiez son adresse et son jeton, puis recommencez une discussion.",
+      "signedOut": "L’accès aux mails a expiré. Autorisez-le dans Connexions, puis recommencez une discussion.",
+      "failed": "Un problème est survenu. Votre message est de retour dans le champ."
+    }
   }
 }

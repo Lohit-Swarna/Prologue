@@ -110,7 +110,7 @@
     "language": "Idioma",
     "notSaved": "Este navegador bloqueia o armazenamento, então o tema voltará ao padrão quando você sair.",
     "data": "Seus dados",
-    "dataBody": "Seu perfil, entrevistas de prática, vagas salvas e ocultas, tema e última visita. Estão só neste navegador.",
+    "dataBody": "Seu perfil, entrevistas de prática, vagas salvas e ocultas, conexões, tema e última visita. Estão só neste navegador.",
     "delete": "Apagar tudo",
     "confirm": "Sim, apagar tudo",
     "cancel": "Manter",
@@ -313,5 +313,163 @@
     "leftTitle": "Você não receberá mais e-mails",
     "leftBody": "Seu endereço e suas escolhas foram apagados. Guardamos só um código feito a partir do endereço, para saber que você saiu.",
     "privacy": "Se você pede vagas por e-mail, nosso banco de dados na Supabase guarda seu endereço, suas escolhas, quando e o que você aceitou, e quais vagas enviamos. O serviço Resend entrega os e-mails. Eles não têm pixels de rastreamento. Quando você sai, tudo é apagado, menos um código feito a partir do seu endereço. Um endereço não confirmado é apagado após 7 dias. Seu currículo, suas entrevistas e seus relatórios nunca fazem parte disso."
+  },
+  "connect": {
+    "heading": "Conecte o que você já usa.",
+    "intro": "Tudo isto é opcional. As vagas, seu perfil e a prática funcionam sem isso.",
+    "on": "Conectado",
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "checking": "Verificando…",
+    "forget": "Esquecer a chave",
+    "remove": "Remover",
+    "claude": {
+      "body": "Faz o assistente funcionar, com a sua própria chave de API. O que você escreve, e as partes do perfil e das vagas salvas de que ele precisa, vão direto deste navegador para a Anthropic, que faz o Claude. Nós nunca vemos.",
+      "key": "Sua chave de API do Claude",
+      "kept": "A chave fica nesta aba e é esquecida quando você a fecha. Nunca entra em um download.",
+      "costs": "A Anthropic cobra pelo uso, à parte de uma assinatura do Claude. Defina antes um limite de gastos lá.",
+      "get": "Obter uma chave na Anthropic",
+      "wrong": "O Claude não aceitou esta chave. Veja se você a copiou inteira.",
+      "unchecked": "Não foi possível verificar a chave agora. Tente de novo em um minuto.",
+      "model": "Modelo para novas conversas",
+      "open": "Abrir o assistente",
+      "models": {
+        "claude-opus-5-6": "Opus 5.6: o mais cuidadoso",
+        "claude-sonnet-5-6": "Sonnet 5.6: metade do preço",
+        "claude-haiku-5-5": "Haiku 5.5: o mais barato"
+      }
+    },
+    "apps": {
+      "title": "E-mail, agenda e código",
+      "intro": "Funcionam sem uma chave do Claude.",
+      "gmail": {
+        "name": "Gmail",
+        "body": "Abre no Gmail rascunhos de acompanhamento já preenchidos. Você lê e envia."
+      },
+      "outlook": {
+        "name": "Outlook",
+        "body": "Abre no Outlook rascunhos de acompanhamento já preenchidos. Você lê e envia."
+      },
+      "calendar": {
+        "name": "Google Calendar",
+        "body": "Abre entrevistas e lembretes na sua agenda, já preenchidos. Você escolhe a hora e salva."
+      },
+      "noRead": "Este site não pode ler seu e-mail.",
+      "canRead": "Se você permitir, o assistente também pode buscar e ler seu e-mail, por exemplo para achar respostas. Nunca pode enviar, alterar ou apagar.",
+      "reads": "O assistente pode ler esta caixa até o acesso expirar, em cerca de uma hora. As mensagens que ele lê vão para o Claude.",
+      "allow": "Permitir leitura",
+      "waiting": "Aguardando a janela de acesso…",
+      "failed": "O acesso não foi concluído. Permita a janela pop-up e tente de novo."
+    },
+    "github": {
+      "body": "Sugere habilidades para o seu perfil a partir das linguagens e temas dos seus projetos públicos. O GitHub vê o nome que você digita.",
+      "user": "Usuário do GitHub",
+      "unknown": "Esse usuário não existe no GitHub.",
+      "busy": "O GitHub recebeu consultas demais da sua conexão. Tente em uma hora.",
+      "failed": "O GitHub não respondeu. Tente de novo.",
+      "looking": "Vendo seus projetos…",
+      "found": "Ainda não estão no seu perfil. Adicione só o que você sabe mesmo.",
+      "nothing": "Não há nada novo para adicionar ao perfil.",
+      "look": "Sugerir habilidades"
+    },
+    "skills": {
+      "title": "Skills",
+      "body": "Instruções que o assistente segue para um tipo de tarefa. Desative o que não quiser.",
+      "own": {
+        "why-this-job": "Compara uma vaga com seu perfil e diz o que aprender primeiro.",
+        "application-note": "Escreve uma nota curta e honesta para uma vaga. Nunca inventa experiência.",
+        "follow-up": "Escreve um acompanhamento após candidatura ou entrevista, e diz quando enviar.",
+        "mock-interview": "Entrevista você para uma vaga, uma pergunta por vez, e depois cita suas respostas com dicas.",
+        "week-plan": "Planeja uma semana de busca conforme o tempo que você tem."
+      }
+    },
+    "plugins": {
+      "title": "Plugins",
+      "body": "Um plugin é um pacote de skills e servidores MCP feito por outra pessoa. Você pode adicionar um feito para o Claude Code, ou um único skill.",
+      "add": "Adicionar skill ou plugin",
+      "note": "Escolha um arquivo SKILL.md ou um .zip. O assistente segue o que está nele, então adicione só o que for de confiança. Programas dentro dele nunca são executados.",
+      "failed": "Este arquivo não tem skill nem servidor remoto que funcione aqui.",
+      "added": "Adicionado: {{name}}"
+    },
+    "servers": {
+      "title": "Servidores MCP",
+      "body": "Permite ao assistente usar outro serviço pelo servidor MCP dele. O Claude se conecta por você com o token que você der.",
+      "name": "Nome",
+      "url": "Endereço (https)",
+      "token": "Token de acesso, se precisar",
+      "noToken": "Não há token nesta aba. Eles são esquecidos quando ela fecha.",
+      "change": "Definir token",
+      "careful": "O assistente pode fazer lá tudo o que o token permite, sem perguntar a cada vez. Use um token só de leitura, de um serviço confiável. Em cada conversa você escolhe se um servidor é usado.",
+      "add": "Adicionar servidor",
+      "wrong": "Use um endereço que comece com https:// e não tenha “?” nem senha."
+    },
+    "privacyTitle": "O assistente e as conexões",
+    "privacy": "Nada disto fica ativo até você conectar. As conversas, e o que o assistente consulta para elas, vão do seu navegador para a Anthropic, na sua própria conta e sob os termos dela. Se você permitir, seu navegador lê o e-mail, e só as mensagens que o assistente encontra ou abre vão para a Anthropic. Um servidor que você adicionar recebe o que o assistente lhe envia. O GitHub recebe o usuário que você digita. Nós não recebemos nada disso. Chaves, tokens e conversas somem quando você fecha a aba."
+  },
+  "chat": {
+    "heading": "Assistente",
+    "intro": "Uma IA que busca na lista real de vagas, conhece seu perfil e prepara o próximo passo. Você aprova cada mudança.",
+    "ideas": {
+      "one": "Encontre vagas para mim e salve as três melhores",
+      "two": "Pelas vagas daqui, que habilidade devo aprender agora?",
+      "three": "Entreviste-me para uma das minhas vagas salvas e dê um retorno",
+      "four": "Planeje minha busca desta semana"
+    },
+    "needKey": "Funciona com a sua própria chave de API do Claude: não cobramos nada e não há conta aqui.",
+    "connect": "Conectar o Claude",
+    "private": "As conversas vão deste navegador para a Anthropic, não para nós, e somem daqui quando você fecha a aba.",
+    "start": "Pergunte o que quiser sobre sua busca, ou comece por aqui:",
+    "new": "Nova conversa",
+    "log": "Conversa",
+    "you": "Você",
+    "message": "Sua mensagem",
+    "send": "Enviar",
+    "stop": "Parar",
+    "working": "Trabalhando nisso…",
+    "note": "A IA pode errar. Confira a vaga antes de decidir.",
+    "cost": "Esta conversa: cerca de {{cost}} na sua chave.",
+    "openIn": "Abrir no {{app}}",
+    "addTo": "Adicionar ao {{app}}",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "draft": "Rascunho de e-mail",
+    "event": "Evento de agenda",
+    "steps": {
+      "search_jobs": "Buscou nas vagas",
+      "read_job": "Leu uma vaga",
+      "read_profile": "Viu seu perfil",
+      "list_saved_jobs": "Viu suas vagas salvas",
+      "use_skill": "Usou um skill",
+      "search_mail": "Buscou no seu e-mail",
+      "read_mail": "Leu um e-mail"
+    },
+    "usedServer": "Usou {{name}}: {{tool}}",
+    "ask": "Uma mudança para aprovar",
+    "askState": "Marcar como “{{state}}”?",
+    "askRemove": "Tirar das suas vagas salvas?",
+    "yes": "Sim, faça",
+    "no": "Não",
+    "saidYes": "Você disse sim.",
+    "saidNo": "Você disse não. Nada mudou.",
+    "sources": "Esta conversa também pode usar:",
+    "sourcesFixed": "Fixo nesta conversa. Comece outra para mudar.",
+    "notBoth": "E-mail e servidores nunca são usados na mesma conversa, para que nada de uma mensagem chegue a um servidor.",
+    "interviewAt": "Entrevista na {{company}}",
+    "followUp": {
+      "subject": "Minha candidatura para {{title}}",
+      "body": "Olá,\n\nCandidatei-me à vaga de {{title}} na {{company}} e continuo com muito interesse. Há novidades sobre os próximos passos, ou precisam de algo mais?\n\nAgradeço a atenção,\n"
+    },
+    "problems": {
+      "key": "O Claude não aceita mais sua chave. Conecte de novo.",
+      "credit": "Sua conta da Anthropic está sem crédito.",
+      "limit": "Sua chave atingiu o limite por ora. Espere um minuto e reenvie.",
+      "busy": "O Claude está muito ocupado. Reenvie em instantes.",
+      "offline": "Não foi possível falar com o Claude. Veja sua conexão e reenvie.",
+      "refused": "O Claude recusou responder. Tente dizer de outra forma.",
+      "long": "Ficou longo demais. Peça algo menor ou comece outra conversa.",
+      "server": "Um servidor MCP falhou. Confira o endereço e o token e comece outra conversa.",
+      "signedOut": "O acesso ao e-mail expirou. Permita de novo em Conexões e comece outra conversa.",
+      "failed": "Algo deu errado. Sua mensagem voltou para a caixa."
+    }
   }
 }

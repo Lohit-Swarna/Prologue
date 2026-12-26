@@ -16,9 +16,14 @@ const Profile = withTexts(() => import('./pages/Profile.tsx'))
 const Practice = withTexts(() => import('./pages/Practice.tsx'))
 const Saved = withTexts(() => import('./pages/Saved.tsx'))
 const Settings = withTexts(() => import('./pages/Settings.tsx'))
+const Assistant = withTexts(() => import('./pages/Assistant.tsx'))
+const Connections = withTexts(() => import('./pages/Connections.tsx'))
 const Email = __NEWSLETTER_URL__ ? withTexts(() => import('./pages/Email.tsx')) : Missing
-const pages = { email: Email, home: Home, job: Home, profile: Profile, practice: Practice, saved: Saved, privacy: Privacy, settings: Settings, missing: Missing }
-const links = [['home', 'jobs'], ['profile', 'profile'], ['practice', 'practice'], ['saved', 'saved'], ['settings', 'settings']] as const
+const pages = { assistant: Assistant, connections: Connections, email: Email, home: Home, job: Home, profile: Profile, practice: Practice, saved: Saved, privacy: Privacy, settings: Settings, missing: Missing }
+const links = [['home', 'jobs'], ['profile', 'profile'], ['assistant', 'assistant'], ['practice', 'practice'], ['saved', 'saved'], ['connections', 'connections'], ['settings', 'settings']] as const
+
+/** On small screens these are at the top, because the bar below has room for five. */
+const onTop: readonly string[] = ['connections', 'settings']
 
 const never = () => () => undefined
 /** The first language the browser asks for that we have. Null while the page is still the prerendered one. */
@@ -48,17 +53,18 @@ export function App() {
     <div className="mx-auto max-w-[96rem] lg:grid lg:grid-cols-[15rem_1fr] lg:gap-3 lg:p-3">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-30 focus:button-main">{t('skip')}</a>
       <header className="flex flex-col lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)] lg:rounded-[28px] lg:bg-sheet lg:p-3 lg:shadow-float">
-        <div className="flex items-center justify-between gap-2 px-4 py-2 lg:block lg:px-2">
-          <Link to={pathTo(language, 'home')} className="tap gap-2.5 font-display text-[1.6rem] tracking-[-0.03em]"><Mascot size={34} />{brand.name}</Link>
-          {__DEPLOY_ENV__ === 'staging' && <p className="rounded-full bg-dawn px-3 py-1 text-sm text-on-dawn lg:mt-2 lg:inline-block">{t('staging')}</p>}
-          {theirs && theirs !== language && language === 'en' && page !== 'settings' && <a href={import.meta.env.BASE_URL + pathTo(theirs, page === 'job' || page === 'missing' ? 'home' : page).slice(1)} lang={theirs} className="link lg:mt-2">{languageNames[theirs].own}</a>}
+        <div className="flex flex-wrap items-center justify-between gap-x-2 px-4 py-2 lg:block lg:px-2">
+          <Link to={pathTo(language, 'home')} className="tap mr-auto gap-2.5 font-display text-[1.6rem] tracking-[-0.03em]"><Mascot size={34} />{brand.name}</Link>
+          {__DEPLOY_ENV__ === 'staging' && <p className="rounded-full bg-dawn px-3 py-1 text-sm text-on-dawn max-lg:order-1 lg:mt-2 lg:inline-block">{t('staging')}</p>}
+          {theirs && theirs !== language && language === 'en' && page !== 'settings' && <a href={import.meta.env.BASE_URL + pathTo(theirs, page === 'job' || page === 'missing' ? 'home' : page).slice(1)} lang={theirs} className="link max-lg:order-1 lg:mt-2">{languageNames[theirs].own}</a>}
+          <p className="flex lg:hidden">{(['connections', 'settings'] as const).map((name) => <Link key={name} to={pathTo(language, name)} aria-label={t(`nav.${name}`)} aria-current={page === name ? 'page' : undefined} className="tap justify-center rounded-full aria-[current]:bg-sheet"><Icon name={name} /></Link>)}</p>
         </div>
         <nav aria-label={t('nav.label')} className="max-lg:fixed max-lg:inset-x-3 max-lg:bottom-3 max-lg:z-20 max-lg:rounded-[24px] max-lg:border max-lg:border-line max-lg:bg-sheet max-lg:p-1.5 max-lg:shadow-float lg:mt-4">
           <ul className="flex lg:flex-col lg:gap-1">
             {links.map(([name, icon]) => {
               const current = page === name || (page === 'job' && name === 'home')
               return (
-                <li key={name} className="min-w-0 flex-1">
+                <li key={name} className={`min-w-0 flex-1 ${onTop.includes(name) ? 'max-lg:hidden' : ''}`}>
                   <Link to={pathTo(language, name)} aria-current={current ? 'page' : undefined}
                     className="flex min-h-12 items-center rounded-[18px] text-quiet transition-colors duration-150 hover:text-ink aria-[current]:bg-soft aria-[current]:font-medium aria-[current]:text-ink max-lg:flex-col max-lg:justify-center max-lg:text-sm lg:gap-3 lg:px-4">
                     <Icon name={icon} filled={false} /><span className="max-w-full truncate">{t(`nav.${name}`)}</span>

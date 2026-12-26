@@ -9,7 +9,9 @@
     "source": "Code source",
     "profile": "Profil",
     "practice": "Entraînement",
-    "email": "Offres par e-mail"
+    "email": "Offres par e-mail",
+    "assistant": "Assistant",
+    "connections": "Connexions"
   },
   "staging": "Copie de test",
   "home": {
@@ -179,5 +181,11 @@
   },
   "email": {
     "title": "Offres par e-mail de {{brand}}"
+  },
+  "assistant": {
+    "title": "Assistant sur {{brand}}"
+  },
+  "connections": {
+    "title": "Connexions sur {{brand}}"
   }
 }

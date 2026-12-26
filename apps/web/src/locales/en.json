@@ -9,7 +9,9 @@
     "source": "Source code",
     "profile": "Profile",
     "practice": "Practice",
-    "email": "Jobs by email"
+    "email": "Jobs by email",
+    "assistant": "Assistant",
+    "connections": "Connections"
   },
   "staging": "Staging copy, for testing",
   "home": {
@@ -179,5 +181,11 @@
   },
   "email": {
     "title": "Jobs by email from {{brand}}"
+  },
+  "assistant": {
+    "title": "Assistant on {{brand}}"
+  },
+  "connections": {
+    "title": "Connections on {{brand}}"
   }
 }

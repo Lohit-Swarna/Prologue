@@ -96,6 +96,18 @@ This needs the Supabase project above (steps 1, 3 and 4, without the Claude key)
 
 To turn it off, delete the variable and run **Deploy**, and run `select cron.unschedule('send-emails');`. Until then people still get emails.
 
+## Let people allow the assistant to read their mail (optional)
+
+The assistant, drafts and calendar links work without this. It is needed only for searching and reading mail, which people must also allow themselves. The two ids are public, so they are *variables*, not secrets.
+
+The return address is your site's address followed by `signed-in.html`, for example `https://you.github.io/Prologue/signed-in.html`. Add `staging/signed-in.html` too if you want it there.
+
+**Gmail.** In Google Cloud, make a project, enable the **Gmail API**, and set up the consent screen with the scope `gmail.readonly`. Make an OAuth client of the type **Web application**, with the return address as an *authorised redirect URI*. Add its id as the variable `GOOGLE_CLIENT_ID`. Google calls this scope restricted: until it has verified your app, only test users you name can use it, and others are warned or stopped. Verification can take weeks.
+
+**Outlook.** In the Microsoft Entra admin center, register an app for work, school and personal accounts. Add the return address under the platform **Single-page application**, and the delegated permission `Mail.Read`. Add its id as the variable `MICROSOFT_CLIENT_ID`.
+
+Then run **Deploy**. To turn it off, delete the variables and run **Deploy** again. This has been tested with stand-ins for Google and Microsoft, not with real ones.
+
 **Good to know**
 - GitHub pauses scheduled runs in a repository that has had no activity for 60 days. Open **Actions** and enable them again.
 - The licence is [AGPL-3.0](../LICENSE). If you change the code and let people use it, you must offer them your source. Keep `repoUrl` in `brand.config.ts` pointing at it.

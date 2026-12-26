@@ -9,7 +9,9 @@
     "source": "Código fuente",
     "profile": "Perfil",
     "practice": "Práctica",
-    "email": "Empleos por correo"
+    "email": "Empleos por correo",
+    "assistant": "Asistente",
+    "connections": "Conexiones"
   },
   "staging": "Copia de pruebas",
   "home": {
@@ -179,5 +181,11 @@
   },
   "email": {
     "title": "Empleos por correo de {{brand}}"
+  },
+  "assistant": {
+    "title": "Asistente en {{brand}}"
+  },
+  "connections": {
+    "title": "Conexiones en {{brand}}"
   }
 }
