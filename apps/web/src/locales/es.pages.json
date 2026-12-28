@@ -433,5 +433,24 @@
       "signedOut": "Caducó el acceso al correo. Permítelo de nuevo en Conexiones y empieza otro chat.",
       "failed": "Algo salió mal. Tu mensaje está de nuevo en el cuadro."
     }
+  },
+  "details": {
+    "open": "Detalles del empleo",
+    "close": "Cerrar detalles",
+    "apply": "Solicitar en la web de la empresa",
+    "applyOn": "Postular en {{site}}",
+    "practise": "Practicar para este empleo",
+    "hide": "Ocultar",
+    "undo": "Deshacer",
+    "hiddenNote": "Oculto. Puedes recuperarlo desde Guardados.",
+    "careful": "No he comprobado esta empresa. Nunca pagues por conseguir un empleo o unas prácticas.",
+    "skills": "Habilidades que menciona",
+    "noSkills": "No nombra ninguna de las habilidades que buscamos.",
+    "extract": "De la oferta",
+    "detailError": "Los detalles no se cargaron. Puede que el empleo se acabe de cerrar.",
+    "original": "Descripción completa en la web de la empresa",
+    "originalOn": "Descripción completa en {{site}}",
+    "source": "De la página de empleo de {{company}}, en {{platform}}",
+    "listed": "Fuente:"
   }
 }

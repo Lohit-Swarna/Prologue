@@ -11,6 +11,7 @@ const paths = {
   assistant: 'M12 4l1.900 5.100L19 11l-5.100 1.900L12 18l-1.900-5.100L5 11l5.100-1.900zM19 16v4M17 18h4',
   connections: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
   privacy: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z',
+  refresh: 'M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5',
   close: 'M6 6l12 12M18 6L6 18',
   back: 'M19 12H5M11 6l-6 6 6 6',
   out: 'M8 16l8-8M9 8h7v7',

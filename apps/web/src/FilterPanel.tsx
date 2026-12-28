@@ -1,4 +1,4 @@
-import { dayChoices, drawnFor, homeIn, jobStages, noFilters, places, writeFilters, type Filters, type Home } from '@prologue/core'
+import { drawnFor, homeIn, jobStages, noFilters, places, writeFilters, type Filters, type Home } from '@prologue/core'
 import { skillName } from '@prologue/skills/names'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -37,8 +37,6 @@ export default function FilterPanel({ country, filters, change }: { country: Hom
           options={places.filter((p) => country !== 'other' || p !== 'country').map((p) => [p, t(placeLabel[p])])} />
         <Select label={t('jobs.stage')} value={filters.stages[0] ?? ''} active={filters.stages.length > 0} onChange={(v) => set({ stages: jobStages.filter((s) => s === v) })}
           options={[['', t('jobs.stage')], ...jobStages.map((s): [string, string] => [s, t(`jobs.${s}`)])]} />
-        <Select label={t('jobs.date')} value={String(filters.days ?? '')} active={filters.days !== null} onChange={(v) => set({ days: dayChoices.find((d) => String(d) === v) ?? null })}
-          options={[['', t('jobs.anyTime')], ...dayChoices.map((d): [string, string] => [String(d), t(`jobs.days_${d}`)])]} />
         <label className="chip"><input type="checkbox" className="sr-only" checked={filters.pay} onChange={() => set({ pay: !filters.pay })} />{t('jobs.pay')}</label>
       </div>
       <fieldset className="mt-3 min-w-0">

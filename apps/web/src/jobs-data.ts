@@ -29,13 +29,15 @@ async function loadList(meta: JobsMeta, where: Where): Promise<JobSummary[]> {
 export const listJobs = async (where: Where): Promise<JobSummary[]> => loadList((await load<FirstPage>('first')).meta, where)
 export const detailOf = async (id: string): Promise<JobDetail | null> => (await load<Record<string, JobDetail>>(`detail-${shardOf(id)}`))[id] ?? null
 
+const newest = (): Promise<FirstPage | null> => fetch(`${import.meta.env.BASE_URL}jobs/first.json`, { cache: 'no-cache' }).then((r) => (r.ok ? (r.json() as Promise<FirstPage>) : null))
+
 /** How often an open page asks whether a newer list has been published. */
 const CHECK_EVERY = 5 * 60 * 1000
 
 /** `count` is the whole list, and `here` how much of it is in the country itself. */
 export interface JobsView { count: number; here: number; status: 'loading' | 'ready' | 'none' | 'error'; meta: JobsMeta | null; jobs: JobSummary[]; complete: boolean }
 interface Loaded { where: Where | null; status: JobsView['status']; meta: JobsMeta | null; jobs: JobSummary[]; complete: boolean }
-export interface LiveJobs extends JobsView { newer: boolean; refresh: () => void }
+export interface LiveJobs extends JobsView { newer: boolean; refresh: () => void; /** Asks for the newest list now, and shows it. False when it could not ask. */ look: () => Promise<boolean> }
 
 /** Whether jobs loaded for one place may be shown for another. Those already in the page are for one country. */
 const suits = (loaded: Where | null, where: Where | null) => loaded === where || (loaded === null && where === drawnFor) || where === null
@@ -72,18 +74,24 @@ export function useJobs(where: Where | null, attempt: number): LiveJobs {
     const check = () => {
       if (document.hidden || Date.now() - checked < CHECK_EVERY) return
       checked = Date.now()
-      fetch(`${import.meta.env.BASE_URL}jobs/first.json`, { cache: 'no-cache' }).then((r) => (r.ok ? (r.json() as Promise<FirstPage>) : null))
-        .then((page) => { if (live && page && page.meta.updatedAt > shownAt) setWaiting(page) }, () => { /* Offline. The next check may work. */ })
+      newest().then((page) => { if (live && page && page.meta.updatedAt > shownAt) setWaiting(page) }, () => { /* Offline. The next check may work. */ })
     }
     const timer = setInterval(check, 30_000)
     document.addEventListener('visibilitychange', check)
     return () => { live = false; clearInterval(timer); document.removeEventListener('visibilitychange', check) }
   }, [shownAt])
   // The list never moves under someone who is reading it. They choose when to see the new one.
-  const refresh = () => { cache.clear(); setLatest(waiting); setWaiting(null) }
+  const show = (page: FirstPage | null) => { cache.clear(); setLatest(page); setWaiting(null) }
+  const refresh = () => show(waiting)
+  const look = async () => {
+    const page = await newest().catch(() => null)
+    // The same list is loaded again too, in case only part of it had arrived.
+    if (page && !(shownAt && page.meta.updatedAt < shownAt)) show(page)
+    return page !== null
+  }
   const list = view.meta?.lists[listOf(view.meta, where ?? drawnFor)]
   const now = suits(view.where, where) ? view : { ...view, status: 'loading' as const, jobs: [], complete: false }
-  return { status: now.status, meta: now.meta, jobs: now.jobs, complete: now.complete, count: list?.count ?? 0, here: list?.here ?? 0, newer: waiting !== null, refresh }
+  return { status: now.status, meta: now.meta, jobs: now.jobs, complete: now.complete, count: list?.count ?? 0, here: list?.here ?? 0, newer: waiting !== null, refresh, look }
 }
 
 export function useDetail(id: string): { status: 'loading' | 'ready' | 'error'; detail: JobDetail | null } {

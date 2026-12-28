@@ -433,5 +433,24 @@
       "signedOut": "Your mail sign-in ran out. Allow reading again in Connections, then start a new chat.",
       "failed": "Something went wrong. Your message is back in the box."
     }
+  },
+  "details": {
+    "open": "Job details",
+    "close": "Close details",
+    "apply": "Apply on company site",
+    "applyOn": "Apply on {{site}}",
+    "practise": "Practise for this job",
+    "hide": "Hide",
+    "undo": "Undo",
+    "hiddenNote": "Hidden. You can bring it back from Saved.",
+    "careful": "I have not checked this company. Never pay to get a job or an internship.",
+    "skills": "Skills it mentions",
+    "noSkills": "It names none of the skills we look for.",
+    "extract": "From the job post",
+    "detailError": "The details did not load. The job may have just closed.",
+    "original": "Full description on the company site",
+    "originalOn": "Full description on {{site}}",
+    "source": "From {{company}}’s job board, on {{platform}}",
+    "listed": "Source:"
   }
 }

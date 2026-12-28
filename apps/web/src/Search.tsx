@@ -1,5 +1,5 @@
 import { writeFilters, type Filters, type Home } from '@prologue/core'
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from './icons.tsx'
 
@@ -27,7 +27,7 @@ function Box({ filters, change, ready }: { filters: Filters; change: (f: Filters
     sent.current = at < 0 ? [filters.query] : (sent.current?.slice(at) ?? [])
   }, [ready, filters, change])
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3 rounded-full border border-field bg-sheet px-5 focus-within:border-ink">
+    <div className="flex min-w-0 flex-1 basis-full items-center sm:basis-0 gap-3 rounded-full border border-field bg-sheet px-5 focus-within:border-ink">
       <Icon name="search" />
       <label htmlFor={id} className="sr-only">{t('home.search')}</label>
       <input ref={box} id={id} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" maxLength={80} defaultValue="" placeholder={t('home.placeholder')}
@@ -39,7 +39,7 @@ function Box({ filters, change, ready }: { filters: Filters; change: (f: Filters
 }
 
 /** Everything that narrows a list is behind one button. With all jobs, the search box is beside it. */
-export function Search({ country, filters, change, ready, withBox }: { country: Home | null; ready: boolean; filters: Filters; change: (f: Filters) => void; withBox: boolean }) {
+export function Search({ country, filters, change, ready, withBox, children }: { children: ReactNode; country: Home | null; ready: boolean; filters: Filters; change: (f: Filters) => void; withBox: boolean }) {
   const { t } = useTranslation()
   const id = useId()
   const [open, setOpen] = useState(false)
@@ -47,9 +47,10 @@ export function Search({ country, filters, change, ready, withBox }: { country: 
   const box = <Box filters={filters} change={change} ready={ready} />
   return (
     <search className="mt-4 block">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {withBox && box}
         <button type="button" aria-expanded={open} aria-controls={id} className="button aria-expanded:border-ink" onClick={() => setOpen(!open)}><Icon name="settings" />{count ? t('home.filtersOn', { count }) : t('home.filters')}</button>
+        {children}
       </div>
       <div id={id} hidden={!open} className="mt-3 rounded-[24px] bg-soft p-4">
         {open && <>

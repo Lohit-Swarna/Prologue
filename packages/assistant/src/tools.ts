@@ -41,14 +41,15 @@ export function toolsFor(desk: Desk): Tool[] {
       skills: z.array(z.string().max(40)).max(10).optional().describe('Jobs that name at least one of these'),
       stages: z.array(z.enum(jobStages)).optional().describe('intern, fresher (no experience), early (1-3 years), mid (3-7), senior (7+), lead'),
       where: z.enum(places).optional().describe('default: their country and remote jobs open to them; country; remote; anywhere in the world'),
-      days: z.number().int().min(1).max(90).optional().describe('Only jobs this recent'),
+      days: z.number().int().min(1).max(14).optional().describe('Only jobs this recent. None are over 14 days old'),
       order: z.enum(['best', 'latest']).optional(),
       show: z.number().int().min(1).max(15).optional(),
-    }), async ({ words = '', skills = [], stages = [], where = 'default', days = null, order = 'best', show = 8 }) => {
+    }), async ({ words = '', skills = [], stages = [], where = 'default', days, order = 'best', show = 8 }) => {
       const { profile, home } = await desk.me()
       const ids = skills.map((s) => skillIds.get(s.toLowerCase())).filter((s) => s !== undefined)
       const unknown = skills.filter((s) => !skillIds.has(s.toLowerCase()))
-      const found = filterJobs(await desk.jobs(where === 'remote' || where === 'anywhere'), { ...noFilters, query: [words, ...unknown].join(' '), skills: ids, stages, place: where, days }, desk.now(), skillName, home)
+      const found = filterJobs(await desk.jobs(where === 'remote' || where === 'anywhere'), { ...noFilters, query: [words, ...unknown].join(' '), skills: ids, stages, place: where }, skillName, home)
+        .filter((j) => !days || desk.now() - Date.parse(j.postedAt ?? j.firstSeen) <= days * 86_400_000)
       const fits = found.map((job) => ({ job, match: matchJob({ ...profile, home }, job, withIncluded) }))
       if (order === 'best') fits.sort((a, b) => b.match.score - a.match.score)
       const shown = fits.slice(0, show)

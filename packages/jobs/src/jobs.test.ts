@@ -206,6 +206,10 @@ describe('buildPages', () => {
     const { countries: _c, open: _o, ...old } = make()
     expect((buildPages([state([old as Job])])['first.json'] as FirstPage).meta.lists.in?.here).toBe(1)
   })
+  it('leaves out jobs over two weeks old', () => {
+    const pages = buildPages([state([make({ sourceId: 'new' }), make({ sourceId: 'old', title: 'Old Engineer', postedAt: '2026-12-10T00:00:00.000Z' })])])
+    expect((pages['all-0.json'] as JobSummary[]).map((j) => j.id)).toEqual(['lever-acme-new'])
+  })
   it('splits the list, and keeps links and extracts apart', () => {
     const local = Array.from({ length: 501 }, (_, i) => make({ sourceId: `l${i}`, locations: [`Pune ${i}`] }))
     const far = [make({ sourceId: 'far', locations: ['Berlin'] }), make({ sourceId: 'open', locations: ['Remote'], postedAt: '2026-12-24T00:00:00.000Z' })]

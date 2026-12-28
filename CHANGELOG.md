@@ -4,6 +4,7 @@ The site is published from `main`, so everything here is live once it is merged.
 
 ## Unreleased
 
+- Only recent jobs: the last 3 days first, then up to 14 days back when there are fewer than 10. A Refresh button looks for new ones at once.
 - The site starts with a resume, then shows the jobs that fit it, with one line on why. All jobs are one link away. Three tabs instead of six.
 - Internships and first jobs from [Himalayas](https://himalayas.app), in 14 countries.
 - Practise for one job, with its level and skills filled in.
