@@ -1,19 +1,18 @@
 # Prologue
 
-A free, open-source site for people looking for work in tech. It shows real jobs from company job
-boards, newest first, and keeps everything personal in your browser. There is no company side.
+A free, open-source site for people looking for work in tech. Upload your resume, and see the newest real jobs that
+fit it, with the reason for each. Your resume never leaves your browser. There is no company side.
 
-![Home page](docs/design/home.png)
+![Jobs that fit an example resume](docs/design/home.png)
 
 **Live:** [production](https://lohit-swarna.github.io/Prologue/) and [staging](https://lohit-swarna.github.io/Prologue/staging/)
 
-**Works now:** jobs, search and filters, CV reading in your browser, matching with reasons,
-practice interviews by typing or voice, a private tracker, light and dark themes, and seven languages:
+**Works now:** resume reading in your browser, jobs that fit with reasons, search and filters over all jobs,
+practice interviews by typing or voice, also for one job, a private tracker, light and dark themes, and seven languages:
 English, Hindi, Spanish, Portuguese, French, German and Japanese.
-**With your own Claude key:** an [assistant](docs/decisions/0011-assistant.md) that searches the jobs, drafts and plans, with skills, plugins and MCP servers.
 
 **Built, but off on the live site:** an AI interviewer with feedback, for people who [add their own key](docs/self-hosting.md). Its judgement is [not measured yet](docs/evals.md).
-**Also built, but off:** [jobs by email](docs/decisions/0008-email.md), which needs a sending domain. See the [roadmap](docs/ROADMAP.md),
+**Built, and put away until after 1.0:** an [assistant](docs/decisions/0011-assistant.md) on your own Claude key, connections, and [jobs by email](docs/decisions/0008-email.md). Staging has them. See the [roadmap](docs/ROADMAP.md),
 [product spec](docs/product-spec.md), [design](docs/design.md), [job sources](docs/job-sources.md) and
 [how to add a company](docs/add-a-company.md) or [interview questions](docs/add-a-role-pack.md).
 
@@ -40,7 +39,7 @@ JOBS_STATE=$PWD/state pnpm build
 
 ```mermaid
 flowchart LR
-  boards[Company job boards] -->|every 30 minutes| collect[Collect jobs<br>GitHub Actions]
+  boards[Company job boards<br>and Himalayas] -->|every 30 minutes| collect[Collect jobs<br>GitHub Actions]
   collect --> data[(data branch)]
   data --> build[Build and test<br>GitHub Actions]
   packs[Interview questions] --> build

@@ -1,6 +1,6 @@
 # Design
 
-![Home page](design/home.png)
+![Jobs that fit an example resume](design/home.png)
 
 The first two directions, "Timetable" and "Open book", were rejected by the owner as generic.
 This one replaces them. It follows references the owner chose (a calm assistant workspace and a
