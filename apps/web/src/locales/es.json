@@ -15,16 +15,25 @@
   },
   "staging": "Copia de pruebas",
   "home": {
-    "title": "{{brand}}: nuevos empleos tech, los más recientes primero",
-    "description": "Empleos tech reales cerca de ti o en remoto, los más recientes primero. Gratis, de código abierto y sin registro.",
-    "heading": "Encuentra lo que sigue.",
-    "intro": "Empleos tech reales de las páginas de las empresas, los más recientes primero. Sin registro.",
+    "title": "{{brand}}: empleos tech que encajan contigo",
+    "description": "Añade tu CV y mira los empleos tech más recientes que encajan. Gratis, de código abierto y sin registro. Tu CV se queda en tu dispositivo.",
+    "heading": "Encuentra empleos para ti.",
+    "intro": "Añade tu CV y mira los empleos tech más recientes para ti.",
     "search": "Buscar empleos",
     "placeholder": "Prueba un puesto, habilidad, empresa o ciudad",
     "clear": "Borrar búsqueda",
     "popular": "Habilidades",
     "filters": "Filtros",
-    "reset": "Quitar todo"
+    "reset": "Quitar todo",
+    "upload": "Añadir tu CV",
+    "private": "Tu CV se queda en tu dispositivo.",
+    "formats": "PDF o Word (.docx), hasta 10 MB",
+    "browse": "Solo ver empleos",
+    "reading": "Leyendo tu CV",
+    "another": "Probar otro archivo",
+    "byHand": "Mejor escribirlo",
+    "filtersOn": "Filtros ({{count}})",
+    "notRead": "El lector de CV no se cargó. Revisa tu conexión y vuelve a intentarlo."
   },
   "privacy": {
     "title": "Privacidad en {{brand}}",
@@ -123,7 +132,12 @@
     "hiddenNote": "Oculto. Puedes recuperarlo desde Guardados.",
     "undo": "Deshacer",
     "newer": "Han llegado empleos más nuevos.",
-    "showNewer": "Mostrarlos"
+    "showNewer": "Mostrarlos",
+    "practise": "Practicar para este empleo",
+    "applyOn": "Postular en {{site}}",
+    "originalOn": "Descripción completa en {{site}}",
+    "listed": "Fuente:",
+    "careful": "No he comprobado esta empresa. Nunca pagues por conseguir un empleo o unas prácticas."
   },
   "saved": {
     "title": "Empleos guardados en {{brand}}",
@@ -156,11 +170,6 @@
     "description": "Cuéntanos tu etapa y tus habilidades, y mira qué empleos encajan."
   },
   "match": {
-    "sort": "Orden",
-    "latest": "Más recientes",
-    "best": "Mejor encaje",
-    "heading": "Los que mejor encajan contigo",
-    "invite": "Mira cuáles encajan contigo",
     "good": "Buen encaje",
     "possible": "Posible encaje",
     "title_good": "Encaja bien contigo",
@@ -172,8 +181,7 @@
     "stage_near": "Está a un paso de tu etapa profesional.",
     "stage_far": "Pide otra etapa profesional.",
     "stage_unknown": "No dice qué etapa profesional busca.",
-    "place": "No está en un lugar que elegiste.",
-    "practise": "Practicar una entrevista"
+    "place": "No está en un lugar que elegiste."
   },
   "loadFailed": "Esta página no se cargó. Revisa tu conexión y vuelve a intentarlo.",
   "practice": {
@@ -187,5 +195,21 @@
   },
   "connections": {
     "title": "Conexiones en {{brand}}"
+  },
+  "browse": {
+    "title": "{{brand}}: empleos tech que encajan contigo",
+    "description": "Añade tu CV y mira los empleos tech más recientes que encajan. Gratis, de código abierto y sin registro. Tu CV se queda en tu dispositivo."
+  },
+  "mine": {
+    "heading": "Tus empleos",
+    "resume": "Tu CV",
+    "back": "Tus empleos",
+    "good": "Buen encaje",
+    "possible": "Vale la pena intentarlo",
+    "noneGood": "Ahora mismo nada encaja del todo, pero estos se acercan.",
+    "none": "Ahora mismo nada encaja bien contigo",
+    "noneBody": "No diré que un empleo encaja si no es así. Llegan empleos nuevos durante el día, y puedes cambiar tus habilidades o lugares.",
+    "nearest": "Lo más cercano que tengo",
+    "all": "Ver todos los empleos"
   }
 }

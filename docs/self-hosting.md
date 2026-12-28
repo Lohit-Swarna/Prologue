@@ -17,6 +17,8 @@ You need a GitHub account. No server, key or payment is needed. Most of the time
 | Companies | `packages/jobs/sources.yaml` ([guide](add-a-company.md)) |
 | Interview questions | `packages/role-packs/src/packs` ([guide](add-a-role-pack.md)) |
 | Your own domain | **Settings > Pages > Custom domain**, then a repository variable `SITE_URL` such as `https://jobs.example.org/` |
+| The assistant, connections and job emails, which are put away until after 1.0 | A repository variable `EXTRAS` with `true`, then run **Deploy** |
+| Jobs from Himalayas. Its terms apply to your copy too: show them only on a site you run | The `himalayas` lines in `packages/jobs/sources.yaml` |
 
 ## Add the AI interview (optional)
 
@@ -92,13 +94,13 @@ This needs the Supabase project above (steps 1, 3 and 4, without the Claude key)
    $$);
    ```
 
-8. **Turn it on.** In GitHub, add the variable `NEWSLETTER_URL` with `https://YOUR-REFERENCE.supabase.co/functions/v1/newsletter`, and run **Deploy**. Join with your own address, and check that the email arrives, that it is not in spam, and that leaving works.
+8. **Turn it on.** In GitHub, add the variable `EXTRAS` with `true`, and `NEWSLETTER_URL` with `https://YOUR-REFERENCE.supabase.co/functions/v1/newsletter`, and run **Deploy**. Join with your own address, and check that the email arrives, that it is not in spam, and that leaving works.
 
 To turn it off, delete the variable and run **Deploy**, and run `select cron.unschedule('send-emails');`. Until then people still get emails.
 
 ## Let people allow the assistant to read their mail (optional)
 
-The assistant, drafts and calendar links work without this. It is needed only for searching and reading mail, which people must also allow themselves. The two ids are public, so they are *variables*, not secrets.
+This needs the variable `EXTRAS` with `true`. The assistant, drafts and calendar links work without the rest. It is needed only for searching and reading mail, which people must also allow themselves. The two ids are public, so they are *variables*, not secrets.
 
 The return address is your site's address followed by `signed-in.html`, for example `https://you.github.io/Prologue/signed-in.html`. Add `staging/signed-in.html` too if you want it there.
 

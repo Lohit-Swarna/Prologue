@@ -11,9 +11,9 @@ await loadTexts()
 const siteUrl = process.env.SITE_URL ?? defaultSiteUrl
 const template = await readFile(path.join(dist, 'index.html'), 'utf8')
 
-// The only other addresses a page may talk to: Claude and GitHub, on the visitor's own key or name, mail if the
-// site's owner has set up signing in, and the site's own services.
-const own = ['https://api.anthropic.com', 'https://api.github.com', ...(process.env.GOOGLE_CLIENT_ID ? ['https://gmail.googleapis.com'] : []),
+// The only other addresses a page may talk to: the site's own services and, when the assistant is part of the site,
+// Claude and GitHub, on the visitor's own key or name, and mail if the site's owner has set up signing in.
+const own = process.env.EXTRAS !== 'true' ? '' : ['https://api.anthropic.com', 'https://api.github.com', ...(process.env.GOOGLE_CLIENT_ID ? ['https://gmail.googleapis.com'] : []),
   ...(process.env.MICROSOFT_CLIENT_ID ? ['https://graph.microsoft.com', 'https://login.microsoftonline.com'] : [])].map((o) => ` ${o}`).join('')
 const services = [...new Set([process.env.INTERVIEW_URL, process.env.NEWSLETTER_URL].filter(Boolean).map((url) => ` ${new URL(url).origin}`))].join('')
 const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; " +
@@ -51,7 +51,7 @@ async function write(page, { html, title, lang, head }) {
     .replace(/<title>.*?<\/title>/, () => `<title>${escape(title)}</title>`)
     .replace('<!--head-->', () => head + texts(lang))
     .replace('<!--app-->', () => html)
-    .replace('<!--data-->', () => (page.replace(prefix, '') === '' ? data : ''))
+    .replace('<!--data-->', () => (page.replace(prefix, '') === 'jobs/' ? data : ''))
   const file = path.join(dist, page, 'index.html')
   await mkdir(path.dirname(file), { recursive: true })
   await writeFile(file, out)
@@ -64,6 +64,9 @@ for (const page of appPages) {
   const { title, lang, description } = about(page)
   await write(page, { html: '', title, lang, head: description ? listed(page, description) : noindex })
 }
+
+// Where signing in to mail returns to.
+if (process.env.EXTRAS !== 'true') for (const file of ['signed-in.html', 'signed-in.js']) await rm(path.join(dist, file))
 
 const shell = withCsp.replace('<!--app-->', '').replace('<!--head-->', noindex).replace('<!--data-->', '')
 await writeFile(path.join(dist, 'app.html'), shell)

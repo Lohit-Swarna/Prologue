@@ -8,17 +8,16 @@ Assumptions are marked **[A1]**, **[A2]** and so on, and listed at the end.
 
 ## The journey
 
-1. **Arrive.** One promise, then current jobs on the same page. No sign-up, popup or gate.
-2. **Browse.** Latest first. Filters live in the URL. "Best match" is an explicit choice.
-3. **Set up.** Add a CV or tap known technologies, then answer one question at a time:
-   career stage, target role, stack, locations and remote preference. The profile stays
-   visible and editable beside the conversation, or in a pull-up sheet on a phone.
-4. **See matches.** Each job names the matching and missing skills.
+1. **Arrive.** One button: upload your resume. A small link leads to all jobs. No sign-up, popup or gate.
+2. **Confirm.** One screen shows what was found: career stage, role, skills, places. Anything can be changed or typed.
+3. **See jobs that fit.** Newest first, ten at a time, each with one line on why. Then those worth a try.
+   When none fits, the page says so and shows the nearest.
+4. **Browse all jobs.** Latest first. Filters are behind one button and live in the URL.
 5. **Track.** Save, hide or mark as applied. "Apply on company site" opens the original page.
-6. **Practise.** An interview of about 20 minutes, or a 7-minute version, by voice or typing.
+6. **Practise.** An interview of about 20 minutes, or a 7-minute version, by voice or typing. It can be for one job.
 7. **Reflect.** The AI version gives a report with checked quotes. The guided version gives
    a rubric and self-review, never levels.
-8. **Return.** New jobs since the last visit are marked. An inline card may offer email.
+8. **Return.** New jobs since the last visit are marked.
 
 ## Where data lives
 
@@ -39,16 +38,11 @@ same github.io account shares one browser origin.
 
 | State | Event | Next |
 |---|---|---|
-| start | choose CV | readingCv |
-| start | choose technologies | stage |
-| readingCv | text extracted | stage |
-| readingCv | scanned, encrypted, empty, too large or wrong type | cvProblem |
-| cvProblem | try another file | readingCv |
-| cvProblem | type it instead | stage |
-| stage | answered | role |
-| role | answered | stack |
-| stack | answered | places |
-| places | answered | ready |
+| start | choose a resume | reading |
+| reading | text extracted | ready |
+| reading | scanned, encrypted, empty, too large or wrong type | problem |
+| problem | try another file | reading |
+| problem | type it instead | ready |
 | any | edit a profile field | same state, profile updated |
 
 Every transition is saved, so a refresh returns to the same state.

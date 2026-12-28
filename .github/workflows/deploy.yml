@@ -64,6 +64,7 @@ jobs:
           # Empty in a repository without a backend. The site then has the guided interview only.
           INTERVIEW_URL: ${{ vars.INTERVIEW_URL }}
           # Empty until jobs by email are set up. The site then shows nothing about them.
+          EXTRAS: ${{ vars.EXTRAS }}
           NEWSLETTER_URL: ${{ vars.NEWSLETTER_URL }}
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           MICROSOFT_CLIENT_ID: ${{ vars.MICROSOFT_CLIENT_ID }}

@@ -116,4 +116,43 @@ const smartrecruiters: JobSource = {
   },
 }
 
-export const adapters: Record<Platform, JobSource> = { greenhouse, lever, ashby, smartrecruiters }
+// Himalayas lists jobs from many companies, and lets anyone show them who follows its terms (docs/job-sources.md).
+// Only internships and entry-level jobs are read, one country at a time. A "board" is a country's code.
+const himalayasPage = z.object({
+  jobs: z.array(z.object({
+    guid: webUrl, title: z.string(), companyName: z.string(), companySlug: z.string(), description: z.string().default(''), applicationLink: webUrl,
+    employmentType: z.string().nullish(), locationRestrictions: z.array(z.string()).nullish(), pubDate: z.number().nullish(), expiryDate: z.number().nullish(),
+    minSalary: z.number().nullish(), maxSalary: z.number().nullish(), salaryPeriod: z.string().nullish(), currency: z.string().nullish(),
+  })),
+})
+const HIMALAYAS_PAGES = 10
+const kinds = ['employment_type=Intern', 'seniority=Entry-level']
+const himalayasList = (board: string, kind: string, page: number) =>
+  `https://himalayas.app/jobs/api/search?country=${encodeURIComponent(board.toUpperCase())}&${kind}&ai_training=hide&sort=recent&page=${page}`
+const periods: Record<string, string> = { hourly: 'an hour', weekly: 'a week', monthly: 'a month', annual: 'a year' }
+const himalayas: JobSource = {
+  every: 6,
+  url: (board) => himalayasList(board, kinds[0] ?? '', 1),
+  next: (board, body, url) => {
+    const page = Number(new URL(url).searchParams.get('page'))
+    const at = kinds.findIndex((k) => url.includes(k))
+    if (himalayasPage.parse(body).jobs.length && page < HIMALAYAS_PAGES) return himalayasList(board, kinds[at] ?? '', page + 1)
+    const kind = kinds[at + 1]
+    return kind ? himalayasList(board, kind, 1) : null
+  },
+  parse: (body) => himalayasPage.parse(body).jobs.map((j): RawJob => {
+    const { minSalary: min, maxSalary: max, currency, salaryPeriod } = j
+    const period = periods[salaryPeriod ?? 'annual']
+    return {
+      sourceId: `${j.companySlug}-${j.guid.split('/').at(-1)}`.replace(/[^\w.-]/g, '-').slice(0, 150),
+      company: j.companyName.trim(), title: j.title, locations: present(j.locationRestrictions ?? []), remote: true, text: htmlToText(j.description),
+      expires: time(j.expiryDate ? j.expiryDate * 1000 : null),
+      level: j.employmentType === 'Intern' ? 'intern' : 'starting',
+      // Their terms ask that this address is used as it is.
+      url: j.applicationLink, postedAt: time(j.pubDate ? j.pubDate * 1000 : null),
+      pay: min && currency && period ? `${currency} ${min.toLocaleString('en')}${max && max > min ? ` to ${max.toLocaleString('en')}` : ''} ${period}` : null,
+    }
+  }),
+}
+
+export const adapters: Record<Platform, JobSource> = { greenhouse, lever, ashby, smartrecruiters, himalayas }

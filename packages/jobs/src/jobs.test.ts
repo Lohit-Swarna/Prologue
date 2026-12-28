@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { adapters, buildPages, decodeEntities, dedupe, extractFrom, failingTooLong, htmlToText, latestFirst, normalise, readSources, shardOf, updateSource, type Company, type FirstPage, type Job, type JobSummary, type Platform, type RawJob, type SourceState } from './index.ts'
+import { adapters, buildPages, decodeEntities, dedupe, dueNow, extractFrom, failingTooLong, htmlToText, latestFirst, normalise, readSources, shardOf, updateSource, withoutRepeats, type Company, type FirstPage, type Job, type JobSummary, type Platform, type RawJob, type SourceState } from './index.ts'
 
 const fixture = (p: Platform): unknown => JSON.parse(readFileSync(new URL(`../fixtures/${p}.json`, import.meta.url), 'utf8'))
 const now = '2026-12-25T15:00:00.000Z'
@@ -78,6 +78,51 @@ describe('SmartRecruiters', () => {
     const good = await updateSource(board, null, service([item('a'), item('b')], [], fail('HTTP 404')), now)
     expect(good.jobs.map((j) => j.id)).toEqual(['smartrecruiters-acme-a'])
     expect(await updateSource(board, good, service([item('a'), item('b')], [], fail('HTTP 500')), now)).toMatchObject({ error: 'HTTP 500', jobs: good.jobs })
+  })
+})
+
+describe('Himalayas', () => {
+  const recorded = fixture('himalayas') as { jobs: Record<string, unknown>[] }
+  const india: Company = { name: 'Himalayas, India', platform: 'himalayas', board: 'in', home: 'in' }
+  const item = (slug: string, over = {}) => ({ guid: `https://himalayas.app/companies/acme/jobs/${slug}`, title: 'Software Engineer', companyName: 'Acme', companySlug: 'acme', applicationLink: `https://himalayas.app/companies/acme/jobs/${slug}?utm_source=api`, description: '<p>React</p>', employmentType: 'Full Time', locationRestrictions: ['India'], pubDate: 1766700000, ...over })
+  const read = (first: object[], entry: object[] = []) => updateSource(india, null, async (url) => ({ jobs: url.includes('page=1') && !url.includes('page=10') ? (url.includes('Intern') ? first : entry) : [] }), now)
+
+  it('reads recorded jobs, names who is hiring, and keeps their link as it is', async () => {
+    const { jobs, error } = await read(recorded.jobs)
+    expect(error).toBeNull()
+    expect(jobs.length).toBeGreaterThan(3)
+    for (const j of jobs) expect(j).toMatchObject({ remote: true, source: 'himalayas', countries: expect.arrayContaining(['in']), url: expect.stringMatching(/^https:\/\/himalayas\.app\/.*utm_source=api$/), id: expect.stringMatching(/^[\w.-]+$/) })
+    expect(jobs.map((j) => j.company)).toContain('Datawise')
+    // One of them names over a hundred countries.
+    expect(Math.max(...jobs.map((j) => j.places.length))).toBeLessThanOrEqual(6)
+    expect(jobs.find((j) => j.company === 'Binance')).toMatchObject({ places: ['India'] })
+  })
+  it('reads every page of internships, then of entry-level jobs, and knows when to stop', async () => {
+    const asked: string[] = []
+    const state = await updateSource(india, null, async (url) => { const q = new URL(url).searchParams; asked.push(`${q.get('employment_type') ?? q.get('seniority')} ${q.get('page')}`); return { jobs: Number(q.get('page')) < 3 || q.has('seniority') ? [item(`j${q.get('page')}`)] : [] } }, now)
+    expect(asked.slice(0, 4)).toEqual(['Intern 1', 'Intern 2', 'Intern 3', 'Entry-level 1'])
+    expect(asked).toHaveLength(13)
+    expect(state.jobs).toHaveLength(10)
+  })
+  it('trusts what the job itself says about stage before the label', async () => {
+    const { jobs } = await read([item('a', { employmentType: 'Intern' })], [item('b'), item('c', { description: 'At least 5 years of experience' })])
+    expect(jobs.map((j) => j.stage)).toEqual(['intern', 'fresher', 'mid'])
+  })
+  it('gives pay only when it is stated, and drops expired jobs', async () => {
+    const pay = (over: object) => adapters.himalayas.parse({ jobs: [item('a', over)] })[0]?.pay
+    expect([pay({ minSalary: 15000, maxSalary: 25000, currency: 'INR', salaryPeriod: 'monthly' }), pay({ minSalary: 5, maxSalary: 5, currency: 'USD', salaryPeriod: 'hourly' }), pay({ minSalary: 5 }), pay({ minSalary: 5, currency: 'USD', salaryPeriod: 'odd' })])
+      .toEqual(['INR 15,000 to 25,000 a month', 'USD 5 an hour', null, null])
+    expect((await read([item('a', { expiryDate: 1766000000 }), item('b', { expiryDate: 1999999999, locationRestrictions: null, pubDate: null })])).jobs).toMatchObject([{ open: true, postedAt: null }])
+  })
+  it('is read a few countries at a time, and not again for six hours', () => {
+    const boards = ['in', 'jp', 'es', 'mx', 'de'].map((board): Company => ({ ...india, board }))
+    const last: Record<string, string> = { in: '2026-12-25T10:00:00.000Z', jp: '2026-12-25T08:00:00.000Z', es: '2026-12-25T07:00:00.000Z' }
+    const due = dueNow([acme, ...boards], (c) => ({ lastSuccess: last[c.board] ?? null, failingSince: null, error: null, jobs: [] }), now)
+    expect(due.map((c) => c.board)).toEqual(['acme', 'es', 'mx', 'de'])
+  })
+  it('gives way to the company’s own board', () => {
+    const listed = { ...make({ locations: ['India'] }), id: 'h', source: 'himalayas' as const }
+    expect(withoutRepeats([make(), listed, { ...listed, id: 'other', company: 'Zed' }]).map((j) => j.id)).toEqual(['lever-acme-1', 'other'])
   })
 })
 

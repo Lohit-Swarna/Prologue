@@ -1,6 +1,6 @@
 import { inCity } from './filters.ts'
 import { citiesIn, type City, type Country, type Home } from './countries.ts'
-import type { JobRole, JobStage } from './job-kinds.ts'
+import { jobStages, type JobRole, type JobStage } from './job-kinds.ts'
 
 export const personStages = ['student', 'intern', 'fresher', 'early', 'mid', 'senior', 'lead', 'switching', 'returning'] as const
 export type PersonStage = (typeof personStages)[number]
@@ -40,6 +40,8 @@ export interface Match {
   missing: string[]
   stage: 'fits' | 'near' | 'far' | 'unknown'
   place: boolean
+  /** The kind of work they want, or one close to it. */
+  role: boolean
   /** Only for sorting. It is never shown, because it means nothing by itself. */
   score: number
 }
@@ -74,23 +76,32 @@ export function matchJob(profile: Seeker, job: MatchableJob, implied: (ids: stri
   let fit: Fit = 'low'
   if (place && roleSuits && stage !== 'far' && someSkills && !unknownIsRisky) fit = stage === 'fits' && enoughSkills ? 'good' : 'possible'
   const score = (stage === 'fits' ? 60 : stage === 'near' ? 20 : 0) + (sameRole ? 40 : 0) + Math.round(share * 60) + Math.min(matching.length, 8) * 5
-  return { fit, matching, missing, stage, place, score }
+  return { fit, matching, missing, stage, place, role: roleSuits, score }
 }
 
-const FRESH = 30 * 24 * 60 * 60 * 1000
-const fitRank: Record<Fit, number> = { good: 2, possible: 1, low: 0 }
+const newestFirst = <J extends MatchableJob>(jobs: J[]): J[] => {
+  const time = (j: J) => j.postedAt ?? j.firstSeen
+  return jobs.toSorted((a, b) => time(b).localeCompare(time(a)))
+}
+/** How far a job's stage is from the ones that suit a person. A job that names none is a little way off. */
+function stagesAway(profile: Profile, job: MatchableJob): number {
+  if (!job.stage || !profile.stage) return 1.5
+  const at = jobStages.indexOf(job.stage)
+  return Math.min(...suits[profile.stage].fit.map((s) => Math.abs(jobStages.indexOf(s) - at)))
+}
+/** An internship is never near to someone experienced, even when nothing else is there. */
+const tooJunior = (profile: Profile, job: MatchableJob) =>
+  (job.stage === 'intern' || job.stage === 'fresher') && !!profile.stage && Math.min(...suits[profile.stage].fit.map((s) => jobStages.indexOf(s))) > jobStages.indexOf('early')
 
 /**
- * Best match first. Within each level of fit, jobs from the last 30 days come before older ones, which
- * are more likely to be filled. Used only when a person chooses this order.
+ * A person's jobs, newest first in each group. When none fits, `nearest` holds a few that come closest:
+ * their kind of work, in a place they chose, at the nearest career stage.
  */
-export function byBestMatch<J extends MatchableJob>(jobs: J[], match: (job: J) => Match, now: number): J[] {
-  const time = (j: J) => j.postedAt ?? j.firstSeen
-  const score = (job: J) => {
-    const found = match(job)
-    return fitRank[found.fit] * 10_000 + (now - Date.parse(time(job)) < FRESH ? 5000 : 0) + found.score
-  }
-  return jobs.map((job) => ({ job, score: score(job) }))
-    .sort((a, b) => b.score - a.score || time(b.job).localeCompare(time(a.job)))
-    .map(({ job }) => job)
+export function jobsFor<J extends MatchableJob>(profile: Profile, jobs: J[], match: (job: J) => Match): { good: J[]; possible: J[]; nearest: J[] } {
+  const good = newestFirst(jobs.filter((j) => match(j).fit === 'good'))
+  const possible = newestFirst(jobs.filter((j) => match(j).fit === 'possible'))
+  const nearest = good.length + possible.length ? [] : newestFirst(jobs.filter((j) => match(j).place && match(j).role && !tooJunior(profile, j)))
+    .sort((a, b) => stagesAway(profile, a) - stagesAway(profile, b) || match(b).matching.length - match(a).matching.length).slice(0, NEAREST)
+  return { good, possible, nearest }
 }
+const NEAREST = 5

@@ -7,16 +7,16 @@ test.beforeEach(({ page }) => page.clock.setFixedTime('2026-12-25T18:00:00Z'))
 const cards = (page: Page) => page.locator('main li').filter({ has: page.getByRole('heading', { level: 3 }) })
 
 test('real jobs are in the page before any script runs', async ({ request }) => {
-  const html = await (await request.get('./')).text()
+  const html = await (await request.get('jobs/')).text()
   expect(html).toContain('AI Product Engineer')
   expect(html).toContain('id="first-jobs"')
 })
 
 test('jobs are latest first, and say when the list was updated', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('jobs/')
   await expect(page.getByText('Updated 3 hours ago')).toBeVisible()
   const times = await page.evaluate(async () => {
-    const list = await (await fetch('jobs/in-0.json')).json() as { title: string; postedAt: string }[]
+    const list = await (await fetch('in-0.json')).json() as { title: string; postedAt: string }[]
     return { titles: list.map((j) => j.title), sorted: list.every((j, i) => !i || (list[i - 1]?.postedAt ?? '') >= j.postedAt) }
   })
   expect(times.sorted).toBe(true)
@@ -24,20 +24,22 @@ test('jobs are latest first, and say when the list was updated', async ({ page }
 })
 
 test('filters live in the address and survive a refresh', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('jobs/')
   const all = await cards(page).count()
-  await page.getByText('SQL', { exact: true }).first().click()
+  await page.getByRole('button', { name: 'Filters' }).click()
+  await page.locator('label').filter({ hasText: /^SQL$/ }).click()
   await expect(page).toHaveURL(/\?skills=sql$/)
   const some = await cards(page).count()
   expect(some).toBeGreaterThan(0)
   expect(some).toBeLessThan(all)
   await page.reload()
+  await page.getByRole('button', { name: 'Filters (1)' }).click()
   await expect(page.getByRole('checkbox', { name: 'SQL' })).toBeChecked()
   await expect(cards(page)).toHaveCount(some)
 })
 
 test('typing fast, and in the middle of a word, loses nothing', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('jobs/')
   const box = page.getByLabel('Search jobs')
   await box.pressSequentially('data engineer pune')
   await expect(box).toHaveValue('data engineer pune')
@@ -47,28 +49,32 @@ test('typing fast, and in the middle of a word, loses nothing', async ({ page })
 })
 
 test('no matches offers the one filter to relax', async ({ page }) => {
-  await page.goto('./?q=zzz&skills=sql')
+  await page.goto('jobs/?q=zzz&skills=sql')
   await page.getByRole('button', { name: /Clear the search to see \d+ jobs?/ }).click()
   await expect(page).toHaveURL(/\?skills=sql$/)
   expect(await cards(page).count()).toBeGreaterThan(0)
 })
 
 test('no matches can offer two filters to relax', async ({ page }) => {
-  await page.goto('./?q=zzz&pay=1')
+  await page.goto('jobs/?q=zzz&pay=1&skills=sql')
   await page.getByRole('button', { name: /Clear the search and include jobs without pay to see \d+ jobs/ }).click()
   expect(await cards(page).count()).toBeGreaterThan(0)
 })
 
-test('a chosen skill stays visible beside an open job', async ({ page, isMobile }) => {
+test('filters in use still show beside an open job', async ({ page, isMobile }) => {
   test.skip(isMobile, 'On a phone the details cover the list')
-  await page.goto('./?skills=sql')
+  await page.goto('jobs/?skills=sql')
   await page.getByRole('link', { name: 'AI Product Engineer' }).click()
-  await expect(page.getByRole('checkbox', { name: 'SQL' })).toBeChecked()
-  await expect(page.getByRole('checkbox', { name: 'React' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Filters (1)' })).toBeVisible()
+})
+
+test('addresses with filters from before the first screen still work', async ({ page }) => {
+  await page.goto('./?skills=sql')
+  await expect(page).toHaveURL(/\/jobs\/\?skills=sql$/)
 })
 
 test('open a job, save it, track it, and find it after a refresh', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('jobs/')
   await page.getByRole('link', { name: 'AI Product Engineer' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'AI Product Engineer' })).toBeFocused()
   await expect(page.getByRole('link', { name: 'Apply on company site' })).toHaveAttribute('href', /^https:\/\/jobs\.lever\.co\//)
@@ -83,7 +89,7 @@ test('open a job, save it, track it, and find it after a refresh', async ({ page
 })
 
 test('a change survives a refresh that cuts the database write short', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('jobs/')
   await page.getByRole('button', { name: 'Save: AI Product Engineer' }).click()
   await expect(page.getByRole('button', { name: 'Saved: AI Product Engineer' })).toBeVisible()
   await page.goto('saved/')
@@ -94,7 +100,7 @@ test('a change survives a refresh that cuts the database write short', async ({ 
 })
 
 test('hidden jobs leave the list and can come back', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('jobs/')
   await page.getByRole('link', { name: 'AI Product Engineer' }).click()
   await page.getByRole('button', { name: 'Hide' }).click()
   await page.getByRole('link', { name: 'Close details' }).click()
@@ -102,12 +108,12 @@ test('hidden jobs leave the list and can come back', async ({ page }) => {
   await page.getByRole('navigation').getByRole('link', { name: 'Saved' }).click()
   await page.getByText('Hidden jobs (1)').click()
   await page.getByRole('button', { name: 'Show again: AI Product Engineer' }).click()
-  await page.getByRole('navigation').getByRole('link', { name: 'Jobs' }).click()
+  await page.goto('jobs/')
   await expect(page.getByRole('link', { name: 'AI Product Engineer' })).toBeVisible()
 })
 
 test('delete everything removes saved jobs', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('jobs/')
   await page.getByRole('button', { name: 'Save: AI Product Engineer' }).click()
   await expect(page.getByRole('button', { name: 'Saved: AI Product Engineer' })).toBeVisible()
   await page.goto('settings/')
@@ -119,7 +125,7 @@ test('delete everything removes saved jobs', async ({ page }) => {
 })
 
 test('marks jobs found since the last visit, but none on a first visit', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('jobs/')
   await expect(cards(page).first()).toBeVisible()
   await expect(page.getByText('New', { exact: true })).toHaveCount(0)
   await page.evaluate(() => localStorage.setItem('prologue:production:visit', JSON.stringify({ previous: null, latest: '2026-12-24T00:00:00.000Z' })))
@@ -131,7 +137,7 @@ test('letters typed while the page is still starting are kept', async ({ page })
   let release = () => {}
   const held = new Promise<void>((resolve) => { release = resolve })
   await page.route('**/assets/index-*.js', async (route) => { await held; await route.continue() })
-  await page.goto('./', { waitUntil: 'commit' })
+  await page.goto('jobs/', { waitUntil: 'commit' })
   const box = page.getByLabel('Search jobs')
   await box.pressSequentially('data ')
   release()
@@ -146,7 +152,7 @@ test('letters typed while the page is still starting are kept', async ({ page })
 test('an open page offers newer jobs, and does not move the list by itself', async ({ page }) => {
   await page.clock.install({ time: '2026-12-25T18:00:00Z' })
   const loaded = page.waitForResponse('**/jobs/in-0.json')
-  await page.goto('./')
+  await page.goto('jobs/')
   await (await loaded).finished()
   const before = await cards(page).count()
   const fresh = (list: { id: string; title: string }[]) => [{ ...list[0], id: 'lever-new-1', title: 'Brand New Engineer', postedAt: '2026-12-25T18:01:00.000Z' }, ...list]
@@ -166,13 +172,13 @@ test('an open page offers newer jobs, and does not move the list by itself', asy
 
 test('warns when the list is over three hours old', async ({ page }) => {
   await page.clock.setFixedTime('2026-12-25T18:10:00Z')
-  await page.goto('./')
+  await page.goto('jobs/')
   await expect(page.getByText('This list is more than 3 hours old')).toBeVisible()
 })
 
 test('says so when jobs cannot load, and tries again', async ({ page }) => {
   await page.route('**/jobs/in-*.json', (route) => route.abort())
-  await page.goto('./')
+  await page.goto('jobs/')
   await expect(page.getByText('Only the newest jobs loaded')).toBeVisible()
   await page.unroute('**/jobs/in-*.json')
   await page.getByRole('button', { name: 'Try again' }).click()
@@ -187,7 +193,7 @@ test('a closed job says it is gone', async ({ page }) => {
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`job details have no accessibility violations or overflow, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme })
-    await page.goto('./')
+    await page.goto('jobs/')
     await page.getByRole('link', { name: 'AI Product Engineer' }).click()
     await expect(page.getByText('From the job post')).toBeVisible()
     for (const width of [1280, 320]) {
@@ -215,7 +221,7 @@ test.describe('in Japan', () => {
     })
   }
   // The page carries its own copy of the list of files, which knows nothing of Japan here.
-  const withoutData = (page: Page) => page.route(/\/prologue\/(ja\/)?(\?.*)?$/, async (route) => {
+  const withoutData = (page: Page) => page.route(/\/prologue\/(ja\/)?(jobs\/)?(\?.*)?$/, async (route) => {
     const response = await route.fetch()
     await route.fulfill({ response, body: (await response.text()).replace(/<script type="application\/json" id="first-jobs">.*?<\/script>/s, '') })
   })
@@ -223,7 +229,8 @@ test.describe('in Japan', () => {
   test('jobs in Japan come first, then open ones, and it says when there are few', async ({ page }) => {
     await withJapan(page)
     await withoutData(page)
-    await page.goto('./')
+    await page.goto('jobs/')
+    await page.getByRole('button', { name: 'Filters' }).click()
     await expect(page.getByLabel('Country', { exact: true })).toHaveValue('jp')
     await expect(cards(page).getByRole('heading')).toHaveText(['Tokyo Engineer', 'Open Engineer'])
     await expect(page.getByText('Japan: I know of only 1 tech job so far.')).toBeVisible()
@@ -232,27 +239,34 @@ test.describe('in Japan', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   })
 
+  test('jobs from India never show first', async ({ page }) => {
+    // Without the program, only what was drawn beforehand is left.
+    await page.route('**/assets/*.js', (route) => route.abort())
+    await page.goto('jobs/')
+    await expect(page.locator('ul.drawn')).toBeHidden()
+  })
+})
+
+test.describe('in Germany', () => {
+  test.use({ timezoneId: 'Europe/Berlin' })
+
   test('another country is one choice away, and is remembered', async ({ page }) => {
-    await page.goto('./')
+    await page.goto('jobs/')
     await expect(page.getByText('I don’t know of any tech jobs in your country yet.')).toBeVisible()
     await expect(cards(page)).toHaveCount(0)
+    await page.getByRole('button', { name: 'Filters' }).click()
     await page.getByLabel('Country', { exact: true }).selectOption({ label: 'India' })
     await expect(cards(page).nth(3)).toBeVisible()
     await page.reload()
+    await page.getByRole('button', { name: 'Filters' }).click()
     await expect(page.getByLabel('Country', { exact: true })).toHaveValue('in')
     await expect(cards(page).nth(3)).toBeVisible()
     await page.goto('./settings/')
     await page.getByRole('button', { name: 'Delete everything' }).click()
     await page.getByRole('button', { name: 'Yes, delete it all' }).click()
     await expect(page.getByText('Everything is deleted.')).toBeVisible()
-    await page.goto('./')
-    await expect(page.getByLabel('Country', { exact: true })).toHaveValue('jp')
-  })
-
-  test('jobs from India never show first', async ({ page }) => {
-    // Without the program, only what was drawn beforehand is left.
-    await page.route('**/assets/*.js', (route) => route.abort())
-    await page.goto('./')
-    await expect(page.locator('ul.drawn')).toBeHidden()
+    await page.goto('jobs/')
+    await page.getByRole('button', { name: 'Filters' }).click()
+    await expect(page.getByLabel('Country', { exact: true })).toHaveValue('de')
   })
 })

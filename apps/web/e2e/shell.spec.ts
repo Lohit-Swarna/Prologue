@@ -12,12 +12,12 @@ for (const site of ['', 'staging/']) {
   test.describe(site || 'production', () => {
     test('home is prerendered', async ({ request }) => {
       const html = await (await request.get(site || './')).text()
-      expect(html).toContain('Find what’s next.</h1>')
+      expect(html).toContain('Find jobs that fit you.</h1>')
       expect(html.includes('content="noindex"')).toBe(site === 'staging/')
     })
 
     test('deep links and refresh keep the page', async ({ page, baseURL }) => {
-      for (const [path, heading] of [['settings/', 'Settings'], ['hi/settings/', 'सेटिंग'], ['privacy/', 'Privacy'], ['profile/', 'Let’s find what fits.'], ['practice/', 'Say it here first.'], ['nope/', 'This page does not exist']] as const) {
+      for (const [path, heading] of [['settings/', 'Settings'], ['hi/settings/', 'सेटिंग'], ['privacy/', 'Privacy'], ['profile/', 'What are you looking for?'], ['jobs/', 'Latest jobs'], ['practice/', 'Say it here first.'], ['nope/', 'This page does not exist']] as const) {
         expect((await page.goto(`${site}${path}`))?.status()).toBe(path === 'nope/' ? 404 : 200)
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
         await page.reload()
@@ -32,6 +32,15 @@ for (const site of ['', 'staging/']) {
     })
   })
 }
+
+test('parts put away until after 1.0 are not on the site', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Jobs', 'Practice', 'Saved'])
+  for (const path of ['assistant/', 'connections/', 'email/', 'signed-in.html']) expect((await page.request.get(path)).status(), path).toBe(404)
+  await page.goto('privacy/')
+  await expect(page.getByText('Claude')).toHaveCount(0)
+  expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toContain("connect-src 'self';")
+})
 
 test('theme is kept, and not shared between environments', async ({ page }) => {
   await page.goto('settings/')
@@ -53,7 +62,7 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`no accessibility violations or overflow, ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize({ width: 320, height: 700 })
-    for (const path of ['./', 'profile/', 'saved/', 'practice/', 'privacy/', 'settings/', 'hi/', 'nope/', 'staging/', './?q=zzz']) {
+    for (const path of ['./', 'jobs/', 'profile/', 'saved/', 'practice/', 'privacy/', 'settings/', 'hi/', 'nope/', 'staging/', 'jobs/?q=zzz']) {
       await page.goto(path)
       await page.getByRole('heading', { level: 1 }).waitFor()
       expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([])

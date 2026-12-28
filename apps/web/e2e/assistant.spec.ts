@@ -15,7 +15,7 @@ const shot = async (page: Page, name: string) => { if (process.env.SHOTS) await 
 const noProblems = async (page: Page) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }
 
 interface Asked { messages: { role: string; content: unknown }[]; mcp_servers?: unknown; tools: { name?: string }[] }
@@ -34,8 +34,8 @@ async function claude(page: Page, replies: (Block[] | ((asked: Asked) => Block[]
   })
   return asked
 }
-async function connect(page: Page, site = '') {
-  await page.goto(`${site}connections/`)
+async function connect(page: Page) {
+  await page.goto('staging/connections/')
   await page.getByLabel('Your Claude API key').fill('sk-ant-good')
   await main(page).getByRole('button', { name: 'Connect', exact: true }).first().click()
   await expect(page.getByLabel('Model for new chats')).toBeVisible()
@@ -47,7 +47,7 @@ async function say(page: Page, text: string) {
 
 test('a key is checked, stays in the tab, and is not in the download', async ({ page }) => {
   await claude(page)
-  await page.goto('connections/')
+  await page.goto('staging/connections/')
   await noProblems(page)
   await shot(page, 'connections')
   await page.getByLabel('Your Claude API key').fill('sk-ant-bad')
@@ -57,14 +57,14 @@ test('a key is checked, stays in the tab, and is not in the download', async ({ 
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('sk-ant-good')
   await page.reload()
   await expect(page.getByLabel('Model for new chats')).toBeVisible()
-  await page.goto('settings/')
+  await page.goto('staging/settings/')
   const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Download my data').click()])
   const { readFile } = await import('node:fs/promises')
   expect(await readFile(await file.path(), 'utf8')).not.toContain('sk-ant-good')
   await button(page, 'Delete everything').click()
   await button(page, 'Yes, delete it all').click()
   await expect(page.getByText('Everything is deleted.')).toBeVisible()
-  await page.goto('assistant/')
+  await page.goto('staging/assistant/')
   await expect(main(page).getByRole('link', { name: 'Connect Claude' })).toBeVisible()
   await noProblems(page)
   await shot(page, 'assistant-start')
@@ -102,7 +102,7 @@ test('the assistant finds real jobs, and saves only after a yes', async ({ page 
 test('a message that failed goes back into the box', async ({ page }) => {
   await claude(page)
   await connect(page)
-  await page.goto('assistant/')
+  await page.goto('staging/assistant/')
   await page.unroute('https://api.anthropic.com/**')
   await page.route('https://api.anthropic.com/**', (route) => route.fulfill({ status: 400, headers: cors, json: { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low' } } }))
   await say(page, 'Hello there')
@@ -112,7 +112,7 @@ test('a message that failed goes back into the box', async ({ page }) => {
 
 test('GitHub projects suggest skills', async ({ page }) => {
   await page.route('https://api.github.com/**', (route) => route.fulfill({ headers: cors, json: route.request().url().includes('/octocat/') ? [{ language: 'Python', topics: ['docker'] }] : {}, status: route.request().url().includes('/octocat/') ? 200 : 404 }))
-  await page.goto('connections/')
+  await page.goto('staging/connections/')
   const github = main(page).getByRole('listitem').filter({ has: page.getByRole('heading', { name: /^GitHub/ }) }).first()
   await github.getByLabel('GitHub user name').fill('nobody-here')
   await github.getByRole('button', { name: 'Connect' }).click()
@@ -133,7 +133,7 @@ test('mail is read only after signing in, and never next to a server', async ({ 
     await route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(back)})</script>` })
   })
   await page.route('https://gmail.googleapis.com/**', (route) => route.request().method() === 'OPTIONS' ? route.fulfill({ status: 204, headers: cors }) : route.fulfill({ headers: cors, json: route.request().url().includes('maxResults') ? { messages: [{ id: '1' }] } : { id: '1', snippet: 'We would like to talk', internalDate: '1766000000000' } }))
-  await connect(page, 'staging/')
+  await connect(page)
   await button(page, 'Connect: Gmail').click()
   const opened = context.waitForEvent('page')
   await button(page, 'Allow reading').click()
@@ -161,7 +161,7 @@ test('mail is read only after signing in, and never next to a server', async ({ 
 })
 
 test('skills can be added, switched off and removed', async ({ page }) => {
-  await page.goto('connections/')
+  await page.goto('staging/connections/')
   const add = (name: string, text: string) => page.locator('input[type=file]').setInputFiles({ name, mimeType: 'text/markdown', buffer: Buffer.from(text) })
   await add('notes.md', 'Just notes')
   await expect(page.getByText('There is no skill or remote server in this file')).toBeVisible()
@@ -175,9 +175,11 @@ test('skills can be added, switched off and removed', async ({ page }) => {
 })
 
 test('a job someone applied for gets a follow-up draft in their own mail', async ({ page }) => {
-  await page.goto('connections/')
+  await page.goto('staging/connections/')
   await button(page, 'Connect: Outlook').click()
-  await page.goto('')
+  // Once it shows, it is saved.
+  await expect(button(page, 'Disconnect: Outlook')).toBeVisible()
+  await page.goto('staging/jobs/')
   await main(page).getByRole('button', { name: /^Save/ }).first().click()
   await page.getByRole('navigation').getByRole('link', { name: 'Saved' }).click()
   await main(page).getByRole('combobox').first().selectOption({ label: 'Applied' })

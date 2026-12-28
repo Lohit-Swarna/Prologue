@@ -25,5 +25,5 @@ You need a GitHub account, and no programming.
    If the jobs name no place, and the company hires in one country only, add it too: `home: jp`.
 4. **Propose the change.** GitHub opens a pull request and checks the file for you.
 
-Please add employers only, not staffing agencies or job aggregators.
+Please add employers only, not staffing agencies or job aggregators. Himalayas is the one exception, because its terms allow it.
 A company that wants to be removed can open an issue, and its line will be deleted.

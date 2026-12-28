@@ -43,7 +43,7 @@ export default function Saved() {
               {trackerStates.map((s) => <option key={s} value={s} className="bg-sheet text-ink">{t(`saved.states.${s}`)}</option>)}
             </select>
             <button type="button" className="link" aria-label={`${t('saved.remove')}: ${job.title}`} onClick={() => void track(job, { state: null })}>{t('saved.remove')}</button>
-            {apps.length > 0 && (state === 'applied' || state === 'interviewing') && <div className="flex basis-full flex-wrap gap-2 border-t border-line pt-3">
+            {__EXTRAS__ && apps.length > 0 && (state === 'applied' || state === 'interviewing') && <div className="flex basis-full flex-wrap gap-2 border-t border-line pt-3">
               {state === 'interviewing' && apps.some((a) => a !== 'gmail') && <EventButtons event={{ title: t('chat:interviewAt', { company: job.company }), start: null, minutes: 60, notes: job.title }} />}
               {apps.some((a) => a !== 'calendar') && <DraftButtons draft={{ to: '', subject: t('chat:followUp.subject', { title: job.title }), body: t('chat:followUp.body', { title: job.title, company: job.company }) }} />}
             </div>}

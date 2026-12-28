@@ -8,6 +8,12 @@ export function FitTag({ match }: { match: Match }) {
   return <span className={`inline-flex items-center rounded-full border px-2.5 text-sm ${match.fit === 'good' ? 'border-ink bg-ink text-invert' : 'border-field'}`}>{t(`match.${match.fit}`)}</span>
 }
 
+/** One line on why a job is in the list: "Matches React, SQL. It suits your career stage." */
+export function FitLine({ match }: { match: Match }) {
+  const { t } = useTranslation()
+  return <>{match.matching.length > 0 && `${t('match.matches', { skills: match.matching.slice(0, 3).map(skillName).join(', ') })} `}{t(`match.stage_${match.stage}`)}</>
+}
+
 /** "Matches React, TypeScript. Missing GraphQL." and the other reasons, in words. */
 export function FitReasons({ match }: { match: Match }) {
   const { t } = useTranslation()

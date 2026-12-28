@@ -1,6 +1,6 @@
 import { withIncluded } from '@prologue/skills/names'
 import { describe, expect, it } from 'vitest'
-import { byBestMatch, emptyProfile, matchJob, type MatchableJob, type Seeker } from './index.ts'
+import { emptyProfile, jobsFor, matchJob, type MatchableJob, type Seeker } from './index.ts'
 
 const job = (over: Partial<MatchableJob> = {}): MatchableJob => ({ places: ['Bangalore'], countries: ['in'], open: false, remote: false, stage: 'mid', role: 'backend', skills: ['java', 'sql', 'kafka'], postedAt: '2026-12-20T00:00:00.000Z', firstSeen: '2026-12-20T00:00:00.000Z', ...over })
 const person = (over: Partial<Seeker> = {}): Seeker => ({ ...emptyProfile, home: 'in', stage: 'mid', role: 'backend', skills: ['java', 'postgresql'], ...over })
@@ -51,16 +51,24 @@ describe('place', () => {
   })
 })
 
-it('puts the best match first, then the newest, and leaves the original alone', () => {
-  const old = job({ postedAt: null, firstSeen: '2026-12-01T00:00:00.000Z' })
-  const jobs = [job({ stage: 'intern' }), old, job()]
-  expect(byBestMatch(jobs, (j) => matchJob(person(), j, withIncluded), Date.parse('2026-12-25'))).toEqual([jobs[2], old, jobs[0]])
-  expect(jobs[1]).toBe(old)
-})
-
-it('puts a recent good fit above a stronger one from months ago, but never a poor fit above a good one', () => {
-  const months = job({ postedAt: '2026-05-01T00:00:00.000Z', skills: ['java', 'sql'] })
-  const recent = job()
-  const poor = job({ stage: 'intern' })
-  expect(byBestMatch([poor, months, recent], (j) => matchJob(person(), j, withIncluded), Date.parse('2026-12-25'))).toEqual([recent, months, poor])
+describe('the jobs for a person', () => {
+  const sorted = (p: Partial<Seeker>, jobs: MatchableJob[]) => jobsFor(person(p), jobs, (j) => matchJob(person(p), j, withIncluded))
+  it('are newest first in each group, and the original is left alone', () => {
+    const old = job({ postedAt: null, firstSeen: '2026-12-01T00:00:00.000Z' })
+    const [stretch, good, poor] = [job({ stage: 'senior' }), job(), job({ stage: 'intern' })]
+    const jobs = [stretch, old, poor, good]
+    expect(sorted({}, jobs)).toEqual({ good: [good, old], possible: [stretch], nearest: [] })
+    expect(jobs[0]).toBe(stretch)
+  })
+  it('never offer an internship to someone experienced', () => {
+    const intern = job({ stage: 'intern' })
+    expect(sorted({ stage: 'senior' }, [intern]).nearest).toEqual([])
+    expect(sorted({ stage: 'early' }, [intern]).nearest).toEqual([intern])
+  })
+  it('are the nearest few when none fits, and never in the wrong place or line of work', () => {
+    const [early, unnamed, lead] = [job({ stage: 'early' }), job({ stage: null }), job({ stage: 'lead' })]
+    const none = sorted({ stage: 'student' }, [lead, job({ stage: 'early', role: 'mobile' }), job({ stage: 'early', countries: ['de'] }), early, unnamed])
+    expect(none).toEqual({ good: [], possible: [], nearest: [unnamed, early, lead] })
+    expect(sorted({ stage: 'student' }, Array.from({ length: 9 }, () => job())).nearest).toHaveLength(5)
+  })
 })

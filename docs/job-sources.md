@@ -1,4 +1,4 @@
-# Job sources, tested 2026-12-25
+# Job sources, tested 2026-12-25 and 2026-12-28
 
 Each source was called for real, without a key. Counts are from that day and will change.
 
@@ -7,6 +7,8 @@ Each source was called for real, without a key. Counts are from that day and wil
 | Greenhouse job board API | `groww` | 200, 8 jobs, all in India | `first_published` (also `updated_at`, which is not a posting date) | Use, carefully |
 | Lever postings API | `cred` | 200, 15 jobs, 14 in India | `createdAt`, in milliseconds. Creation is not proven to be publication | Use, carefully |
 | Ashby job posting API | `openai` | 200, 878 jobs, 11 in India. Pay ranges where published. 15 MB response | `publishedAt` | Use, carefully |
+| SmartRecruiters Posting API | 15 companies | 200. Details need one more request for each job | `releasedDate` | Use, carefully |
+| Himalayas API | 551 entry-level jobs and 177 internships in India | 200, 33 of them tech and for students or freshers | `pubDate`, in seconds. It is the last change, not the first posting | Use, on its terms |
 | Remotive API | whole feed | 200, only 12 jobs, none mentioning India | `publication_date` | Allowed with conditions. Low value: optional |
 | Arbeitnow API | page 1 | 200, 300 jobs, 1 mentioning India, mostly Germany | `created_at`, in seconds | **Do not use** |
 
@@ -52,11 +54,22 @@ authentication. Limits: 10 requests a second and 8 at once. No rule about third-
 found, for or against. Tested with 15 companies. Bosch was left out, because most of its engineering
 jobs are for vehicles and machines, and LinkedIn's own board to keep clear of LinkedIn altogether.
 
+**Himalayas** ([terms 113](https://himalayas.app/terms), [API](https://himalayas.app/api), read 2026-12-28). It allows showing
+its jobs "on your own job board, website or app", without asking first. Its conditions: every apply button uses the
+address it supplies, a visible link names it as the source, the jobs are not passed on to other boards, search engines or
+`JobPosting` markup, data is cached, and expired jobs are removed. [Decision 12](decisions/0012-resume-first.md) says how each is followed.
+Only internships and entry-level jobs are read, for 14 countries.
+
+**Adzuna** ([terms](https://developer.adzuna.com/docs/terms_of_service), read 2026-12-28). Not used yet. It allows public
+listings that carry its label and links, needs a free key, and gives no full descriptions. Whether it covers India was not confirmed.
+
+**The Muse** could not be read: its site refused the request.
+
 **Workable** has a public list (`apply.workable.com/api/v1/widget/accounts/NAME`). It is not used:
 of 68 employers that answered, one had jobs in India and none were tech.
 **Recruitee** is not used: its documentation asks for a token from the employer.
 
-## Companies with live jobs in India
+## Companies with live jobs in India on 2026-12-25
 
 64 boards, 1561 jobs located in India, counting **all** roles, not only tech.
 The starting list needs 40. Boards run by staffing agencies or aggregators (such as `jobgether`)

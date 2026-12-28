@@ -15,16 +15,25 @@
   },
   "staging": "Cópia para testes",
   "home": {
-    "title": "{{brand}}: novas vagas de tecnologia, as mais recentes primeiro",
-    "description": "Vagas reais de tecnologia perto de você ou remotas, as mais recentes primeiro. Grátis, de código aberto, sem cadastro.",
-    "heading": "Encontre o que vem agora.",
-    "intro": "Vagas reais de tecnologia das páginas das empresas, as mais recentes primeiro. Sem cadastro.",
+    "title": "{{brand}}: vagas de tecnologia que combinam com você",
+    "description": "Adicione seu currículo e veja as vagas de tecnologia mais recentes que combinam. Grátis, de código aberto, sem cadastro. Seu currículo fica no seu aparelho.",
+    "heading": "Encontre vagas para você.",
+    "intro": "Adicione seu currículo e veja as vagas de tecnologia mais recentes para ele.",
     "search": "Buscar vagas",
     "placeholder": "Tente um cargo, habilidade, empresa ou cidade",
     "clear": "Limpar busca",
     "popular": "Habilidades",
     "filters": "Filtros",
-    "reset": "Limpar tudo"
+    "reset": "Limpar tudo",
+    "upload": "Adicionar seu currículo",
+    "private": "Seu currículo fica no seu aparelho.",
+    "formats": "PDF ou Word (.docx), até 10 MB",
+    "browse": "Só ver as vagas",
+    "reading": "Lendo seu currículo",
+    "another": "Tentar outro arquivo",
+    "byHand": "Prefiro digitar",
+    "filtersOn": "Filtros ({{count}})",
+    "notRead": "O leitor de currículo não carregou. Verifique sua conexão e tente de novo."
   },
   "privacy": {
     "title": "Privacidade no {{brand}}",
@@ -123,7 +132,12 @@
     "hiddenNote": "Oculta. Você pode trazê-la de volta em Salvas.",
     "undo": "Desfazer",
     "newer": "Chegaram vagas mais novas.",
-    "showNewer": "Mostrar"
+    "showNewer": "Mostrar",
+    "practise": "Praticar para esta vaga",
+    "applyOn": "Candidatar-se no {{site}}",
+    "originalOn": "Descrição completa no {{site}}",
+    "listed": "Fonte:",
+    "careful": "Não verifiquei esta empresa. Nunca pague para conseguir uma vaga ou um estágio."
   },
   "saved": {
     "title": "Vagas salvas no {{brand}}",
@@ -156,11 +170,6 @@
     "description": "Conte seu momento e suas habilidades, e veja quais vagas combinam."
   },
   "match": {
-    "sort": "Ordem",
-    "latest": "Mais recentes",
-    "best": "Melhor combinação",
-    "heading": "As que mais combinam com você",
-    "invite": "Veja quais combinam com você",
     "good": "Combina bem",
     "possible": "Pode combinar",
     "title_good": "Combina bem com você",
@@ -172,8 +181,7 @@
     "stage_near": "Está a um passo do seu momento de carreira.",
     "stage_far": "Pede outro momento de carreira.",
     "stage_unknown": "Não diz que momento de carreira procura.",
-    "place": "Não fica em um lugar que você escolheu.",
-    "practise": "Praticar uma entrevista"
+    "place": "Não fica em um lugar que você escolheu."
   },
   "loadFailed": "Esta página não carregou. Verifique sua conexão e tente de novo.",
   "practice": {
@@ -187,5 +195,21 @@
   },
   "connections": {
     "title": "Conexões no {{brand}}"
+  },
+  "browse": {
+    "title": "{{brand}}: vagas de tecnologia que combinam com você",
+    "description": "Adicione seu currículo e veja as vagas de tecnologia mais recentes que combinam. Grátis, de código aberto, sem cadastro. Seu currículo fica no seu aparelho."
+  },
+  "mine": {
+    "heading": "Suas vagas",
+    "resume": "Seu currículo",
+    "back": "Suas vagas",
+    "good": "Combinam bem",
+    "possible": "Vale a pena tentar",
+    "noneGood": "Nada combina totalmente agora, mas estas chegam perto.",
+    "none": "Nada aqui combina bem com você agora",
+    "noneBody": "Não vou dizer que uma vaga combina quando não é verdade. Chegam vagas novas ao longo do dia, e você pode mudar suas habilidades ou lugares.",
+    "nearest": "As mais próximas que tenho",
+    "all": "Ver todas as vagas"
   }
 }

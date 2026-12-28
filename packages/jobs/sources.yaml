@@ -15,6 +15,9 @@ platforms:
   smartrecruiters:
     terms: https://developers.smartrecruiters.com/docs/posting-api
     termsChecked: 2026-12-25
+  himalayas:
+    terms: https://himalayas.app/terms
+    termsChecked: 2026-12-28
 companies:
   - { name: Addi, platform: ashby, board: addi, checked: 2026-12-25 }
   - { name: Airwallex, platform: ashby, board: airwallex, checked: 2026-12-25 }
@@ -177,3 +180,40 @@ companies:
   - { name: Version 1, platform: smartrecruiters, board: Version1, checked: 2026-12-25 }
   - { name: Western Digital, platform: smartrecruiters, board: WesternDigital, checked: 2026-12-25 }
   - { name: Wise, platform: smartrecruiters, board: Wise, checked: 2026-12-25 }
+  - { name: Unacademy, platform: smartrecruiters, board: unacademy, checked: 2026-12-28 }
+  - { name: Shipsy, platform: smartrecruiters, board: shipsy, checked: 2026-12-28 }
+  - { name: ixigo, platform: smartrecruiters, board: ixigo, checked: 2026-12-28 }
+  - { name: Lyzr, platform: ashby, board: lyzr, checked: 2026-12-28 }
+  - { name: Bolna, platform: ashby, board: bolna, checked: 2026-12-28 }
+  - { name: Supabase, platform: ashby, board: supabase, checked: 2026-12-28 }
+  - { name: Smallest AI, platform: ashby, board: smallest, checked: 2026-12-28 }
+  - { name: Gainsight, platform: ashby, board: gainsight, checked: 2026-12-28 }
+  - { name: Demandbase, platform: ashby, board: demandbase, checked: 2026-12-28 }
+  - { name: Apollo.io, platform: ashby, board: apollo, checked: 2026-12-28 }
+  - { name: Acceldata, platform: lever, board: acceldata, checked: 2026-12-28 }
+  - { name: Outreach, platform: lever, board: outreach, checked: 2026-12-28 }
+  - { name: Showpad, platform: greenhouse, board: showpad, checked: 2026-12-28 }
+  - { name: JFrog, platform: greenhouse, board: jfrog, checked: 2026-12-28 }
+  - { name: Anaplan, platform: greenhouse, board: anaplan, checked: 2026-12-28 }
+  - { name: '6sense', platform: greenhouse, board: '6sense', checked: 2026-12-28 }
+  - { name: SolarWinds, platform: greenhouse, board: solarwinds, checked: 2026-12-28 }
+  - { name: Harness, platform: greenhouse, board: harnessinc, checked: 2026-12-28 }
+  - { name: Zuora, platform: greenhouse, board: zuora, checked: 2026-12-28 }
+  - { name: Karat, platform: greenhouse, board: karat, checked: 2026-12-28 }
+  - { name: ZoomInfo, platform: greenhouse, board: zoominfo, checked: 2026-12-28 }
+  - { name: LogicMonitor, platform: greenhouse, board: logicmonitor, checked: 2026-12-28 }
+  # Internships and entry-level jobs from many companies, by country.
+  - { name: 'Himalayas, India', platform: himalayas, board: in, home: in, checked: 2026-12-28 }
+  - { name: 'Himalayas, Japan', platform: himalayas, board: jp, home: jp, checked: 2026-12-28 }
+  - { name: 'Himalayas, Spain', platform: himalayas, board: es, home: es, checked: 2026-12-28 }
+  - { name: 'Himalayas, Mexico', platform: himalayas, board: mx, home: mx, checked: 2026-12-28 }
+  - { name: 'Himalayas, Argentina', platform: himalayas, board: ar, home: ar, checked: 2026-12-28 }
+  - { name: 'Himalayas, Colombia', platform: himalayas, board: co, home: co, checked: 2026-12-28 }
+  - { name: 'Himalayas, Chile', platform: himalayas, board: cl, home: cl, checked: 2026-12-28 }
+  - { name: 'Himalayas, Peru', platform: himalayas, board: pe, home: pe, checked: 2026-12-28 }
+  - { name: 'Himalayas, Brazil', platform: himalayas, board: br, home: br, checked: 2026-12-28 }
+  - { name: 'Himalayas, Portugal', platform: himalayas, board: pt, home: pt, checked: 2026-12-28 }
+  - { name: 'Himalayas, France', platform: himalayas, board: fr, home: fr, checked: 2026-12-28 }
+  - { name: 'Himalayas, Germany', platform: himalayas, board: de, home: de, checked: 2026-12-28 }
+  - { name: 'Himalayas, the United Kingdom', platform: himalayas, board: gb, home: gb, checked: 2026-12-28 }
+  - { name: 'Himalayas, the United States', platform: himalayas, board: us, home: us, checked: 2026-12-28 }

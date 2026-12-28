@@ -15,7 +15,7 @@ const said = 'For my last project I built a small shop page with two friends, an
 const good = { evidence: 'enough', level: 4, quote: 'I made the basket with React because everyone needed it first', worked: 'You said what you made and why.', missing: 'How you checked it.', stronger: 'I made the basket with React first, because everyone needed it.', practise: 'Say how you tested the basket.' }
 const noProblems = async (page: Page) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }
 
 /** The real service with a stand-in for the model and the database. */
@@ -147,9 +147,9 @@ test('a site without an AI interviewer does not mention one', async ({ page }) =
   await page.goto('practice/')
   await expect(question(page)).toHaveText('Say it here first.')
   await expect(page.getByText('An AI interviewer')).toHaveCount(0)
-  expect(await page.locator('meta[http-equiv]').getAttribute('content')).toContain("connect-src 'self' https://api.anthropic.com https://api.github.com;")
+  expect(await page.locator('meta[http-equiv]').getAttribute('content')).toContain("connect-src 'self';")
   await page.goto('privacy/')
-  await expect(page.getByRole('heading', { name: 'The assistant and connections' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The assistant and connections' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Where your answers go with the AI' })).toHaveCount(0)
   await page.goto('staging/hi/privacy/')
   await expect(page.getByText('Anthropic').first()).toBeVisible()

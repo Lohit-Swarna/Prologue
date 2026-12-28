@@ -5,6 +5,7 @@ These are open questions, not legal advice. **The project does not claim to comp
 ## Job listings
 
 - Greenhouse, Lever, Ashby and SmartRecruiters publish these jobs through public addresses. Their documents neither allow nor forbid a site like this one to list them. See [what each says](job-sources.md).
+- Himalayas allows its jobs to be shown on conditions, such as keeping its apply links and naming it. See [how they are followed](decisions/0012-resume-first.md).
 - *Open:* does showing a title, place, pay, skills and a short extract, with a link to the original, need permission from the employer?
 - What we do meanwhile: facts and a short extract only, a link to the original, few requests, and removal when a company asks.
 

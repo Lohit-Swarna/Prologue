@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 test.beforeEach(({ page }) => page.setDefaultTimeout(8000))
 const fits = async (page: Page) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }
 
 for (const language of languages.filter((l) => l !== 'en')) {
@@ -14,7 +14,7 @@ for (const language of languages.filter((l) => l !== 'en')) {
     const errors: string[] = []
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
     await page.setViewportSize({ width: 320, height: 640 })
-    for (const path of ['', 'profile/', 'saved/', 'practice/', 'privacy/', 'settings/']) {
+    for (const path of ['', 'jobs/', 'profile/', 'saved/', 'practice/', 'privacy/', 'settings/']) {
       await page.goto(`${language}/${path}`)
       await expect(page.locator('html')).toHaveAttribute('lang', language)
       await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()

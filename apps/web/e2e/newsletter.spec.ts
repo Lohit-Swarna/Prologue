@@ -11,7 +11,7 @@ const main = (page: Page) => page.getByRole('main')
 const button = (page: Page, name: string) => main(page).getByRole('button', { name, exact: true })
 const noProblems = async (page: Page) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }
 
 /** The real service with a stand-in for the database and the mail service. */
@@ -95,7 +95,7 @@ test('choices can be changed from an email, also after a refresh', async ({ page
 
 test('the card waits until a job is saved, and "Not now" hides it', async ({ page }) => {
   await newsletter(page)
-  await page.goto('staging/')
+  await page.goto('staging/jobs/')
   const card = main(page).getByRole('heading', { name: /by email, once a week/ })
   await expect(main(page).getByRole('list').last().getByRole('button', { name: /^Save/ }).first()).toBeVisible()
   await expect(card).toHaveCount(0)
@@ -126,7 +126,7 @@ test('without a connection it says so and keeps what was typed', async ({ page }
 })
 
 test('a site without a newsletter shows nothing about it', async ({ page }) => {
-  await page.goto('')
+  await page.goto('jobs/')
   await saveFirst(page)
   await page.waitForTimeout(500)
   await expect(page.getByText(/by email/i)).toHaveCount(0)
