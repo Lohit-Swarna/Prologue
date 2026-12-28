@@ -58,6 +58,7 @@ test('ElevenLabs writes speech down only after an adult agrees, in a guided inte
   await expect(main(page).getByLabel('On this device')).toBeChecked()
   await main(page).getByLabel('Online, with ElevenLabs').check({ force: true })
   await expect(page.getByText('ElevenLabs may keep it and use it')).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
   await button(page, 'Start').click()

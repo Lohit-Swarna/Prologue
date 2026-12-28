@@ -10,6 +10,8 @@ test.beforeEach(({ page }) => page.setDefaultTimeout(8000))
 const main = (page: Page) => page.getByRole('main')
 const button = (page: Page, name: string) => main(page).getByRole('button', { name, exact: true })
 const noProblems = async (page: Page) => {
+  // A colour halfway through a fade is not one that anybody reads.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }

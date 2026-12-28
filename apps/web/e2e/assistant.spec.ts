@@ -13,6 +13,8 @@ const button = (page: Page, name: string | RegExp) => main(page).getByRole('butt
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
 const shot = async (page: Page, name: string) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${test.info().project.name}.png`, fullPage: name !== 'chat' }) }
 const noProblems = async (page: Page) => {
+  // A colour halfway through a fade is not one that anybody reads.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)

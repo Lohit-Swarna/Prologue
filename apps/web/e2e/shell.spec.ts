@@ -60,7 +60,7 @@ test('language changes the address and the page', async ({ page }) => {
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`no accessibility violations or overflow, ${scheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: scheme })
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 320, height: 700 })
     for (const path of ['./', 'jobs/', 'profile/', 'saved/', 'practice/', 'privacy/', 'settings/', 'hi/', 'nope/', 'staging/', 'jobs/?q=zzz']) {
       await page.goto(path)
