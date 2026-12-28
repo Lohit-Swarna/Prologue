@@ -177,6 +177,8 @@ test('skills can be added, switched off and removed', async ({ page }) => {
 test('a job someone applied for gets a follow-up draft in their own mail', async ({ page }) => {
   await page.goto('staging/connections/')
   await button(page, 'Connect: Outlook').click()
+  // Once it shows, it is saved.
+  await expect(button(page, 'Disconnect: Outlook')).toBeVisible()
   await page.goto('staging/jobs/')
   await main(page).getByRole('button', { name: /^Save/ }).first().click()
   await page.getByRole('navigation').getByRole('link', { name: 'Saved' }).click()
