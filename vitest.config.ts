@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 export default defineConfig({
-  define: { __NEWSLETTER_URL__: '""', __DEPLOY_ENV__: '"test"' },
+  define: { __EXTRAS__: 'false', __NEWSLETTER_URL__: '""', __DEPLOY_ENV__: '"test"' },
   test: {
     include: ['packages/**/*.test.ts', 'evals/**/*.test.ts', 'apps/web/src/**/*.test.ts'],
     coverage: {

@@ -2,8 +2,8 @@ import { Suspense, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { withTexts } from '../with-texts.ts'
 
-// Loaded apart, to keep the first page small. The last two are only in a site that has those parts.
-const ConnectionsPrivacy = withTexts(() => import('../ConnectionsPrivacy.tsx'))
+// Loaded apart, to keep the first page small. These are only in a site that has those parts.
+const ConnectionsPrivacy = __EXTRAS__ ? withTexts(() => import('../ConnectionsPrivacy.tsx')) : null
 const AiPrivacy = __INTERVIEW_URL__ ? withTexts(() => import('../AiPrivacy.tsx')) : null
 const EmailPrivacy = __NEWSLETTER_URL__ ? withTexts(() => import('../EmailPrivacy.tsx')) : null
 const never = () => () => undefined
@@ -22,7 +22,7 @@ export function Privacy() {
           <p className="mt-1">{t(`privacy.${name}`)}</p>
         </section>
       ))}
-      {open && <Suspense fallback={null}><ConnectionsPrivacy /></Suspense>}
+      {ConnectionsPrivacy && open && <Suspense fallback={null}><ConnectionsPrivacy /></Suspense>}
       {AiPrivacy && open && <Suspense fallback={null}><AiPrivacy /></Suspense>}
       {EmailPrivacy && open && <Suspense fallback={null}><EmailPrivacy /></Suspense>}
     </div>

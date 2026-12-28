@@ -15,16 +15,25 @@
   },
   "staging": "Copie de test",
   "home": {
-    "title": "{{brand}} : nouvelles offres tech, les plus récentes d’abord",
-    "description": "De vraies offres tech près de chez vous ou à distance, les plus récentes d’abord. Gratuit, open source, sans inscription.",
-    "heading": "Trouvez la suite.",
-    "intro": "De vraies offres tech issues des sites des entreprises, les plus récentes d’abord. Sans inscription.",
+    "title": "{{brand}} : des offres tech qui vous correspondent",
+    "description": "Ajoutez votre CV et voyez les offres tech les plus récentes qui lui correspondent. Gratuit, open source, sans inscription. Votre CV reste sur votre appareil.",
+    "heading": "Trouvez les offres faites pour vous.",
+    "intro": "Ajoutez votre CV et voyez les offres tech les plus récentes pour vous.",
     "search": "Chercher une offre",
     "placeholder": "Un poste, une compétence, une entreprise, une ville",
     "clear": "Effacer la recherche",
     "popular": "Compétences",
     "filters": "Filtres",
-    "reset": "Tout effacer"
+    "reset": "Tout effacer",
+    "upload": "Ajouter votre CV",
+    "private": "Votre CV reste sur votre appareil.",
+    "formats": "PDF ou Word (.docx), jusqu’à 10 Mo",
+    "browse": "Voir simplement les offres",
+    "reading": "Lecture de votre CV",
+    "another": "Essayer un autre fichier",
+    "byHand": "Saisir plutôt",
+    "filtersOn": "Filtres ({{count}})",
+    "notRead": "Le lecteur de CV ne s’est pas chargé. Vérifiez votre connexion et réessayez."
   },
   "privacy": {
     "title": "Confidentialité sur {{brand}}",
@@ -123,7 +132,12 @@
     "hiddenNote": "Masquée. Vous pouvez la rétablir depuis Favoris.",
     "undo": "Annuler",
     "newer": "De nouvelles offres sont arrivées.",
-    "showNewer": "Les afficher"
+    "showNewer": "Les afficher",
+    "practise": "S’entraîner pour cette offre",
+    "applyOn": "Postuler sur {{site}}",
+    "originalOn": "Description complète sur {{site}}",
+    "listed": "Source :",
+    "careful": "Je n’ai pas vérifié cette entreprise. Ne payez jamais pour obtenir un emploi ou un stage."
   },
   "saved": {
     "title": "Offres gardées sur {{brand}}",
@@ -156,11 +170,6 @@
     "description": "Indiquez votre étape et vos compétences, et voyez quelles offres vous vont."
   },
   "match": {
-    "sort": "Ordre",
-    "latest": "Plus récentes",
-    "best": "Meilleure correspondance",
-    "heading": "Vos meilleures correspondances",
-    "invite": "Voir lesquelles vous correspondent",
     "good": "Correspond bien",
     "possible": "Peut correspondre",
     "title_good": "Vous correspond bien",
@@ -172,8 +181,7 @@
     "stage_near": "Elle est à un pas de votre étape de carrière.",
     "stage_far": "Elle demande une autre étape de carrière.",
     "stage_unknown": "Elle ne dit pas quelle étape de carrière elle vise.",
-    "place": "Elle n’est pas dans un lieu que vous avez choisi.",
-    "practise": "S’entraîner à un entretien"
+    "place": "Elle n’est pas dans un lieu que vous avez choisi."
   },
   "loadFailed": "Cette page ne s’est pas chargée. Vérifiez votre connexion, puis réessayez.",
   "practice": {
@@ -187,5 +195,21 @@
   },
   "connections": {
     "title": "Connexions sur {{brand}}"
+  },
+  "browse": {
+    "title": "{{brand}} : des offres tech qui vous correspondent",
+    "description": "Ajoutez votre CV et voyez les offres tech les plus récentes qui lui correspondent. Gratuit, open source, sans inscription. Votre CV reste sur votre appareil."
+  },
+  "mine": {
+    "heading": "Vos offres",
+    "resume": "Votre CV",
+    "back": "Vos offres",
+    "good": "Vous correspondent bien",
+    "possible": "À tenter",
+    "noneGood": "Rien ne correspond parfaitement en ce moment, mais ces offres s’en approchent.",
+    "none": "Rien ne vous correspond bien en ce moment",
+    "noneBody": "Je ne dirai pas qu’une offre vous va si ce n’est pas vrai. De nouvelles offres arrivent dans la journée, et vous pouvez changer vos compétences ou vos lieux.",
+    "nearest": "Les plus proches que j’ai",
+    "all": "Voir toutes les offres"
   }
 }

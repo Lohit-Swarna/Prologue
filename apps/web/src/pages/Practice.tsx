@@ -1,16 +1,19 @@
 import { joinSpeech, languageNames, personStages, targetRoles, type Interview } from '@prologue/core'
 import { AiRefused, hasAi, hasOnlineVoice, openSession, type Refused } from '../ai.ts'
 import { MAX_SKILLS, planQuestions } from '@prologue/role-packs'
+import type { JobSummary } from '@prologue/jobs/types'
 import { skillName } from '@prologue/skills'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { InterviewRoom } from '../InterviewRoom.tsx'
 import { begin, choose, finishReview, pastStore, practiceStore } from '../practice.ts'
 import { edit, Pick } from '../ProfilePanel.tsx'
 import { useSetup } from '../profile.ts'
 import { Review } from '../Review.tsx'
-import { parseRoute } from '../routes.ts'
+import { useJobs } from '../jobs-data.ts'
+import { parseRoute, pathTo } from '../routes.ts'
+import { useTracker } from '../tracker.ts'
 import { SkillAdder } from '../SkillAdder.tsx'
 import { hasRecordings, useCanSpeak } from '../speaker.ts'
 import { useHearing, voice, voiceSupported } from '../voice.ts'
@@ -18,7 +21,7 @@ import { VoiceInput } from '../VoiceInput.tsx'
 import { suggestedSkills } from '../suggested-skills.ts'
 import { Icon } from '../icons.tsx'
 
-function Start({ past, open }: { past: Interview[]; open: (id: string) => void }) {
+function Start({ past, open, job }: { past: Interview[]; open: (id: string) => void; /** The job to practise for, when they came from one. */ job: JobSummary | null }) {
   const { t, i18n } = useTranslation('practice')
   const { language } = parseRoute(useLocation().pathname)
   const { profile } = useSetup().value
@@ -33,10 +36,15 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
   const most = MAX_SKILLS[prefs.length]
   // Skills that suit the role come first, so the ones chosen for the person make sense.
   const usual = suggestedSkills[profile.role ?? 'any']
-  const offered = [...usual.filter((s) => profile.skills.includes(s)), ...profile.skills.filter((s) => !usual.includes(s))]
+  // For a job, its own skills come first: what they know of them, then what they still miss.
+  const forJob = job ? [...job.skills.filter((s) => profile.skills.includes(s)), ...job.skills.filter((s) => !profile.skills.includes(s))] : []
+  const offered = job && forJob.length ? forJob : [...usual.filter((s) => profile.skills.includes(s)), ...profile.skills.filter((s) => !usual.includes(s))]
   const skills = (chosen?.filter((s) => offered.includes(s)) ?? offered).slice(0, most)
   const toggle = (id: string) => setChosen(skills.includes(id) ? skills.filter((s) => s !== id) : [id, ...skills].slice(0, most))
-  const { stage, role } = profile
+  // A job changes this practice only, and not the profile.
+  const [about, setAbout] = useState({ stage: job?.stage ?? profile.stage, role: (job && targetRoles.find((r) => r === job.role)) ?? profile.role })
+  const { stage, role } = job ? about : profile
+  const change = (part: Partial<typeof about>) => { if (job) setAbout({ ...about, ...part }); else edit(part) }
   const ai = hasAi && prefs.ai
   const online = hasOnlineVoice && voiceSupported && prefs.online
   // Asked each time, and not remembered.
@@ -70,6 +78,7 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
     <div className="mx-auto max-w-3xl">
       <h1>{t('heading')}</h1>
       <p className="mt-3 text-lg text-quiet">{t(hasAi ? 'ai.intro' : 'intro')}</p>
+      {job && <div className="mt-5 flex flex-wrap items-center gap-4 rounded-[24px] bg-mint p-5 text-on-mint"><p className="min-w-0 flex-1 basis-52 break-words">{t('forJob', { title: job.title, company: job.company })}</p><Link to={pathTo(language, 'practice')} replace className="link">{t('withoutJob')}</Link></div>}
       <p className="mt-4 flex items-start gap-2.5"><Icon name="privacy" /><span>{ai || !online ? t(ai ? 'ai.private' : 'private') : ''}{online && ` ${t('voice.private')}`}{language !== 'en' && ` ${t('language')}`}</span></p>
 
       {hasAi && (
@@ -102,8 +111,8 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
       <section className="mt-9">
         <h2>{t('about')}</h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          <Pick label={t('profile:labels.stage')} value={stage ?? ''} none={t('profile:empty')} options={personStages.map((s) => [s, t(`profile:stages.${s}`)])} choose={(v) => edit({ stage: personStages.find((s) => s === v) ?? null })} />
-          <Pick label={t('profile:labels.role')} value={role ?? ''} none={t('profile:empty')} options={targetRoles.map((r) => [r, t(`profile:roles.${r}`)])} choose={(v) => edit({ role: targetRoles.find((r) => r === v) ?? null })} />
+          <Pick label={t('profile:labels.stage')} value={stage ?? ''} none={t('profile:empty')} options={personStages.map((s) => [s, t(`profile:stages.${s}`)])} choose={(v) => change({ stage: personStages.find((s) => s === v) ?? null })} />
+          <Pick label={t('profile:labels.role')} value={role ?? ''} none={t('profile:empty')} options={targetRoles.map((r) => [r, t(`profile:roles.${r}`)])} choose={(v) => change({ role: targetRoles.find((r) => r === v) ?? null })} />
         </div>
       </section>
 
@@ -113,7 +122,7 @@ function Start({ past, open }: { past: Interview[]; open: (id: string) => void }
         <div className="mt-3 flex flex-wrap gap-2">
           {offered.map((s) => <label key={s} className="chip"><input type="checkbox" className="sr-only" checked={skills.includes(s)} onChange={() => toggle(s)} />{skillName(s)}</label>)}
         </div>
-        <div className="mt-3 max-w-sm"><SkillAdder chosen={profile.skills} add={(id) => { edit({ skills: [...profile.skills, id] }); setChosen([id, ...skills].slice(0, most)) }} /></div>
+        <div className="mt-3 max-w-sm"><SkillAdder chosen={job ? offered : profile.skills} add={(id) => { if (!job || !offered.includes(id)) edit({ skills: [...profile.skills, id] }); setChosen([id, ...skills].slice(0, most)) }} /></div>
       </fieldset>
 
       <fieldset className="mt-9">
@@ -176,6 +185,10 @@ export default function Practice() {
   const past = pastStore.use()
   const profile = useSetup()
   const [opened, open] = useState<string | null>(null)
+  const wanted = new URLSearchParams(useLocation().search).get('job')
+  const { entries } = useTracker()
+  const jobs = useJobs(wanted ? 'all' : null, 0)
+  const job = wanted ? (jobs.jobs.find((j) => j.id === wanted) ?? entries[wanted]?.job ?? null) : null
   useEffect(() => () => void voice.release(), [])
   if (!practice.ready || !past.ready || !profile.ready) return null
   const { current } = practice.value
@@ -186,7 +199,8 @@ export default function Practice() {
       {current?.phase === 'review' ? <Review key={current.id} interview={current} leave={t('again')} done={() => void finishReview(current)} />
         : current ? <InterviewRoom key={current.id} interview={current} aloud={practice.value.prefs.aloud} />
           : earlier ? <Review key={earlier.id} interview={earlier} leave={t('back')} done={() => open(null)} />
-            : <Start past={past.value} open={open} />}
+            : wanted && !job && jobs.status === 'loading' ? <p role="status" className="p-8 text-quiet">{t('translation:loading')}</p>
+              : <Start key={job?.id} past={past.value} open={open} job={job} />}
     </>
   )
 }

@@ -15,16 +15,25 @@
   },
   "staging": "Testkopie",
   "home": {
-    "title": "{{brand}}: neue Tech-Jobs, die neuesten zuerst",
-    "description": "Echte Tech-Jobs in deinem Land und remote, die neuesten zuerst. Kostenlos, Open Source, ohne Anmeldung.",
-    "heading": "Finde, was als Nächstes kommt.",
-    "intro": "Echte Tech-Jobs von den Seiten der Unternehmen, die neuesten zuerst. Ohne Anmeldung.",
+    "title": "{{brand}}: Tech-Jobs, die zu dir passen",
+    "description": "Füge deinen Lebenslauf hinzu und sieh die neuesten Tech-Jobs, die dazu passen. Kostenlos, Open Source, ohne Anmeldung. Er bleibt auf deinem Gerät.",
+    "heading": "Finde Jobs, die zu dir passen.",
+    "intro": "Füge deinen Lebenslauf hinzu und sieh die neuesten Tech-Jobs dafür.",
     "search": "Jobs suchen",
     "placeholder": "Beruf, Fähigkeit, Firma oder Stadt",
     "clear": "Suche löschen",
     "popular": "Fähigkeiten",
     "filters": "Filter",
-    "reset": "Alles zurücksetzen"
+    "reset": "Alles zurücksetzen",
+    "upload": "Lebenslauf hinzufügen",
+    "private": "Dein Lebenslauf bleibt auf deinem Gerät.",
+    "formats": "PDF oder Word (.docx), bis 10 MB",
+    "browse": "Einfach Jobs ansehen",
+    "reading": "Dein Lebenslauf wird gelesen",
+    "another": "Andere Datei versuchen",
+    "byHand": "Lieber eintippen",
+    "filtersOn": "Filter ({{count}})",
+    "notRead": "Der Leser für Lebensläufe wurde nicht geladen. Prüfe deine Verbindung und versuche es noch einmal."
   },
   "privacy": {
     "title": "Datenschutz bei {{brand}}",
@@ -123,7 +132,12 @@
     "hiddenNote": "Ausgeblendet. Unter Gemerkt kannst du ihn zurückholen.",
     "undo": "Rückgängig",
     "newer": "Es gibt neuere Jobs.",
-    "showNewer": "Anzeigen"
+    "showNewer": "Anzeigen",
+    "practise": "Für diesen Job üben",
+    "applyOn": "Auf {{site}} bewerben",
+    "originalOn": "Ganze Beschreibung auf {{site}}",
+    "listed": "Quelle:",
+    "careful": "Ich habe diese Firma nicht geprüft. Zahle nie Geld für einen Job oder ein Praktikum."
   },
   "saved": {
     "title": "Gemerkte Jobs bei {{brand}}",
@@ -156,11 +170,6 @@
     "description": "Nenne deine Karrierestufe und Fähigkeiten und sieh, welche Jobs passen."
   },
   "match": {
-    "sort": "Reihenfolge",
-    "latest": "Neueste",
-    "best": "Passt am besten",
-    "heading": "Passt am besten zu dir",
-    "invite": "Sieh, welche zu dir passen",
     "good": "Passt gut",
     "possible": "Passt vielleicht",
     "title_good": "Passt gut zu dir",
@@ -172,8 +181,7 @@
     "stage_near": "Er ist eine Stufe von deiner entfernt.",
     "stage_far": "Er verlangt eine andere Karrierestufe.",
     "stage_unknown": "Er nennt keine Karrierestufe.",
-    "place": "Er ist an keinem Ort, den du gewählt hast.",
-    "practise": "Ein Gespräch üben"
+    "place": "Er ist an keinem Ort, den du gewählt hast."
   },
   "loadFailed": "Diese Seite wurde nicht geladen. Prüfe deine Verbindung und versuche es noch einmal.",
   "practice": {
@@ -187,5 +195,21 @@
   },
   "connections": {
     "title": "Verbindungen auf {{brand}}"
+  },
+  "browse": {
+    "title": "{{brand}}: Tech-Jobs, die zu dir passen",
+    "description": "Füge deinen Lebenslauf hinzu und sieh die neuesten Tech-Jobs, die dazu passen. Kostenlos, Open Source, ohne Anmeldung. Er bleibt auf deinem Gerät."
+  },
+  "mine": {
+    "heading": "Deine Jobs",
+    "resume": "Dein Lebenslauf",
+    "back": "Deine Jobs",
+    "good": "Passen gut",
+    "possible": "Einen Versuch wert",
+    "noneGood": "Gerade passt nichts ganz genau, aber diese kommen nah heran.",
+    "none": "Gerade passt nichts gut zu dir",
+    "noneBody": "Ich nenne einen Job nicht passend, wenn er es nicht ist. Im Laufe des Tages kommen neue, und du kannst deine Kenntnisse oder Orte ändern.",
+    "nearest": "Was am nächsten kommt",
+    "all": "Alle Jobs ansehen"
   }
 }

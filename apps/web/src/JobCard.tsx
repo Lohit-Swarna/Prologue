@@ -3,7 +3,7 @@ import type { JobSummary } from '@prologue/jobs/types'
 import { skillName } from '@prologue/skills/names'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { FitTag } from './Fit.tsx'
+import { FitLine, FitTag } from './Fit.tsx'
 import { Icon } from './icons.tsx'
 import type { Language } from '@prologue/core'
 import { pathToJob } from './routes.ts'
@@ -32,12 +32,12 @@ export function SaveButton({ job, withLabel = false }: { job: JobSummary; withLa
   )
 }
 
-export function JobCard({ job, isNew, now, language, search, selected, match }: {
-  job: JobSummary; match: Match | null; isNew: boolean; now: number | null; language: Language; search: string; selected: boolean
+export function JobCard({ job, isNew, now, language, search, selected, match, why = false }: {
+  job: JobSummary; match: Match | null; /** Says why the job fits, in place of its skills. */ why?: boolean; isNew: boolean; now: number | null; language: Language; search: string; selected: boolean
 }) {
   const { t } = useTranslation()
   const age = when(job.postedAt ?? job.firstSeen, now, language)
-  const shown = (match ? [...match.matching, ...match.missing] : job.skills).slice(0, 4)
+  const shown = why ? [] : (match ? [...match.matching, ...match.missing] : job.skills).slice(0, 4)
   return (
     <li className={`relative flex gap-4 rounded-[20px] p-4 transition-colors duration-150 has-[a:focus-visible]:outline-2 ${selected ? 'bg-soft' : 'hover:bg-soft'}`}>
       <CompanyTile name={job.company} />
@@ -51,12 +51,13 @@ export function JobCard({ job, isNew, now, language, search, selected, match }: 
           <span className="text-ink">{job.company}</span>, {job.places.slice(0, 2).join(' / ') || (job.remote ? t('jobs.remote') : t('jobs.noPlace'))}
           {job.places.length > 2 && ` +${job.places.length - 2}`}
         </p>
+        {why && match && <p className="mt-1.5"><FitLine match={match} /></p>}
         <p className="mt-2 flex flex-wrap gap-1.5">
-          {match && <FitTag match={match} />}
+          {match && !why && <FitTag match={match} />}
           <span className={job.stage ? 'stage' : 'tag'}>{job.stage ? t(`jobs.${job.stage}`) : t('jobs.noStage')}</span>
           {job.pay && <span className="tag">{job.pay}</span>}
           {shown.map((s) => <span key={s} className="tag">{skillName(s)}</span>)}
-          {job.skills.length > shown.length && <span className="tag">+{job.skills.length - shown.length}</span>}
+          {!why && job.skills.length > shown.length && <span className="tag">+{job.skills.length - shown.length}</span>}
         </p>
         <p className="mt-2 text-sm text-quiet sm:hidden" suppressHydrationWarning>{t(job.postedAt ? 'jobs.posted' : 'jobs.found', { when: age })}</p>
       </div>

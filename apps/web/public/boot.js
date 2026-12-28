@@ -8,6 +8,8 @@
     var theme = localStorage.getItem(keys.themeKey)
     if (theme === 'light' || theme === 'dark') page.dataset.theme = theme
     country = localStorage.getItem(keys.countryKey)
+    // Someone whose resume is here goes straight to their jobs, so the first screen stays hidden until then.
+    if (localStorage.getItem(keys.knownKey)) page.dataset.known = ''
   } catch {
     // Storage can be blocked. The system theme still applies.
   }

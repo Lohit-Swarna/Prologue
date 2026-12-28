@@ -15,16 +15,25 @@
   },
   "staging": "Staging copy, for testing",
   "home": {
-    "title": "{{brand}}: new tech jobs, latest first",
-    "description": "Real tech jobs near you or remote, newest first. Free, open source, no sign-up.",
-    "heading": "Find what’s next.",
-    "intro": "Real tech jobs from company job boards, newest first. No sign-up.",
+    "title": "{{brand}}: tech jobs that fit you",
+    "description": "Add your resume and see the newest tech jobs that fit it. Free, open source, no sign-up. Your resume stays on your device.",
+    "heading": "Find jobs that fit you.",
+    "intro": "Add your resume and see the newest tech jobs for it.",
     "search": "Search jobs",
     "placeholder": "Try a role, skill, company or city",
     "clear": "Clear search",
     "popular": "Skills",
     "filters": "Filters",
-    "reset": "Reset all"
+    "reset": "Reset all",
+    "upload": "Upload your resume",
+    "private": "Your resume stays on your device.",
+    "formats": "PDF or Word (.docx), up to 10 MB",
+    "browse": "Just browse jobs",
+    "reading": "Reading your resume",
+    "another": "Try another file",
+    "byHand": "Type it instead",
+    "filtersOn": "Filters ({{count}})",
+    "notRead": "The CV reader did not load. Check your connection and try again."
   },
   "privacy": {
     "title": "Privacy on {{brand}}",
@@ -123,7 +132,12 @@
     "hiddenNote": "Hidden. You can bring it back from Saved.",
     "undo": "Undo",
     "newer": "Newer jobs have arrived.",
-    "showNewer": "Show them"
+    "showNewer": "Show them",
+    "practise": "Practise for this job",
+    "applyOn": "Apply on {{site}}",
+    "originalOn": "Full description on {{site}}",
+    "listed": "Source:",
+    "careful": "I have not checked this company. Never pay to get a job or an internship."
   },
   "saved": {
     "title": "Saved jobs on {{brand}}",
@@ -156,11 +170,6 @@
     "description": "Tell us your stage and skills, and see which jobs fit."
   },
   "match": {
-    "sort": "Order",
-    "latest": "Latest",
-    "best": "Best match",
-    "heading": "Your best matches",
-    "invite": "See which of these fit you",
     "good": "Good fit",
     "possible": "Possible fit",
     "title_good": "A good fit for you",
@@ -172,8 +181,7 @@
     "stage_near": "It is one step from your career stage.",
     "stage_far": "It asks for a different career stage.",
     "stage_unknown": "It does not say what career stage it wants.",
-    "place": "It is not in a place you chose.",
-    "practise": "Practise an interview"
+    "place": "It is not in a place you chose."
   },
   "loadFailed": "This page did not load. Check your connection, then try again.",
   "practice": {
@@ -187,5 +195,21 @@
   },
   "connections": {
     "title": "Connections on {{brand}}"
+  },
+  "browse": {
+    "title": "{{brand}}: tech jobs that fit you",
+    "description": "Add your resume and see the newest tech jobs that fit it. Free, open source, no sign-up. Your resume stays on your device."
+  },
+  "mine": {
+    "heading": "Your jobs",
+    "resume": "Your resume",
+    "back": "Your jobs",
+    "good": "A good fit",
+    "possible": "Worth a try",
+    "noneGood": "Nothing is a clear fit right now, but these come close.",
+    "none": "Nothing here fits you well right now",
+    "noneBody": "I won’t call a job a fit when it isn’t. New jobs arrive through the day, and you can change your skills or places.",
+    "nearest": "The nearest I have",
+    "all": "See all jobs"
   }
 }

@@ -1,193 +1,102 @@
-import { citiesIn, personStages, readCv, targetRoles, type CvProblem, type Setup } from '@prologue/core'
-import { findSkills, skillName } from '@prologue/skills'
-import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { canMatch, citiesIn, personStages, targetRoles, type City } from '@prologue/core'
+import { skillName } from '@prologue/skills/names'
+import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation } from 'react-router'
-import { countryNames, useHome } from '../country.ts'
-import { Icon, Mascot } from '../icons.tsx'
-import { useJobs } from '../jobs-data.ts'
-import { edit, ProfilePanel, ProfilePlaces, useCityName } from '../ProfilePanel.tsx'
-import { send, useMatch, useSetup } from '../profile.ts'
+import { useLocation, useNavigate } from 'react-router'
+import { setHome, useHome } from '../country.ts'
+import { useCountryOptions } from '../CountrySelect.tsx'
+import { Icon } from '../icons.tsx'
+import { edit, toggleCity, useCityName } from '../ProfilePanel.tsx'
+import { send, useSetup } from '../profile.ts'
 import { parseRoute, pathTo } from '../routes.ts'
+import ResumeProblem from '../ResumeProblem.tsx'
 import { SkillAdder } from '../SkillAdder.tsx'
 import { suggestedSkills } from '../suggested-skills.ts'
-import { useTracker } from '../tracker.ts'
+import { UploadResume } from '../UploadResume.tsx'
 
-const questions = ['stage', 'role', 'skills', 'places'] as const
+/** With fewer skills than this, some common ones are offered. */
+const PLENTY = 3
+const SHOWN = 10
 
-/** The CV reader is large, so it loads only when someone picks a file. */
-async function openCv(file: File) {
-  send({ type: 'chooseCv' })
-  let problem: CvProblem = 'load'
-  try {
-    const { CvError, readCvFile } = await import('../cv-file.ts')
-    try {
-      const facts = readCv(await readCvFile(file), findSkills, new Date())
-      send({ type: 'cvRead', name: file.name.slice(0, 120), facts })
-      return
-    } catch (error) {
-      problem = error instanceof CvError ? error.problem : 'broken'
-    }
-  } catch { /* The reader itself did not load. */ }
-  send({ type: 'cvFailed', problem })
-}
-
-function FileButton({ children, main = false }: { children: ReactNode; main?: boolean }) {
+/** One line of the screen: what it is, and chips to tap. */
+function Row({ label, id, children }: { label: string; id?: string; children: ReactNode }) {
   return (
-    <label className={`${main ? 'button-main' : 'button'} relative has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink`}>
-      {children}
-      <input type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only"
-        onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void openCv(file) }} />
-    </label>
-  )
-}
-
-function Ask({ children }: { children: ReactNode }) {
-  return <div className="flex gap-3 sm:gap-4"><Mascot size={36} /><div className="min-w-0 flex-1 pt-1">{children}</div></div>
-}
-function Answer({ children, change }: { children: ReactNode; change?: () => void }) {
-  const { t } = useTranslation('profile')
-  const look = 'max-w-[80%] rounded-[22px] rounded-br-md bg-soft px-5 py-3 text-left break-words'
-  return (
-    <div className="flex justify-end">
-      {change ? <button type="button" className={`${look} min-h-11 hover:bg-line`} onClick={change}>{children}<span className="sr-only">. {t('change')}</span></button>
-        : <p className={look}><span className="sr-only">{t('you')}: </span>{children}</p>}
+    <div className="grid gap-x-6 gap-y-2 border-t border-line py-5 sm:grid-cols-[9rem_1fr]">
+      {id ? <label htmlFor={id} className="text-quiet sm:pt-2.5">{label}</label> : <h2 className="font-sans text-base tracking-normal text-quiet sm:pt-2.5">{label}</h2>}
+      <div className="flex min-w-0 flex-wrap gap-2">{children}</div>
     </div>
   )
 }
-
-function Ready({ state }: { state: Setup }) {
-  const { t } = useTranslation('profile')
-  const { language } = parseRoute(useLocation().pathname)
-  const { jobs, complete, status } = useJobs(useHome(), 0)
-  const { entries } = useTracker()
-  const match = useMatch()
-  const counts = useMemo(() => {
-    const found = { good: 0, possible: 0, low: 0 }
-    if (match) for (const job of jobs) if (!entries[job.id]?.hidden) found[match(job).fit]++
-    return found
-  }, [jobs, entries, match])
-  const home = pathTo(language, 'home')
-  if (!state.profile.skills.length || !state.profile.stage) return <p className="mt-2">{t(state.profile.stage ? 'needSkill' : 'needStage')}</p>
-  if (!complete) return <p className="mt-2" role="status">{status === 'error' || status === 'none' ? t('jobsFailed') : t('counting')}</p>
+function ChipSelect({ id, value, options, choose, label, open = false }: { id?: string; label?: string; value: string; options: [string, string][]; choose: (v: string) => void; /** Nothing is chosen yet. */ open?: boolean }) {
   return (
-    <div className={`mt-3 rounded-[28px] p-6 ${counts.good ? 'bg-mint text-on-mint' : 'bg-soft'}`} role="status">
-      <p className="font-display text-2xl">{counts.good ? t('readyGood', { count: counts.good }) : t('readyNone')}</p>
-      {!counts.good && <p className="mt-2">{t('readyNoneBody')}</p>}
-      {counts.possible > 0 && <p className="mt-2">{t('readyPossible', { count: counts.possible })}</p>}
-      <p className="mt-5 flex flex-wrap gap-2">
-        {counts.good + counts.possible > 0 && <Link to={{ pathname: home, search: 'sort=match' }} className="button-main">{t('see')}</Link>}
-        <Link to={home} className="button text-ink">{t('browse')}</Link>
-        <Link to={pathTo(language, 'practice')} className="button text-ink">{t('practise')}</Link>
-      </p>
-    </div>
+    <select id={id} aria-label={label} value={value} onChange={(e) => choose(e.target.value)}
+      className={`h-11 max-w-full cursor-pointer rounded-full border-r-[12px] border-transparent pl-4 ${open ? 'bg-soft' : 'bg-ink text-invert'}`}>
+      {options.map(([v, name]) => <option key={v} value={v} className="bg-sheet text-ink">{name}</option>)}
+    </select>
   )
 }
-
-function Conversation({ state }: { state: Setup }) {
+function Removable({ name, remove }: { name: string; remove: () => void }) {
   const { t } = useTranslation('profile')
-  const { step, profile, cv, problem } = state
-  const at = step === 'ready' ? questions.length : questions.findIndex((q) => q === step)
-  const current = useRef<HTMLHeadingElement>(null)
-  const shown = useRef(step)
-  useEffect(() => {
-    if (shown.current === step) return
-    shown.current = step
-    current.current?.focus({ preventScroll: true })
-    current.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  }, [step])
-
-  const next = () => send({ type: 'next' })
-  const name = useCityName()
-  const { language } = parseRoute(useLocation().pathname)
-  const home = useHome()
-  const country = home && countryNames(language, [home])[0]?.[1]
-  const places = [country ?? t('translation:jobs.otherCountry'), ...citiesIn(home ?? 'other').filter((c) => c !== 'anywhere' && profile.cities.includes(c)).map(name), ...(profile.remote ? [t('cities.remote')] : [])]
-  const answers = {
-    stage: profile.stage ? t(`stages.${profile.stage}`) : t('notSure'),
-    role: profile.role ? t(`roles.${profile.role}`) : t('notSure'),
-    skills: profile.skills.length > 4 ? t('skillsAnswer', { count: profile.skills.length }) : profile.skills.map(skillName).join(', ') || t('empty'),
-    places: places.join(', '),
-  }
-  const heading = (now: boolean, text: string) => <h2 ref={now ? current : undefined} tabIndex={-1} className="scroll-mt-16 text-xl outline-none sm:text-2xl">{text}</h2>
-  const options = (chosen: string | null, list: [string, string][], choose: (v: string) => void) => (
-    <div className="mt-4 flex flex-wrap gap-2">{list.map(([v, name]) => <button key={v} type="button" aria-pressed={chosen === v} className="chip" onClick={() => { choose(v); next() }}>{name}</button>)}</div>
-  )
-  const offered = [...new Set([...(cv ? Object.keys(cv.from) : []), ...suggestedSkills[profile.role ?? 'any'], ...profile.skills])]
-  const controls = {
-    stage: () => <>
-      {options(profile.stage, personStages.map((s) => [s, t(`stages.${s}`)]), (v) => edit({ stage: personStages.find((s) => s === v) ?? null }))}
-      {profile.stage && <button type="button" className="button-main mt-5" onClick={next}>{t('keep')}</button>}
-    </>,
-    role: () => <>
-      {options(profile.role ?? null, targetRoles.map((r) => [r, t(`roles.${r}`)]), (v) => edit({ role: targetRoles.find((r) => r === v) ?? null }))}
-      <p className="mt-5 flex flex-wrap gap-2">
-        {profile.role && <button type="button" className="button-main" onClick={next}>{t('keep')}</button>}
-        <button type="button" className="button" onClick={() => { edit({ role: null }); next() }}>{t('notSure')}</button>
-      </p>
-    </>,
-    skills: () => <>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {offered.map((s) => <label key={s} className="chip"><input type="checkbox" className="sr-only" checked={profile.skills.includes(s)}
-          onChange={() => edit({ skills: profile.skills.includes(s) ? profile.skills.filter((x) => x !== s) : [...profile.skills, s] })} />{skillName(s)}</label>)}
-      </div>
-      <div className="mt-4 max-w-sm"><SkillAdder chosen={profile.skills} add={(id) => edit({ skills: [...profile.skills, id] })} /></div>
-      {profile.skills.length ? <button type="button" className="button-main mt-5" onClick={next}>{t('continue')}</button> : <p className="mt-4 text-quiet">{t('needSkill')}</p>}
-    </>,
-    places: () => <><div className="mt-4"><ProfilePlaces profile={profile} /></div><button type="button" className="button-main mt-5" onClick={next}>{t('continue')}</button></>,
-  }
-
-  return (
-    <div className="grid gap-7">
-      <Ask>
-        {heading(step === 'start', t('start'))}
-        {step === 'start' && (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="flex flex-col items-start rounded-[24px] border border-line p-5"><h3 className="text-lg font-semibold">{t('addCv')}</h3><p className="mt-1 mb-4 text-quiet">{t('addCvBody')}</p><span className="mt-auto"><FileButton main>{t('choose')}</FileButton></span></div>
-            <div className="flex flex-col items-start rounded-[24px] border border-line p-5"><h3 className="text-lg font-semibold">{t('pick')}</h3><p className="mt-1 mb-4 text-quiet">{t('pickBody')}</p><button type="button" className="button mt-auto" onClick={() => send({ type: 'typeInstead' })}>{t('answerPick')}</button></div>
-          </div>
-        )}
-      </Ask>
-      {step === 'reading' && <Ask>{heading(true, t('reading'))}<div className="mt-4 h-2 max-w-60 animate-pulse rounded-full bg-field" /></Ask>}
-      {step === 'problem' && problem && (
-        <Ask><div role="alert"><p className="text-lg">{t(`problems.${problem}`)}</p></div>
-          <p className="mt-4 flex flex-wrap gap-2"><FileButton main>{t('another')}</FileButton><button type="button" className="button" onClick={() => send({ type: 'typeInstead' })}>{t('typeInstead')}</button></p></Ask>
-      )}
-      {at >= 0 && <>
-        <Answer>{cv ? t('answerCv', { name: cv.name }) : t('answerPick')}</Answer>
-        {cv && <Ask><p>{Object.keys(cv.from).length ? t('found', { count: Object.keys(cv.from).length }) : t('foundNone')}</p></Ask>}
-        {questions.slice(0, at + 1).map((q, i) => (
-          <div key={q} className="grid gap-7">
-            <Ask>{heading(i === at, t(q))}{i === at && controls[q]()}</Ask>
-            {i < at && <Answer change={() => send({ type: 'goTo', step: q })}>{answers[q]}</Answer>}
-          </div>
-        ))}
-        {step === 'ready' && <Ask>{heading(true, t('ready'))}<Ready state={state} />
-          <button type="button" className="link mt-4" onClick={() => send({ type: 'goTo', step: 'start' })}>{t('again')}</button></Ask>}
-      </>}
-    </div>
-  )
+  return <button type="button" className="chip" aria-label={t('remove', { skill: name })} onClick={remove}>{name}<Icon name="close" /></button>
 }
 
+/** What the resume showed, on one screen, as chips to tap and fix. It is also where someone without a resume types it. */
 export default function Profile() {
   const { t } = useTranslation('profile')
-  const { value: state, ready, saving } = useSetup()
-  const sheet = useRef<HTMLDialogElement>(null)
+  const { value: { profile, cv, step, problem }, ready, saving } = useSetup()
+  const { language } = parseRoute(useLocation().pathname)
+  const navigate = useNavigate()
+  const home = useHome()
+  const countries = useCountryOptions()
+  const cityName = useCityName()
+  const id = useId()
+  const [every, setEvery] = useState(false)
+  const [asked, setAsked] = useState(false)
+  if (!ready || !home) return null
+  const { stage, role, skills, cities, remote } = profile
+  const here = citiesIn(home)
+  const picked = here.filter((c) => cities.includes(c))
+  const missing = !stage ? 'needStage' : !skills.length ? 'needSkill' : null
+  const add = (skill: string) => edit({ skills: [...skills, skill] })
+  const shown = every ? skills : skills.slice(0, SHOWN)
+  const offered = skills.length < PLENTY ? suggestedSkills[role ?? 'any'].filter((s) => !skills.includes(s)).slice(0, 8) : []
+  const show = () => {
+    if (missing) { setAsked(true); return }
+    void send({ type: 'typeInstead' }).then(() => navigate(pathTo(language, 'home')))
+  }
   return (
-    <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[1fr_22rem] lg:gap-10">
-      <div className="px-2 max-lg:pb-20">
-        <h1>{t('heading')}</h1>
-        <p className="mt-3 mb-9 text-lg text-quiet">{t('intro')}</p>
-        {saving === 'failed' && <p role="alert" className="mb-6 rounded-2xl bg-dawn px-4 py-3 text-on-dawn">{t('failed')}</p>}
-        {ready && <Conversation state={state} />}
+    <div className="mx-auto max-w-2xl px-4">
+      <h1>{t(cv ? 'heading' : 'headingEmpty')}</h1>
+      <p className="mt-3 mb-7 text-lg break-words text-quiet">{cv ? t(Object.keys(cv.from).length ? 'intro' : 'foundNone', { name: cv.name }) : t('introEmpty')}</p>
+      {saving === 'failed' && <p role="alert" className="mb-6 rounded-2xl bg-dawn px-4 py-3 text-on-dawn">{t('failed')}</p>}
+      <div role="alert" className="empty:hidden">{step === 'problem' && problem && <p className="mb-6 rounded-[22px] bg-dawn px-5 py-4 text-on-dawn">{problem === 'load' ? t('translation:home.notRead') : <ResumeProblem />}</p>}</div>
+      <Row label={t('labels.stage')} id={`${id}stage`}>
+        <ChipSelect id={`${id}stage`} value={stage ?? ''} open={!stage} choose={(v) => edit({ stage: personStages.find((s) => s === v) ?? null })}
+          options={[...(stage ? [] : [['', t('choose')] satisfies [string, string]]), ...personStages.map((s): [string, string] => [s, t(`stages.${s}`)])]} />
+      </Row>
+      <Row label={t('labels.role')} id={`${id}role`}>
+        <ChipSelect id={`${id}role`} value={role ?? ''} open={!role} choose={(v) => edit({ role: targetRoles.find((r) => r === v) ?? null })}
+          options={[['', t('anyRole')], ...targetRoles.map((r): [string, string] => [r, t(`roles.${r}`)])]} />
+      </Row>
+      <Row label={t('labels.skills')}>
+        {shown.map((s) => <Removable key={s} name={skillName(s)} remove={() => edit({ skills: skills.filter((x) => x !== s) })} />)}
+        {skills.length > shown.length && <button type="button" className="link px-2" onClick={() => setEvery(true)}>{t('moreSkills', { count: skills.length - shown.length })}</button>}
+        {offered.map((s) => <button key={s} type="button" className="chip border-dashed border-field" onClick={() => add(s)}>+ {skillName(s)}</button>)}
+        <div className="mt-1 w-full max-w-sm"><SkillAdder chosen={skills} add={add} /></div>
+      </Row>
+      <Row label={t('labels.places')}>
+        <ChipSelect label={t('translation:jobs.country')} value={home} options={countries} choose={(v) => setHome(countries.find(([c]) => c === v)?.[0] as typeof home)} />
+        {picked.map((c) => <Removable key={c} name={cityName(c)} remove={() => edit({ cities: cities.filter((x) => x !== c) })} />)}
+        {here.length > picked.length && <ChipSelect label={t('addCity')} open value="" choose={(v) => edit({ cities: toggleCity(cities, v as City) })}
+          options={[['', t(picked.length ? 'addCity' : 'anyCity')], ...here.filter((c) => !picked.includes(c)).map((c): [string, string] => [c, cityName(c)])]} />}
+        <label className="chip"><input type="checkbox" className="sr-only" checked={remote} onChange={() => edit({ remote: !remote })} />{t('cities.remote')}</label>
+      </Row>
+      <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+        <button type="button" className="button-main min-h-13 px-9 text-lg" onClick={show}>{t('show')}</button>
+        <UploadResume className="button min-h-13">{t(cv ? 'another' : 'translation:home.upload')}</UploadResume>
       </div>
-      <aside aria-label={t('panel')} className="max-lg:hidden"><div className="sticky top-8 max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-[28px] border border-line p-6">{ready && <ProfilePanel state={state} />}</div></aside>
-      <button type="button" className="fixed inset-x-3 bottom-[5.75rem] z-10 flex min-h-12 items-center justify-between rounded-[20px] border border-line bg-sheet px-5 font-medium shadow-float lg:hidden"
-        onClick={() => sheet.current?.showModal()}><span>{t('open')}</span><span className="text-quiet">{t('skillsAnswer', { count: state.profile.skills.length })}</span></button>
-      <dialog ref={sheet} aria-label={t('panel')} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}
-        className="m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-y-auto rounded-t-[28px] bg-sheet p-5 pb-10 text-ink backdrop:bg-black/40 lg:hidden">
-        {ready && <ProfilePanel state={state} closer={<button type="button" className="tap justify-center rounded-full bg-soft" aria-label={t('close')} onClick={() => sheet.current?.close()}><Icon name="close" /></button>} />}
-      </dialog>
+      <p role="alert" className="mt-3">{asked && missing && !canMatch(profile) ? t(missing) : ''}</p>
+      <p className="mt-2 flex items-center gap-2 text-quiet"><Icon name="privacy" />{t('translation:home.private')}</p>
     </div>
   )
 }
