@@ -32,7 +32,7 @@ function FittingJobs() {
     <section className="mt-12">
       <h2>{t('jobs')}</h2>
       {!match ? <p className="mt-2 text-quiet">{t('jobsProfile')}</p> : fitting.length ? (
-        <ul className="-mx-4 mt-2">{fitting.map((job) => <JobCard key={job.id} job={job} match={match(job)} isNew={false} now={now} language={language} search="" selected={false} />)}</ul>
+        <ul className="-mx-2 mt-2 sm:-mx-4">{fitting.map((job) => <JobCard key={job.id} job={job} match={match(job)} isNew={false} now={now} language={language} search="" selected={false} />)}</ul>
       ) : <p className="mt-2 text-quiet">{t('jobsNone')}</p>}
       <Link className="button mt-4" to={pathTo(language, match ? 'home' : 'profile')}>{t(match ? 'jobsAll' : 'toProfile')}</Link>
     </section>

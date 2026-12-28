@@ -26,7 +26,7 @@ async function send(page: Page, text: string) {
 }
 const noProblems = async (page: Page) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }
 
 test.beforeEach(({ page }) => page.setDefaultTimeout(8000))
@@ -65,6 +65,7 @@ test('a student finishes a short interview and looks back on it', async ({ page 
   await button(page, 'Add Docker').click()
   await expect(button(page, 'Add Docker')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'New jobs that fit' })).toBeVisible()
+  await noProblems(page)
 
   await page.reload()
   await expect(page.getByLabel('A note to yourself')).toHaveValue('Say why, not only what')

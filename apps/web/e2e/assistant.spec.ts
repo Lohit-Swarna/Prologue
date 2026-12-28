@@ -15,7 +15,7 @@ const shot = async (page: Page, name: string) => { if (process.env.SHOTS) await 
 const noProblems = async (page: Page) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }
 
 interface Asked { messages: { role: string; content: unknown }[]; mcp_servers?: unknown; tools: { name?: string }[] }

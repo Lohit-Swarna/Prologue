@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 test.beforeEach(({ page }) => page.setDefaultTimeout(8000))
 const fits = async (page: Page) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }
 
 for (const language of languages.filter((l) => l !== 'en')) {
