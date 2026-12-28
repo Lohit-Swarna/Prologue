@@ -1,4 +1,4 @@
-import { countries, drawnFor, type Country } from '@prologue/core'
+import { countries, drawnFor, notTooOld, type Country } from '@prologue/core'
 import { dedupe, latestFirst, placed, withoutRepeats } from './normalise.ts'
 import { DETAIL_SHARDS, shardOf, type FirstPage, type Job, type JobDetail, type JobList, type JobSummary, type SourceState } from './types.ts'
 
@@ -11,7 +11,8 @@ const summary = ({ url: _url, extract: _extract, ...rest }: Job): JobSummary => 
 export function buildPages(states: SourceState[]): Record<string, unknown> {
   const updatedAt = states.map((s) => s.lastSuccess ?? '').sort().at(-1)
   if (!updatedAt) return {}
-  const jobs = dedupe(withoutRepeats(states.flatMap((s) => s.jobs).map((j) => ('countries' in j ? j : placed(j))))).sort(latestFirst)
+  const all = dedupe(withoutRepeats(states.flatMap((s) => s.jobs).map((j) => ('countries' in j ? j : placed(j)))))
+  const jobs = notTooOld(all, Date.parse(updatedAt)).sort(latestFirst)
   const files: Record<string, unknown> = {}
   const lists: Record<string, JobList> = {}
   const write = (name: string, list: Job[], here: number) => {

@@ -433,5 +433,24 @@
       "signedOut": "O acesso ao e-mail expirou. Permita de novo em Conexões e comece outra conversa.",
       "failed": "Algo deu errado. Sua mensagem voltou para a caixa."
     }
+  },
+  "details": {
+    "open": "Detalhes da vaga",
+    "close": "Fechar detalhes",
+    "apply": "Candidatar-se no site da empresa",
+    "applyOn": "Candidatar-se no {{site}}",
+    "practise": "Praticar para esta vaga",
+    "hide": "Ocultar",
+    "undo": "Desfazer",
+    "hiddenNote": "Oculta. Você pode trazê-la de volta em Salvas.",
+    "careful": "Não verifiquei esta empresa. Nunca pague para conseguir uma vaga ou um estágio.",
+    "skills": "Habilidades citadas",
+    "noSkills": "Não cita nenhuma das habilidades que procuramos.",
+    "extract": "Do anúncio",
+    "detailError": "Os detalhes não carregaram. A vaga pode ter acabado de fechar.",
+    "original": "Descrição completa no site da empresa",
+    "originalOn": "Descrição completa no {{site}}",
+    "source": "Da página de vagas de {{company}}, no {{platform}}",
+    "listed": "Fonte:"
   }
 }

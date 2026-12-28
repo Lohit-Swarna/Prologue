@@ -226,7 +226,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.locator('main li').first()).toBeVisible()
     await check('jobs')
     await page.getByRole('button', { name: 'Filters' }).click()
-    await expect(page.getByLabel('Date')).toBeVisible()
+    await expect(page.getByLabel('Pay stated')).toBeVisible()
     await check('filters')
     await page.locator('main h3 a').first().click()
     await expect(page.getByText('From the job post')).toBeVisible()

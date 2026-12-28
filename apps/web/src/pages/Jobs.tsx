@@ -1,7 +1,7 @@
-import { canMatch, drawnFor, filterJobs, filtersToRelax, jobsFor, noFilters, readFilters, relaxed, writeFilters, type Filters } from '@prologue/core'
+import { byAge, canMatch, drawnFor, filterJobs, filtersToRelax, jobsFor, noFilters, notTooOld, readFilters, relaxed, writeFilters, type Filters } from '@prologue/core'
 import type { JobSummary } from '@prologue/jobs/types'
 import { skillName } from '@prologue/skills/names'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Icon } from '../icons.tsx'
@@ -18,7 +18,7 @@ import { withTexts } from '../with-texts.ts'
 
 const EmailCard = __NEWSLETTER_URL__ ? withTexts(() => import('../EmailCard.tsx')) : null
 // Loaded when a job is opened, to keep the first page small.
-const JobDetails = lazy(() => import('../JobDetails.tsx'))
+const JobDetails = withTexts(() => import('../JobDetails.tsx'))
 const STEP = 25
 /** Their own jobs come a few at a time, to be read and not skimmed. */
 const FEW_AT_ONCE = 10
@@ -26,6 +26,21 @@ const nobody = { good: [], possible: [], nearest: [] }
 /** With fewer jobs than this in a country, the page says so. */
 const FEW = 25
 const STALE = 3 * 60 * 60 * 1000
+
+/** Asks for the newest list, and always says how that went. */
+function Refresh({ look }: { look: () => Promise<boolean> }) {
+  const { t } = useTranslation()
+  const [state, setState] = useState<'' | 'looking' | 'newest' | 'offline'>('')
+  const go = () => { setState('looking'); void look().then((ok) => setState(ok ? 'newest' : 'offline')) }
+  return (
+    <>
+      <button type="button" className="button" aria-disabled={state === 'looking'} onClick={() => { if (state !== 'looking') go() }}>
+        <span className={state === 'looking' ? 'animate-spin motion-reduce:animate-none' : ''}><Icon name="refresh" /></span>{t('jobs.refresh')}
+      </button>
+      <p role="status" className="w-full text-sm text-quiet empty:hidden">{state && t(`jobs.${state}`)}</p>
+    </>
+  )
+}
 
 /** All jobs, or on the first page only those that fit someone. An open job is beside the list it came from. */
 export function Jobs() {
@@ -55,16 +70,18 @@ export function Jobs() {
   const list = pathTo(language, mine ? 'home' : 'browse')
   const query = writeFilters(filters).toString()
   const change = (f: Filters) => void navigate({ pathname: list, search: writeFilters(f).toString() }, { replace: true, preventScrollReset: true })
-  const visible = useMemo(() => view.jobs.filter((j) => !entries[j.id]?.hidden), [view.jobs, entries])
-  const all = useMemo(() => filterJobs(visible, filters, now ?? 0, skillName, country ?? drawnFor), [visible, filters, now, country])
+  // Drawn ahead of time, the page counts from when the list was made.
+  const at = now ?? Date.parse(view.meta?.updatedAt ?? '')
+  const visible = useMemo(() => notTooOld(view.jobs, at).filter((j) => !entries[j.id]?.hidden), [view.jobs, entries, at])
+  const all = useMemo(() => filterJobs(visible, filters, skillName, country ?? drawnFor), [visible, filters, country])
   const { good, possible, nearest } = useMemo(() => (mine && match ? jobsFor(profile, all, match) : nobody), [mine, match, profile, all])
-  const found = mine ? [...good, ...possible] : all
+  const { recent, earlier } = useMemo(() => byAge(mine ? [...good, ...possible] : all, at), [mine, good, possible, all, at])
+  const found = [...recent, ...earlier]
   const step = mine ? FEW_AT_ONCE : STEP
   const count = limit.list === list + query ? limit.count : step
   const filtered = filters !== noFilters && writeFilters(filters).size > 0
-  // Until every job has loaded, the total comes from the data itself.
-  const total = view.complete || filtered || mine ? found.length : view.count
-  const relax = !mine && view.complete && !found.length ? filtersToRelax(visible, filters, now ?? 0, skillName, country ?? drawnFor) : null
+  const again = (names: (keyof Filters)[]) => { const { recent, earlier } = byAge(filterJobs(visible, relaxed(filters, names), skillName, country ?? drawnFor), at); return recent.length + earlier.length }
+  const relax = !mine && view.complete && !found.length ? filtersToRelax(visible, filters, skillName, country ?? drawnFor) : null
   // "Include jobs without pay and include older jobs"
   const actions = (names: (keyof Filters)[]) => new Intl.ListFormat(language).format(
     names.map((name) => t(`jobs.relax.${name}`)).map((text, i) => (i ? text.charAt(0).toLowerCase() + text.slice(1) : text)))
@@ -80,14 +97,21 @@ export function Jobs() {
     </ul>
   )
 
+  const fits = recent.filter((j) => good.includes(j)).length
+  const before = earlier.length > 0 && count > recent.length && <div className={country ? '' : 'drawn'}>
+    <h2 className="mt-8 px-4">{t('jobs.earlier')}</h2>
+    <p className="mt-1 px-4 text-quiet">{t('jobs.earlierBody')}</p>
+    {cards(earlier.slice(0, count - recent.length))}
+  </div>
+
   return (
     <div className={`mx-auto grid gap-6 ${jobId ? 'lg:grid-cols-[1fr_1.05fr]' : 'max-w-3xl'}`}>
       <section aria-labelledby="list" className={`min-w-0 ${jobId ? 'max-lg:hidden' : ''}`}>
         <div className="px-4">
           <Link to={pathTo(language, mine ? 'profile' : 'home')} className="chip"><Icon name={known && !mine ? 'back' : 'profile'} />{t(mine ? 'mine.resume' : known ? 'mine.back' : 'home.upload')}</Link>
           <Title id="list" className="mt-4">{t(mine ? 'mine.heading' : 'jobs.heading')}</Title>
-          {view.meta && (view.complete || !mine) && <p className={`mt-1 text-quiet ${country ? '' : 'drawn'}`}><span role="status">{t('jobs.count', { count: total })}</span>{language === 'ja' ? '。' : '. '}<span suppressHydrationWarning>{t('jobs.updated', { when: when(view.meta.updatedAt, now, language) })}</span></p>}
-          <Search key={list} country={country} filters={filters} change={change} withBox={!mine} ready={started} />
+          {view.meta && <p className={`mt-1 text-quiet ${country ? '' : 'drawn'}`}>{view.complete && <><span role="status">{t('jobs.count', { count: found.length })}</span>{language === 'ja' ? '。' : '. '}</>}<span suppressHydrationWarning>{t('jobs.updated', { when: when(view.meta.updatedAt, now, language) })}</span></p>}
+          <Search key={list} country={country} filters={filters} change={change} withBox={!mine} ready={started}><Refresh look={view.look} /></Search>
         </div>
           {view.newer && <p role="status" className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-mint py-2 pr-2 pl-4 text-on-mint">{t('jobs.newer')}<button type="button" className="button-main" onClick={view.refresh}>{t('jobs.showNewer')}</button></p>}
           {stale && <p className="mx-4 mt-3 rounded-2xl bg-dawn px-4 py-3 text-on-dawn">{t('jobs.stale')}</p>}
@@ -104,7 +128,7 @@ export function Jobs() {
               <p className="font-display text-2xl">{t('jobs.emptyTitle')}</p>
               <p className="mt-1 text-quiet">{t('jobs.emptyBody')}</p>
               <button type="button" className="button-main mt-5" onClick={() => change(relax ? relaxed(filters, relax.names) : noFilters)}>
-                {relax ? t('jobs.relaxCount', { action: actions(relax.names), count: relax.count }) : t('home.reset')}
+                {relax ? t('jobs.relaxCount', { action: actions(relax.names), count: again(relax.names) }) : t('home.reset')}
               </button>
             </div>
           )}
@@ -115,14 +139,15 @@ export function Jobs() {
               <button type="button" className="button" onClick={() => change({ ...filters, place: 'remote' })}>{t('jobs.placeRemote')}</button>
             </div>
           )}
-          {!mine && <><h2 className="sr-only">{t('jobs.heading')}</h2>{cards(found.slice(0, count))}</>}
+          {!mine && <><h2 className="sr-only">{t('jobs.heading')}</h2>{cards(recent.slice(0, count))}{before}</>}
           {mine && view.complete && <>
-            {good.length > 0 && <><h2 className="mt-8 px-4">{t('mine.good')}</h2>{cards(good.slice(0, count))}</>}
-            {possible.length > 0 && count > good.length && <>
+            {fits > 0 && <><h2 className="mt-8 px-4">{t('mine.good')}</h2>{cards(recent.slice(0, Math.min(fits, count)))}</>}
+            {recent.length > fits && count > fits && <>
               <h2 className="mt-8 px-4">{t('mine.possible')}</h2>
               {!good.length && <p className="mt-1 px-4 text-quiet">{t('mine.noneGood')}</p>}
-              {cards(possible.slice(0, count - good.length))}
+              {cards(recent.slice(fits, count))}
             </>}
+            {before}
             {!found.length && !filtered && <div className="mt-8">
               <div className="mx-4 rounded-[24px] bg-soft p-5"><h2>{t('mine.none')}</h2><p className="mt-1">{t('mine.noneBody')}</p></div>
               {nearest.length > 0 && <><h2 className="mt-8 px-4">{t('mine.nearest')}</h2>{cards(nearest)}</>}

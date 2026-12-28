@@ -433,5 +433,24 @@
       "signedOut": "Die Mail-Anmeldung ist abgelaufen. Erlaube das Lesen unter Verbindungen neu und starte einen neuen Chat.",
       "failed": "Etwas ging schief. Deine Nachricht steht wieder im Feld."
     }
+  },
+  "details": {
+    "open": "Jobdetails",
+    "close": "Details schließen",
+    "apply": "Auf der Firmenseite bewerben",
+    "applyOn": "Auf {{site}} bewerben",
+    "practise": "Für diesen Job üben",
+    "hide": "Ausblenden",
+    "undo": "Rückgängig",
+    "hiddenNote": "Ausgeblendet. Unter Gemerkt kannst du ihn zurückholen.",
+    "careful": "Ich habe diese Firma nicht geprüft. Zahle nie Geld für einen Job oder ein Praktikum.",
+    "skills": "Genannte Fähigkeiten",
+    "noSkills": "Keine der Fähigkeiten, nach denen wir suchen, wird genannt.",
+    "extract": "Aus der Anzeige",
+    "detailError": "Die Details wurden nicht geladen. Vielleicht wurde der Job gerade geschlossen.",
+    "original": "Ganze Beschreibung auf der Firmenseite",
+    "originalOn": "Ganze Beschreibung auf {{site}}",
+    "source": "Von der Jobseite von {{company}}, bei {{platform}}",
+    "listed": "Quelle:"
   }
 }

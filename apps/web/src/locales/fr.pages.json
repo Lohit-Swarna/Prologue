@@ -433,5 +433,24 @@
       "signedOut": "L’accès aux mails a expiré. Autorisez-le dans Connexions, puis recommencez une discussion.",
       "failed": "Un problème est survenu. Votre message est de retour dans le champ."
     }
+  },
+  "details": {
+    "open": "Détails de l’offre",
+    "close": "Fermer les détails",
+    "apply": "Postuler sur le site de l’entreprise",
+    "applyOn": "Postuler sur {{site}}",
+    "practise": "S’entraîner pour cette offre",
+    "hide": "Masquer",
+    "undo": "Annuler",
+    "hiddenNote": "Masquée. Vous pouvez la rétablir depuis Favoris.",
+    "careful": "Je n’ai pas vérifié cette entreprise. Ne payez jamais pour obtenir un emploi ou un stage.",
+    "skills": "Compétences citées",
+    "noSkills": "Elle ne cite aucune des compétences que nous cherchons.",
+    "extract": "Extrait de l’offre",
+    "detailError": "Les détails ne se sont pas chargés. L’offre vient peut-être de fermer.",
+    "original": "Description complète sur le site de l’entreprise",
+    "originalOn": "Description complète sur {{site}}",
+    "source": "Depuis la page emploi de {{company}}, sur {{platform}}",
+    "listed": "Source :"
   }
 }

@@ -233,7 +233,7 @@ test.describe('in Japan', () => {
     await page.getByRole('button', { name: 'Filters' }).click()
     await expect(page.getByLabel('Country', { exact: true })).toHaveValue('jp')
     await expect(cards(page).getByRole('heading')).toHaveText(['Tokyo Engineer', 'Open Engineer'])
-    await expect(page.getByText('Japan: I know of only 1 tech job so far.')).toBeVisible()
+    await expect(page.getByText('Japan: only 1 tech job from the last 14 days.')).toBeVisible()
     await page.getByLabel('Where', { exact: true }).selectOption('country')
     await expect(cards(page).getByRole('heading')).toHaveText(['Tokyo Engineer'])
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -244,7 +244,8 @@ test.describe('in Japan', () => {
     // Without the program, only what was drawn beforehand is left.
     await page.route('**/assets/*.js', (route) => route.abort())
     await page.goto('jobs/')
-    await expect(page.locator('ul.drawn')).toBeHidden()
+    await expect(page.locator('ul.drawn')).toHaveCount(2)
+    for (const part of [...await page.locator('ul.drawn').all(), page.getByText('Earlier', { exact: true })]) await expect(part).toBeHidden()
   })
 })
 
@@ -253,7 +254,7 @@ test.describe('in Germany', () => {
 
   test('another country is one choice away, and is remembered', async ({ page }) => {
     await page.goto('jobs/')
-    await expect(page.getByText('I don’t know of any tech jobs in your country yet.')).toBeVisible()
+    await expect(page.getByText('I have no tech jobs from the last 14 days in your country.')).toBeVisible()
     await expect(cards(page)).toHaveCount(0)
     await page.getByRole('button', { name: 'Filters' }).click()
     await page.getByLabel('Country', { exact: true }).selectOption({ label: 'India' })
@@ -270,4 +271,40 @@ test.describe('in Germany', () => {
     await page.getByRole('button', { name: 'Filters' }).click()
     await expect(page.getByLabel('Country', { exact: true })).toHaveValue('de')
   })
+})
+
+test('jobs from the last three days come first, then earlier ones under their own heading', async ({ page }) => {
+  await page.goto('jobs/')
+  const earlier = page.getByRole('heading', { name: 'Earlier', exact: true })
+  await expect(earlier).toBeVisible()
+  const jobs = await page.evaluate(async () => (await (await fetch('in-0.json')).json() as { title: string; postedAt: string }[])
+    .map((j) => ({ title: j.title, days: (Date.now() - Date.parse(j.postedAt)) / 86_400_000 })))
+  const titles = (from: number, to: number) => jobs.filter((j) => j.days > from && j.days <= to).map((j) => j.title)
+  expect(titles(0, 3).length).toBeGreaterThan(0)
+  const lists = page.locator('main ul').filter({ has: page.getByRole('heading', { level: 3 }) })
+  await expect(lists.nth(0).getByRole('heading', { level: 3 })).toHaveText(titles(0, 3))
+  await expect(lists.nth(1).getByRole('heading', { level: 3 })).toHaveText(titles(3, 14))
+  expect(await lists.nth(1).evaluate((list, h) => !!h && !!(h.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING), await earlier.elementHandle())).toBe(true)
+})
+
+test('the refresh button brings new jobs at once, and says when it could not', async ({ page }) => {
+  const loaded = page.waitForResponse('**/jobs/in-0.json')
+  await page.goto('jobs/')
+  await (await loaded).finished()
+  const refresh = page.getByRole('button', { name: 'Refresh' })
+  await refresh.click()
+  await expect(page.getByText('This is the newest list.')).toBeVisible()
+  await page.route('**/jobs/first.json', (route) => route.abort())
+  await refresh.click()
+  await expect(page.getByText('I couldn’t check for new jobs.')).toBeVisible()
+  await expect(cards(page).first()).toBeVisible()
+  await page.unroute('**/jobs/first.json')
+  const fresh = (list: object[]) => [{ ...list[0], id: 'lever-new-1', title: 'Brand New Engineer', postedAt: '2026-12-25T17:59:00.000Z' }, ...list]
+  await page.route('**/jobs/first.json', async (route) => {
+    const body = await (await route.fetch()).json() as { meta: object; jobs: object[] }
+    await route.fulfill({ json: { meta: { ...body.meta, updatedAt: '2026-12-25T17:59:30.000Z' }, jobs: fresh(body.jobs) } })
+  })
+  await page.route('**/jobs/in-0.json', async (route) => route.fulfill({ json: fresh(await (await route.fetch()).json() as object[]) }))
+  await refresh.click()
+  await expect(cards(page).first()).toContainText('Brand New Engineer')
 })
