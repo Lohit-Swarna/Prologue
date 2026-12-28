@@ -4,7 +4,7 @@ import { emptyProfile, personStages, targetRoles, type Profile } from './matchin
 
 export const cvProblems = ['type', 'size', 'encrypted', 'scanned', 'empty', 'broken', 'load'] as const
 export type CvProblem = (typeof cvProblems)[number]
-export const setupSteps = ['start', 'reading', 'problem', 'stage', 'role', 'skills', 'places', 'ready'] as const
+export const setupSteps = ['start', 'reading', 'problem', 'ready'] as const
 export type SetupStep = (typeof setupSteps)[number]
 
 export interface Setup {
@@ -21,13 +21,9 @@ export type SetupEvent =
   | { type: 'cvRead'; name: string; facts: CvFacts }
   | { type: 'cvFailed'; problem: CvProblem }
   | { type: 'typeInstead' }
-  | { type: 'next' }
   | { type: 'edit'; change: Partial<Profile> }
-  | { type: 'goTo'; step: 'start' | 'stage' | 'role' | 'skills' | 'places' }
 
-const order: SetupStep[] = ['stage', 'role', 'skills', 'places', 'ready']
-
-/** Set-up, one question at a time. Events that make no sense in a step change nothing. */
+/** Set-up: a resume is read, then everything is on one screen. Events that make no sense in a step change nothing. */
 export function setup(state: Setup, event: SetupEvent): Setup {
   switch (event.type) {
     case 'chooseCv':
@@ -39,21 +35,17 @@ export function setup(state: Setup, event: SetupEvent): Setup {
         ...state.profile, stage: facts.stage ?? state.profile.stage, role: facts.role ?? state.profile.role,
         skills: [...new Set([...facts.skills.map((s) => s.id), ...state.profile.skills])],
         cities: state.profile.cities.length ? state.profile.cities : facts.cities,
+        // A city on a resume does not mean "no remote work". It is a chip they can take away.
+        remote: state.profile.remote || (!state.profile.cities.length && facts.cities.length > 0),
       }
-      return { ...state, step: 'stage', profile, cv: { name: event.name, from: Object.fromEntries(facts.skills.map((s) => [s.id, s.from])) } }
+      return { ...state, step: 'ready', profile, cv: { name: event.name, from: Object.fromEntries(facts.skills.map((s) => [s.id, s.from])) } }
     }
     case 'cvFailed':
       return state.step === 'reading' ? { ...state, step: 'problem', problem: event.problem } : state
     case 'typeInstead':
-      return { ...state, step: 'stage', problem: null }
-    case 'next': {
-      const at = order.indexOf(state.step)
-      return at < 0 ? state : { ...state, step: order[at + 1] ?? 'ready' }
-    }
+      return { ...state, step: 'ready', problem: null }
     case 'edit':
       return { ...state, profile: { ...state.profile, ...event.change } }
-    case 'goTo':
-      return { ...state, step: event.step, problem: null }
   }
 }
 
@@ -67,7 +59,8 @@ const texts = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => type
 export function restoreSetup(saved: unknown): Setup {
   const { step, profile, problem, cv } = record(saved)
   const { stage, role, skills, cities: places, remote } = record(profile)
-  const known = setupSteps.find((s) => s === step)
+  // Set-up used to ask one question at a time.
+  const known = ['stage', 'role', 'skills', 'places'].some((s) => s === step) ? 'ready' : setupSteps.find((s) => s === step)
   const reason = cvProblems.find((p) => p === problem) ?? null
   const { name, from } = record(cv)
   return {
