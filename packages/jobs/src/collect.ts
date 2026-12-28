@@ -4,20 +4,22 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { readSources } from './sources.ts'
-import type { SourceState } from './types.ts'
-import { failingTooLong, updateSource } from './update.ts'
+import type { Company, SourceState } from './types.ts'
+import { dueNow, failingTooLong, updateSource } from './update.ts'
 
 const folder = process.argv[2]
 if (!folder) throw new Error('Usage: node src/collect.ts <state folder>')
 mkdirSync(folder, { recursive: true })
 
-// SmartRecruiters allows 10 requests a second. The others need only one per company.
-const SPACING = 125
-let nextTurn = 0
+// SmartRecruiters allows 10 requests a second. Himalayas does not say, so it gets one. The others need only one per company.
+const spacing: Record<string, number> = { 'api.smartrecruiters.com': 125, 'himalayas.app': 1000 }
+const nextTurn: Record<string, number> = {}
 async function takeTurn(url: string): Promise<void> {
-  if (new URL(url).hostname !== 'api.smartrecruiters.com') return
-  const wait = Math.max(0, nextTurn - Date.now())
-  nextTurn = Date.now() + wait + SPACING
+  const { hostname } = new URL(url)
+  const gap = spacing[hostname]
+  if (!gap) return
+  const wait = Math.max(0, (nextTurn[hostname] ?? 0) - Date.now())
+  nextTurn[hostname] = Date.now() + wait + gap
   await new Promise((resolve) => setTimeout(resolve, wait))
 }
 
@@ -39,22 +41,23 @@ const { companies } = readSources()
 const wanted = new Set(companies.map((c) => `${c.platform}-${c.board}.json`))
 for (const file of readdirSync(folder)) if (file.endsWith('.json') && !wanted.has(file)) rmSync(path.join(folder, file))
 
-const queue = [...companies]
+const fileOf = (c: Company) => path.join(folder, `${c.platform}-${c.board}.json`)
+const stateOf = (c: Company) => (existsSync(fileOf(c)) ? (JSON.parse(readFileSync(fileOf(c), 'utf8')) as SourceState) : null)
+const queue = dueNow(companies, stateOf, now)
+const asked = queue.length
 const failing: string[] = []
 let worked = 0
 async function worker() {
   for (let company = queue.shift(); company; company = queue.shift()) {
-    const file = path.join(folder as string, `${company.platform}-${company.board}.json`)
-    const previous = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as SourceState) : null
-    const state = await updateSource(company, previous, fetchJson, now)
-    writeFileSync(file, JSON.stringify(state))
+    const state = await updateSource(company, stateOf(company), fetchJson, now)
+    writeFileSync(fileOf(company), JSON.stringify(state))
     if (state.error) console.log(`${company.name}: ${state.error}. Kept ${state.jobs.length} jobs.`)
     else worked++
     if (failingTooLong(state, now)) failing.push(`${company.name} (${company.platform}: ${company.board}), since ${state.failingSince}`)
   }
 }
 await Promise.all(Array.from({ length: 4 }, worker))
-console.log(`${worked} of ${companies.length} companies read.`)
+console.log(`${worked} of ${asked} sources read.`)
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `failing=${failing.sort().join(' | ')}\n`)
 // Nothing worked: more likely our network than every source. Fail, so the old data stays published.
 if (!worked) process.exit(1)

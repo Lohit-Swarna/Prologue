@@ -154,6 +154,8 @@ describe('sending', () => {
     expect(await (await s.send()).json()).toEqual({ sent: 0, nothing: 1, failed: 0 })
     expect(s.mails).toHaveLength(1)
     expect(pickJobs(choices, [job('a')], ['a'], NOW)).toEqual([])
+    // Its terms allow a site, not passing jobs on.
+    expect(pickJobs(choices, [job('a', { source: 'himalayas' })], [], NOW)).toEqual([])
   })
   it('picks at most ten, latest first, that suit the skills, stage and place', () => {
     const jobs = Array.from({ length: 14 }, (_, i) => job(`j${i}`, { postedAt: `2026-12-${String(10 + i)}T00:00:00Z` }))

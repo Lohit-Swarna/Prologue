@@ -11,7 +11,8 @@ export interface Found { job: JobSummary; matching: string[] }
 export function pickJobs(choices: Choices, jobs: readonly JobSummary[], sent: readonly string[], now: number): Found[] {
   const profile: Seeker = { ...choices, role: null }
   const before = new Set(sent)
-  return jobs.filter((j) => !before.has(j.id) && now - Date.parse(sortTime(j)) < FRESH)
+  // Himalayas allows its jobs on a site, and not in what a site passes on.
+  return jobs.filter((j) => j.source !== 'himalayas' && !before.has(j.id) && now - Date.parse(sortTime(j)) < FRESH)
     .toSorted((a, b) => sortTime(b).localeCompare(sortTime(a)))
     .flatMap((job) => {
       const { fit, matching } = matchJob(profile, job, withIncluded)

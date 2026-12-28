@@ -1,11 +1,17 @@
 import type { Country, JobRole, JobStage } from '@prologue/core'
 
-export type Platform = 'greenhouse' | 'lever' | 'ashby' | 'smartrecruiters'
+export type Platform = 'greenhouse' | 'lever' | 'ashby' | 'smartrecruiters' | 'himalayas'
 export interface Company { name: string; platform: Platform; board: string; /** For jobs that name no place, when a company hires in one country. */ home?: Country | undefined }
 
 /** What an adapter reads from a source, before any of our own judgement. */
 export interface RawJob {
   sourceId: string
+  /** Who is hiring, from a source that lists many companies. */
+  company?: string
+  /** What the source says about career stage, where it does. */
+  level?: 'intern' | 'starting'
+  /** ISO time after which it must not be shown. */
+  expires?: string | null
   title: string
   locations: string[]
   remote: boolean
@@ -22,7 +28,9 @@ export interface JobSource {
   url(board: string): string
   parse(body: unknown): RawJob[]
   /** The next page of a list that comes in pages, or null after the last. */
-  next?(board: string, body: unknown): string | null
+  next?(board: string, body: unknown, url: string): string | null
+  /** Hours between readings, for a source that asks not to be read often. */
+  every?: number
   /** For a source whose list has no descriptions: where one job's is, and how to read it. */
   detail?: { url(board: string, sourceId: string): string; parse(body: unknown): Pick<RawJob, 'text' | 'url'> }
 }
