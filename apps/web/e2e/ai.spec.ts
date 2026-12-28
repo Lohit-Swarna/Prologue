@@ -14,6 +14,8 @@ const question = (page: Page) => main(page).getByRole('heading', { level: 1 })
 const said = 'For my last project I built a small shop page with two friends, and I made the basket with React because everyone needed it first. In the end forty people used it.'
 const good = { evidence: 'enough', level: 4, quote: 'I made the basket with React because everyone needed it first', worked: 'You said what you made and why.', missing: 'How you checked it.', stronger: 'I made the basket with React first, because everyone needed it.', practise: 'Say how you tested the basket.' }
 const noProblems = async (page: Page) => {
+  // A colour halfway through a fade is not one that anybody reads.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }

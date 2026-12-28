@@ -192,7 +192,7 @@ test('a closed job says it is gone', async ({ page }) => {
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`job details have no accessibility violations or overflow, ${colorScheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme })
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     await page.goto('jobs/')
     await page.getByRole('link', { name: 'AI Product Engineer' }).click()
     await expect(page.getByText('From the job post')).toBeVisible()
@@ -236,6 +236,7 @@ test.describe('in Japan', () => {
     await expect(page.getByText('Japan: I know of only 1 tech job so far.')).toBeVisible()
     await page.getByLabel('Where', { exact: true }).selectOption('country')
     await expect(cards(page).getByRole('heading')).toHaveText(['Tokyo Engineer'])
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   })
 
